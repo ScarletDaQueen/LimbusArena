@@ -5,9 +5,9 @@ import type { CharacterDef, Ctx, SkillDef, StatusDef, Unit } from '../../engine/
 //  Création originale inspirée d'Arknights. Équilibrage : SURTR_TUNING.
 // =====================================================================
 export const SURTR_TUNING = {
-  s2Sacrifice: 0.06,
-  s3Sacrifice: 0.1,
-  exSacrifice: 0.12,
+  s2Sacrifice: 0.04,
+  s3Sacrifice: 0.06,
+  exSacrifice: 0.08,
   /** Bonus de dégâts max = missingHpScale × % de PV manquants (plafonné). */
   missingHpScale: 0.5,
   missingHpCap: 0.4,
@@ -15,7 +15,7 @@ export const SURTR_TUNING = {
   /** Twilight : PV minimum (en %) pour le lancer. */
   exMinHpPct: 0.5,
   twilightTurns: 2,
-  twilightDrain: 0.1,
+  twilightDrain: 0.06,
   twilightClash: 3,
   twilightCoin: 2,
   twilightDmg: 0.35,
@@ -112,14 +112,22 @@ const ex: SkillDef = {
   },
 };
 
+const parry: SkillDef = {
+  id: 'surtr_def', name: 'Flame Parry', slot: 'def', sin: 'wrath', kind: 'attack', damageType: 'slash',
+  basePower: 4, coinPower: 4, target: 'single',
+  coins: [{ headText: 'Burn 2/2.', onHead: (c) => { if (c.target) c.addStatus(c.target, 'burn', 2, 2); } }, {}],
+  description: "Contre offensif clashable (2 Coins, aucun sacrifice de PV) : une parade enflammée. Head sur la 1re pièce : Burn 2/2. Gagne 1 Flame.",
+  onUse(c) { c.addRes(c.self, 'flame', 1); },
+};
+
 export const surtr: CharacterDef = {
-  id: 'surtr', name: 'Surtr', title: 'Lævateinn, Sovereign of Flame', franchise: 'Arknights', color: '#e5391b',
+  id: 'surtr', name: 'Surtr', title: 'Lævateinn, Sovereign of Flame', franchise: 'Arknights', color: '#ff5a1f',
   source: "Création originale (inspirée d'Arknights)", official: false,
   description: "Épéiste de feu qui paie sa puissance en PV. Plus elle est blessée, plus elle frappe fort ; avec 10 Flame elle déclenche Twilight : deux tours de puissance extrême au prix de sa propre survie.",
   hp: 250, speed: [4, 6], defense: 60, offense: 62, staggerThresholds: [30],
   res: { slash: 1, pierce: 1.5, blunt: 1 },
   sinRes: { wrath: 0.75, lust: 1, sloth: 1, gluttony: 1, gloom: 1.25, pride: 1, envy: 1 },
-  skills: [s1, s2, s3, ex],
+  skills: [s1, s2, s3, ex, parry],
   resources: [{ key: 'flame', label: 'Flame', max: 10, initial: 0, color: '#ff6a2b', desc: '10 Flame = Twilight.' }],
   statuses: [twilightStatus],
   passives: [

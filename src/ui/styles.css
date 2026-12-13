@@ -19,7 +19,7 @@ code{background:#000a;padding:2px 6px;border:1px solid var(--line)}
 .leave{position:fixed;right:10px;bottom:10px;z-index:20;background:#000a;color:var(--mut);border:1px solid var(--line);padding:4px 10px;cursor:pointer}
 /* menu */
 .menu{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px}
-.logo{text-align:center}.logo span{font:900 72px Georgia,serif;letter-spacing:.2em;color:var(--gold);text-shadow:0 0 30px #d8a73a55}
+.logo{text-align:center}.logo span{display:block;font:900 64px Georgia,serif;letter-spacing:.2em;color:var(--gold);text-shadow:0 0 30px #d8a73a55}
 .logo small{display:block;letter-spacing:.7em;color:var(--mut)}
 .menu-box{display:flex;flex-direction:column;gap:12px;width:min(420px,100%);padding:24px;border:1px solid var(--line);background:#0e0e13cc}
 .sep{text-align:center;color:var(--mut);font-size:11px;letter-spacing:.3em;border-top:1px solid var(--line);padding-top:12px}
@@ -181,3 +181,15 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .stage.skill b{font-size:20px}
 .chip input{vertical-align:middle;margin-right:4px}
 .stage.clash.result{color:#ffd24d}
+
+/* ---- seuil de Stagger, picks privés, index ---- */
+.bar.hp .thr{position:absolute;top:-1px;bottom:-1px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 5px #fff,0 0 2px #000;z-index:2}
+.slot.hidden{border:1px dashed var(--gold);height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--gold);background:#d8a73a0d}
+.slot.hidden span{font-size:26px}.slot.hidden small{color:var(--mut);text-align:center;padding:0 8px}
+.portrait{text-shadow:0 0 3px #000,0 0 6px #000;color:#fff}
+.unit{border-left:1px solid color-mix(in srgb,var(--accent) 55%,#666)}
+.index{max-width:1300px;margin:0 auto;padding:18px}
+.index-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.index-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.index-head .search{background:#000;border:1px solid var(--line);color:var(--txt);padding:7px 10px;margin-left:auto}
+.logo small{display:block}

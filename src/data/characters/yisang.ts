@@ -289,7 +289,7 @@ const whim: SkillDef = {
 };
 
 export const yisang: CharacterDef = {
-  id: 'yisang', name: 'Yi Sang', title: 'The House of Spiders: The Index Nursefather', franchise: 'Limbus Company', color: '#9a7cd6',
+  id: 'yisang', name: 'Yi Sang', title: 'The House of Spiders: The Index Nursefather', franchise: 'Limbus Company', color: '#8a8d94',
   source: 'https://www.prydwen.gg/limbus-company/identities/the-house-of-spiders-the-index-nursefather-yi-sang', official: true,
   description: "Identité Poise/Sinking. Il suit le Prescript (frapper la cible désignée avec une compétence marquée) pour accumuler Grace et débloquer des Unbreakable Coins, qui chargent Procuration [Hermes]. À 9 : Furioso-Replica, une rafale de 9 Coins.",
   hp: T.hp, speed: [3, 8], defense: 62, offense: 62, staggerThresholds: [50],

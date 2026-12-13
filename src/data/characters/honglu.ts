@@ -348,7 +348,7 @@ const counter: SkillDef = {
 };
 
 export const honglu: CharacterDef = {
-  id: 'honglu', name: 'Hong Lu', title: 'The House of Spiders: The Ring Nursefather', franchise: 'Limbus Company', color: '#b8324e',
+  id: 'honglu', name: 'Hong Lu', title: 'The House of Spiders: The Ring Nursefather', franchise: 'Limbus Company', color: '#f4f4f4',
   source: 'https://www.prydwen.gg/limbus-company/identities/the-house-of-spiders-the-ring-nursefather-hong-lu', official: true,
   description: "Artiste de l'art corporel de l'Anneau : il empile Bleed, Bind et effets négatifs, accumule du Corpus Ingredient (une Charge unique) pour dévoiler Artwork: Tibia, puis déchaîne une seule fois Closing Time.",
   hp: 248, speed: [4, 7], defense: 62, offense: 62, staggerThresholds: [50],

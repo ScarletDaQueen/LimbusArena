@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CharIndex } from './Index';
 import { BattleScreen } from './Battle';
 import { DraftScreen, TeamsReveal } from './Draft';
 import { clearSaved, clientId, startOnline, startTraining, useGame } from './handle';
@@ -21,6 +22,7 @@ export function App() {
   const [code, setCode] = useState(hashCode());
   const [ready, setReady] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [view, setView] = useState<'menu' | 'index'>('menu');
   const last = useRef(readLast());
   useGame(h);
   const phase = h?.core.phase;
@@ -47,13 +49,15 @@ export function App() {
   const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ } };
 
   // ---------- Menu ----------
+  if (!h && view === 'index') return <CharIndex onBack={() => setView('menu')} />;
   if (!h) {
     const cfg = supabaseConfigured();
     return (
       <div className="menu">
-        <div className="logo"><span>LIMBUS</span><small>PVP DRAFT ARENA</small></div>
+        <div className="logo"><small>MULTIVERSAL</small><span>CLASHING</span><small>ARENA</small></div>
         <div className="menu-box">
           <button className="btn big" onClick={training}>⚙ Entraînement hors ligne (vs IA)</button>
+          <button className="btn big" onClick={() => setView('index')}>📖 Index des personnages</button>
           <div className="sep">MULTIJOUEUR EN LIGNE</div>
           {!cfg && <div className="notice">Supabase n’est pas configuré : le multijoueur en ligne est désactivé. Voir <code>docs/SUPABASE.md</code>. Le mode entraînement fonctionne sans configuration.</div>}
           <button className="btn big" disabled={!cfg || busy} onClick={create}>＋ Créer un salon</button>
@@ -65,7 +69,7 @@ export function App() {
           {busy && <div className="muted">Connexion…</div>}
           {err && <div className="error">{err}</div>}
         </div>
-        <p className="muted small foot">12 personnages · draft 3 picks + bans · combat 2v2 à coins, clashes et Sanity · aucun état de jeu n’est envoyé au serveur</p>
+        <p className="muted small foot">12 personnages · draft 3 picks alternés + bans · combat 2v2 à coins, clashes et Sanity · aucun état de jeu n’est envoyé au serveur</p>
       </div>
     );
   }

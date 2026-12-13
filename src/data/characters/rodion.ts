@@ -331,7 +331,7 @@ const precognition: SkillDef = {
 };
 
 export const rodion: CharacterDef = {
-  id: 'rodion', name: 'Rodion', title: 'The House of Spiders: The Thumb Nursefather', franchise: 'Limbus Company', color: '#d4453b',
+  id: 'rodion', name: 'Rodion', title: 'The House of Spiders: The Thumb Nursefather', franchise: 'Limbus Company', color: '#e6c229',
   source: 'https://www.prydwen.gg/limbus-company/identities/the-house-of-spiders-the-thumb-nursefather-rodion', official: true,
   description: "Identité Tremor/Burn. Elle alterne entre Eye of Precognition (esquive offensive et clash puissant) et Overheat (plus de dégâts, plus fragile), consomme des Acceleration Round pour multiplier les Tremor Burst et lance Disposal, une rafale de 5 Coins Unbreakable.",
   hp: T.hp, speed: [4, 7], defense: 60, offense: 62, staggerThresholds: [50],

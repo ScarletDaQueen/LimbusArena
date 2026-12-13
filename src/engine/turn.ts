@@ -26,7 +26,7 @@ export function createBattle(teams: [string[], string[]], seed: number): BattleS
       units.push({
         uid: `p${owner}-${slot}`, charId, owner, slot, hp: d.hp, maxHp: d.hp, sp: d.startSp ?? 0, alive: true,
         staggered: false, staggerLeft: 0, staggerBroken: [], thresholdBonus: 0, statuses: {}, pending: {}, res,
-        flags: {}, speed: 0, deck: [], tier: '', lastSkill: null, usedThisTurn: false, invulnerable: false,
+        flags: {}, speed: 0, deck: [], hand: [], lastSkill: null, usedThisTurn: false, invulnerable: false,
         stats: { dealt: 0, taken: 0, clashWon: 0, clashLost: 0 },
       });
     });
@@ -46,15 +46,25 @@ export function createBattle(teams: [string[], string[]], seed: number): BattleS
 import { getChar } from './registry';
 const defOfId = getChar;
 
-/** Pioche la carte de compétence du tour (S1/S2/S3). Deck = 4 S1 + 2 S2 + 2 S3 mélangés, reconstitué quand il est vide. */
+/** Pioche la main du tour : 2 cartes (S1/S2/S3), de tiers différents quand c'est possible.
+ *  Deck = 4 S1 + 2 S2 + 2 S3 mélangés, reconstitué quand il est vide (un cycle = 4 tours). */
 export function drawCard(s: BattleState, u: Unit): void {
   const D = CONFIG.SKILL_DECK;
-  if (!D.enabled) { u.tier = ''; return; }
-  if (u.deck.length === 0) {
+  u.hand = [];
+  if (!D.enabled) return;
+  const refill = () => {
     const cards = [...Array(D.s1).fill('s1'), ...Array(D.s2).fill('s2'), ...Array(D.s3).fill('s3')] as string[];
     u.deck = shuffle(s, cards);
+  };
+  for (let k = 0; k < D.handSize; k++) {
+    if (u.deck.length === 0) refill();
+    let idx = 0;
+    if (k > 0) {
+      const other = u.deck.findIndex((c) => !u.hand.includes(c));
+      if (other >= 0) idx = other;
+    }
+    u.hand.push(u.deck.splice(idx, 1)[0]);
   }
-  u.tier = u.deck.shift() as string;
 }
 
 /** Début de tour : fusion des effets « prochain tour », hooks, tirage de Speed. */

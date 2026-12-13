@@ -234,9 +234,10 @@ export interface Unit {
   res: Record<string, number>;
   flags: Record<string, number | boolean | string>;
   speed: number;
-  /** Deck de compétences restant (cartes 's1' | 's2' | 's3') et carte tirée ce tour. */
+  /** Deck de compétences restant (cartes 's1' | 's2' | 's3') et cartes tirées ce tour. */
   deck: string[];
-  tier: string;
+  /** Main du tour : 2 cartes de compétence (tiers 's1' | 's2' | 's3'), de préférence différentes. */
+  hand: string[];
   /** Compétence utilisée précédemment / ce tour (pour passifs). */
   lastSkill: string | null;
   usedThisTurn: boolean;

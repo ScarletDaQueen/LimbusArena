@@ -136,14 +136,24 @@ function gainEmeralds(c: Ctx, n: number): void {
   if (after > before) c.log(`Sonic gagne ${after - before} Chaos Emerald(s) (${after}/${SONIC_TUNING.emeraldsNeeded}).`, 'info', { uid: c.self.uid, emeralds: after });
 }
 
+const dodge: SkillDef = {
+  id: 'sonic_def', name: 'Spin Dash Dodge', slot: 'def', sin: 'envy', kind: 'evade', damageType: 'blunt',
+  basePower: 4, coinPower: 6, target: 'self', coins: [{}],
+  description: "Esquive (1 Coin). Si elle réussit : +2 Haste au prochain tour et +4 SP.",
+  onClashWin(c) {
+    c.addStatus(c.self, 'haste', 2, 0, { next: true });
+    c.changeSp(c.self, 4, 'esquive');
+  },
+};
+
 export const sonic: CharacterDef = {
-  id: 'sonic', name: 'Sonic', title: 'The Blue Blur', franchise: 'Sonic the Hedgehog', color: '#2f7bff',
+  id: 'sonic', name: 'Sonic', title: 'The Blue Blur', franchise: 'Sonic the Hedgehog', color: '#1a6dff',
   source: 'Création originale', official: false,
   description: "Un sprinter : sa Speed et son Haste lui donnent l'initiative et des bonus de puissance. Il collecte 7 Chaos Emeralds pour devenir Super Sonic (invulnérable 1 tour, ultime de zone obligatoire).",
   hp: 225, speed: [3, 6], defense: 58, offense: 61, staggerThresholds: [50],
   res: { slash: 1, pierce: 1, blunt: 1.5 },
   sinRes: { wrath: 1, lust: 1, sloth: 1.25, gluttony: 1, gloom: 1, pride: 1, envy: 1 },
-  skills: [s1, s2, s3, s32, s33],
+  skills: [s1, s2, s3, s32, s33, dodge],
   resources: [
     { key: 'emeralds', label: 'Chaos Emeralds', max: SONIC_TUNING.emeraldsNeeded, initial: 0, color: '#27e0a6', desc: '7 Emeralds = Super Sonic.' },
   ],

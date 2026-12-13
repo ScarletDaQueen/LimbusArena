@@ -1,4 +1,4 @@
-# Limbus Arena — PvP Draft Arena
+# Multiversal Clashing Arena
 
 Jeu web multijoueur inspiré de Limbus Company : draft (3 picks, D20, bans), combat 2v2 à coins / clashes / Sanity / statuts, 12 personnages.
 React + TypeScript + Vite, multijoueur via Supabase Realtime, hébergé sur GitHub Pages.

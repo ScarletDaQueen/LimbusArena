@@ -10,14 +10,14 @@ export const RAGNA_TUNING = {
   dmgPerSilverine: 0.02,
   /** Ragna subit toujours plus de dégâts (pas de défense). */
   takenMod: 0.1,
-  s2HpCost: 0.05,
+  s2HpCost: 0.03,
   s3SpCost: 5,
   overdriveCost: 6,
-  overdriveHpCost: 0.08,
+  overdriveHpCost: 0.05,
   exCost: 10,
   exSpCost: 8,
-  exRecoilHp: 0.15,
-  exLostClashHp: 0.1,
+  exRecoilHp: 0.09,
+  exLostClashHp: 0.06,
   exClash: 3,
   exDmg: 0.35,
 };
@@ -101,14 +101,21 @@ const ex: SkillDef = {
   },
 };
 
+const parry: SkillDef = {
+  id: 'rg_def', name: 'Silverine Parry', slot: 'def', sin: 'pride', kind: 'evade', damageType: 'slash',
+  basePower: 4, coinPower: 6, target: 'self', coins: [{}],
+  description: "Parade (1 Coin). Si elle réussit : +1 Silverine et +3 SP.",
+  onClashWin(c) { c.addRes(c.self, 'silverine', 1); c.changeSp(c.self, 3, 'parade'); },
+};
+
 export const ragna: CharacterDef = {
-  id: 'ragna', name: 'Ragna', title: 'Crimson Dragon Slayer', franchise: 'Ragna Crimson', color: '#c1121f',
+  id: 'ragna', name: 'Ragna', title: 'Crimson Dragon Slayer', franchise: 'Ragna Crimson', color: '#7d1233',
   source: 'Création originale (inspirée de Ragna Crimson)', official: false,
   description: "Chasseur de dragons : ses coups chargent la Silverine, qui amplifie ses dégâts. Il n'a aucune défense — chaque compétence lourde se paie en PV, SP ou vulnérabilité.",
   hp: 240, speed: [4, 7], defense: 56, offense: 63, staggerThresholds: [50],
   res: { slash: 1, pierce: 1, blunt: 1.25 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1.25, pride: 1, envy: 0.75 },
-  skills: [s1, s2, s3, s32, ex],
+  skills: [s1, s2, s3, s32, ex, parry],
   resources: [{ key: 'silverine', label: 'Silverine', max: T.silverineMax, initial: 0, color: '#c8d3e6', desc: 'Amplifie les dégâts (+2 %/pt). 6 = Overdrive, 10 = Crimson Dragon Slayer.' }],
   passives: [
     { id: 'silverine', name: 'Silverine Battle Arts', description: `+1 Silverine à la 1re touche de chaque compétence, +2 en gagnant un Clash, +1 en étant blessé. Dégâts +${T.dmgPerSilverine * 100} % par Silverine.` },

@@ -4,7 +4,7 @@ import { PICK_ORDER, draftActor } from '../draft/draft';
 import { CharModal } from './CharModal';
 import type { Handle } from './handle';
 
-function CharCard({ id, onClick, state, delay = 0, onInfo }: { id: string; onClick?: () => void; state?: 'banned' | 'mine' | 'enemy' | 'picked'; delay?: number; onInfo?: () => void }) {
+export function CharCard({ id, onClick, state, delay = 0, onInfo }: { id: string; onClick?: () => void; state?: 'banned' | 'mine' | 'enemy' | 'picked'; delay?: number; onInfo?: () => void }) {
   const d = getChar(id);
   return (
     <div className={`char-card ${state ?? ''} ${onClick ? 'clickable' : ''}`} style={{ ['--accent' as string]: d.color, animationDelay: `${delay}ms` }} onClick={onClick}>
@@ -65,6 +65,8 @@ export function DraftScreen({ h }: { h: Handle }) {
       {[0, 1, 2].map((i) => {
         const id = d.picks[p][i];
         if (!id) return <div key={i} className="slot empty">?</div>;
+        // Pick de l'adversaire PRIVÉ : caché tant que la phase de sélection n'est pas terminée.
+        if (p !== me && d.phase === 'pick') return <div key={i} className="slot hidden"><span>🔒</span><small>Choix de l'adversaire (secret jusqu'aux bans)</small></div>;
         const banned = bannedSet.has(id);
         const canBan = d.phase === 'ban' && diceDone && myTurn && p === opp && !banned;
         return <CharCard key={id} id={id} state={banned ? 'banned' : p === me ? 'mine' : 'enemy'} onClick={canBan ? () => act(() => core.ban(id)) : undefined} onInfo={() => setInfo(id)} />;
@@ -89,7 +91,9 @@ export function DraftScreen({ h }: { h: Handle }) {
             <>
               <h3>{myTurn ? 'Tes 3 propositions' : `Propositions du Joueur ${(actor ?? 0) + 1}`}</h3>
               <div className="offers">
-                {d.offers.map((id, i) => <CharCard key={id} id={id} delay={i * 120} onClick={myTurn ? () => act(() => core.pick(id)) : undefined} onInfo={() => setInfo(id)} />)}
+                {myTurn
+                  ? d.offers.map((id, i) => <CharCard key={id} id={id} delay={i * 120} onClick={() => act(() => core.pick(id))} onInfo={() => setInfo(id)} />)
+                  : [0, 1, 2].map((i) => <div key={i} className="slot hidden"><span>🔒</span><small>Propositions de l'adversaire : privées</small></div>)}
               </div>
             </>
           )}
@@ -103,7 +107,7 @@ export function DraftScreen({ h }: { h: Handle }) {
             </>
           )}
           <div className="history small">
-            {d.offerHistory.filter((o) => o.picked).map((o, i) => <div key={i}>J{o.player + 1} : {o.offers.map((x) => getChar(x).name).join(' / ')} → <b>{getChar(o.picked!).name}</b></div>)}
+            {d.offerHistory.filter((o) => o.picked && (o.player === me || d.phase !== 'pick')).map((o, i) => <div key={i}>J{o.player + 1} : {o.offers.map((x) => getChar(x).name).join(' / ')} → <b>{getChar(o.picked!).name}</b></div>)}
           </div>
         </div>
         {slots(opp)}

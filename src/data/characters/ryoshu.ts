@@ -344,7 +344,7 @@ const statuses: StatusDef[] = [
 //  Personnage
 // ---------------------------------------------------------------------
 export const ryoshu: CharacterDef = {
-  id: 'ryoshu', name: 'Ryoshu', title: 'Blade of the House of Spiders', franchise: 'Limbus Company', color: '#c0272d',
+  id: 'ryoshu', name: 'Ryoshu', title: 'Blade of the House of Spiders', franchise: 'Limbus Company', color: '#2f6fe0',
   source: 'https://www.prydwen.gg/limbus-company/identities/blade-of-the-house-of-spiders-ryoshu', official: true,
   description: "La lame de la House of Spiders. Poise et critiques, Burn/Bleed, Bladetrail pour charger Dihui Star's Blade, Entanglement qui amplifie chaque critique. Plus ses alliés HoS tombent, plus elle est puissante.",
   hp: 248, speed: [4, 7], defense: 62, offense: 62, staggerThresholds: [50],

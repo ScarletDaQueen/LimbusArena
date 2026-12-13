@@ -223,7 +223,7 @@ const counter: SkillDef = {
 };
 
 export const outis: CharacterDef = {
-  id: 'outis', name: 'Outis', title: 'The House of Spiders: The Middle Nursefather', franchise: 'Limbus Company', color: '#e0583a',
+  id: 'outis', name: 'Outis', title: 'The House of Spiders: The Middle Nursefather', franchise: 'Limbus Company', color: '#8e44ad',
   source: 'https://www.prydwen.gg/limbus-company/identities/the-house-of-spiders-the-middle-nursefather-outis', official: true,
   description: 'Une mère de famille féroce : Burn, Bleed, Bind et Paralyze. Elle accumule du Grudge en encaissant, le convertit en Vengeance Tattoos et brise les sceaux de Lævateinn pour déchaîner des pièces Unbreakable.',
   hp: 270, speed: [4, 7], defense: 65, offense: 62, staggerThresholds: [50],

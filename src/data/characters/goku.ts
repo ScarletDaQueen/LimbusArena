@@ -22,14 +22,14 @@ export const GOKU_TUNING = {
   ssjBurnPotency: 1,
   ssjBurnCount: 2,
   /** Épuisement après Super Saiyan (tour suivant). */
-  exhaustPowerDown: 2,
-  exhaustDefLevelDown: 4,
+  exhaustPowerDown: 1,
+  exhaustDefLevelDown: 2,
   exhaustFragile: 1,
   /** Kamehameha */
   kameCost: 6,
   kameExtraKiCap: 4,
   kameBasePerKi: 2,
-  kameBindSelf: 2,
+  kameBindSelf: 1,
   kameFragileSelf: 1,
 };
 
@@ -117,7 +117,7 @@ export const goku: CharacterDef = {
   id: 'goku', name: 'Goku', title: 'Saiyan Raised on Earth', franchise: 'Dragon Ball', color: '#ff9a1f',
   source: 'Création originale', official: false,
   description: `Combattant polyvalent : mêlée (Blunt) et attaques de Ki (Pierce). Sa rage monte quand il frappe et encaisse ; jauge pleine = Super Saiyan (${G.ssjTurns} tours), puis épuisement. Ultime : Kamehameha.`,
-  hp: 230, speed: [3, 6], defense: 58, offense: 61, staggerThresholds: [50],
+  hp: 250, speed: [3, 6], defense: 58, offense: 61, staggerThresholds: [50],
   res: { slash: 1, pierce: 1.5, blunt: 1 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1.25 },
   skills: [s1, s2, s3, s32, kame, teleport],

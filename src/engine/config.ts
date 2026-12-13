@@ -4,8 +4,8 @@
 // =====================================================================
 
 export const CONFIG = {
-  /** Deck de compétences : 4 S1, 2 S2, 2 S3 mélangés ; une carte est tirée par tour et par unité. */
-  SKILL_DECK: { enabled: true as boolean, s1: 4, s2: 2, s3: 2 } as { enabled: boolean; s1: number; s2: number; s3: number },
+  /** Deck de compétences : 4 S1, 2 S2, 2 S3 mélangés ; 2 cartes sont tirées par tour et par unité (2 choix de tier). */
+  SKILL_DECK: { enabled: true as boolean, s1: 4, s2: 2, s3: 2, handSize: 2 } as { enabled: boolean; s1: number; s2: number; s3: number; handSize: number },
   // ---- Sanity ----
   SP_MIN: -45,
   SP_MAX: 45,

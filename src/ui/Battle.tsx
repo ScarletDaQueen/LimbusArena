@@ -82,11 +82,14 @@ function UnitCard({ u, view, selected, targetable, onClick, onInfo, floats, acti
         <div className="portrait" style={{ background: `linear-gradient(135deg, ${d.color}, #0c0c0f)` }}>{d.name[0]}</div>
         <div className="unit-name">
           <b>{d.name}{u.flags['super'] ? ' ✦SUPER' : ''}</b>
-          <span className="muted small">{u.owner === 0 ? 'J1' : 'J2'} · Speed <b className="speed">{u.speed}</b>{u.tier && !view.dead ? <> · carte <b className={`tier t-${u.tier}`}>{u.tier.toUpperCase()}</b></> : null}</span>
+          <span className="muted small">{u.owner === 0 ? 'J1' : 'J2'} · Speed <b className="speed">{u.speed}</b>{u.hand.length > 0 && !view.dead ? <> · main {u.hand.map((x, i) => <b key={i} className={`tier t-${x}`}>{x.toUpperCase()}</b>)}</> : null}</span>
         </div>
         <button className="info" onClick={(e) => { e.stopPropagation(); onInfo(); }} title="Stats et compétences">ⓘ</button>
       </div>
-      <div className="bar hp"><i style={{ width: `${hpPct}%` }} /><span>{view.hp} / {u.maxHp}</span></div>
+      <div className="bar hp" title="Barre blanche = seuil de Stagger : quand les PV passent dessous, l'unité est sonnée.">
+        <i style={{ width: `${hpPct}%` }} />
+        {d.staggerThresholds.map((t, k) => (u.staggerBroken.includes(k) ? null : <b key={k} className="thr" style={{ left: `${Math.min(100, t + u.thresholdBonus)}%` }} title={`Seuil de Stagger : ${t + u.thresholdBonus} % PV`} />))}
+        <span>{view.hp} / {u.maxHp}</span></div>
       <div className="bar sp" title={`Sanity ${view.sp} → Head ${headPct(view.sp)}%`}><i style={{ left: view.sp < 0 ? `${spPct}%` : '50%', width: `${Math.abs(view.sp) / 90 * 100}%`, background: view.sp < 0 ? '#9b2c5e' : '#2aa6c9' }} /><u /><span>SP {view.sp > 0 ? '+' : ''}{view.sp} · Head {headPct(view.sp)}%</span></div>
       {d.resources.map((r) => {
         const v = u.res[r.key] ?? 0;
@@ -322,24 +325,24 @@ export function BattleScreen({ h }: { h: Handle }) {
                   const p = plan[u.uid];
                   const sk = p ? getChar(u.charId).skills.find((s) => s.id === p.skillId) : null;
                   const tg = p?.target ? live.find((x) => x.uid === p.target) : null;
-                  return <div key={u.uid} className={`plan ${selected === u.uid ? 'on' : ''}`} onClick={() => setSelected(u.uid)}><b>{getChar(u.charId).name}</b> {u.tier && <span className={`tier t-${u.tier}`} title={`Carte tirée ce tour. Prochaines : ${u.deck.slice(0, 3).map((x) => x.toUpperCase()).join(' ') || '—'}`}>{u.tier.toUpperCase()}</span>} → {sk ? <>{sk.name}{tg ? <> sur <b>{getChar(tg.charId).name}</b></> : sk.target === 'all' ? ' (tous)' : ''}</> : <i>choisis une compétence</i>}</div>;
+                  return <div key={u.uid} className={`plan ${selected === u.uid ? 'on' : ''}`} onClick={() => setSelected(u.uid)}><b>{getChar(u.charId).name}</b> {u.hand.map((x, i) => <span key={i} className={`tier t-${x}`} title="Carte de ta main ce tour">{x.toUpperCase()}</span>)} → {sk ? <>{sk.name}{tg ? <> sur <b>{getChar(tg.charId).name}</b></> : sk.target === 'all' ? ' (tous)' : ''}</> : <i>choisis une compétence</i>}</div>;
                 })}
                 <button className="btn" disabled={!ready} onClick={submit}>VALIDER LE TOUR</button>
               </div>
               {err && <div className="error">{err}</div>}
               {sel && sel.owner === me ? (
                 <div className="skills-area">
-                  <div className="deck-line">Carte tirée : <b className={`tier t-${sel.tier}`}>{sel.tier ? sel.tier.toUpperCase() : '—'}</b> · prochaines : {sel.deck.slice(0, 3).map((x, i) => <b key={i} className={`tier t-${x}`}>{x.toUpperCase()}</b>)} <span className="muted small">(deck de 8 : 4 S1, 2 S2, 2 S3)</span></div>
+                  <div className="deck-line">Ta main : {sel.hand.map((x, i) => <b key={i} className={`tier t-${x}`}>{x.toUpperCase()}</b>)} <span className="muted small">— 2 choix par tour (+ garde/esquive toujours disponible). Deck de 8 cartes : 4 S1, 2 S2, 2 S3 ; il en reste {sel.deck.length}.</span></div>
                   <div className="skill-list">
                     {allSkills.map((s) => {
                       const ok = skills.some((x) => x.id === s.id);
-                      const offTier = !!sel.tier && ['s1', 's2', 's3'].includes(s.slot) && s.slot !== sel.tier && !ok;
+                      const offTier = sel.hand.length > 0 && ['s1', 's2', 's3'].includes(s.slot) && !sel.hand.includes(s.slot) && !ok;
                       return (
                         <button key={s.id} className={`skill-btn ${plan[sel.uid]?.skillId === s.id ? 'picked' : ''} ${ok ? '' : 'locked'}`} style={{ borderLeftColor: SIN_COLOR[s.sin] }}
                           onMouseEnter={() => setPreview(s.id)} onClick={() => (ok ? pickSkill(sel, s) : setPreview(s.id))}>
                           <b>{s.name}</b>
                           <span>{s.coins.length}× · BP {s.basePower} · {s.coinPower >= 0 ? '+' : ''}{s.coinPower}{s.unclashable ? ' · Unclashable' : ''}</span>
-                          {!ok && <em>{offTier ? `pas dans ta main ce tour (carte ${sel.tier.toUpperCase()})` : `indisponible${s.conditionText ? ` — ${s.conditionText}` : ''}`}</em>}
+                          {!ok && <em>{offTier ? `pas dans ta main ce tour (main : ${sel.hand.map((x) => x.toUpperCase()).join(' + ')})` : `indisponible${s.conditionText ? ` — ${s.conditionText}` : ''}`}</em>}
                         </button>
                       );
                     })}

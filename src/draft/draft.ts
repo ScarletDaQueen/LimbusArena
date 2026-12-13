@@ -3,10 +3,10 @@ import type { PlayerId } from '../engine/types';
 
 // =====================================================================
 //  DRAFT + D20 + BAN — machine d'état pure et déterministe.
-//  Sélection en « serpent » (J0, J1, J1, J0, J0, J1) pour l'équité :
+//  Sélection strictement alternée (J0, J1, J0, J1, J0, J1) :
 //  à chaque pick, le joueur reçoit 3 personnages tirés au hasard parmi les disponibles.
 // =====================================================================
-export const PICK_ORDER: PlayerId[] = [0, 1, 1, 0, 0, 1];
+export const PICK_ORDER: PlayerId[] = [0, 1, 0, 1, 0, 1];
 export const OFFER_SIZE = 3;
 
 export type DraftPhase = 'pick' | 'ban' | 'done';

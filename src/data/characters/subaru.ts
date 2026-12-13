@@ -164,7 +164,7 @@ const trauma: StatusDef = {
 };
 
 export const subaru: CharacterDef = {
-  id: 'subaru', name: 'Subaru', title: 'Return by Death', franchise: 'Re:Zero', color: '#6b8f4e',
+  id: 'subaru', name: 'Subaru', title: 'Return by Death', franchise: 'Re:Zero', color: '#3fae4a',
   source: 'Création originale', official: false,
   description: "Un combattant fragile qui apprend en souffrant. Chaque coup encaissé nourrit son Savoir (bonus de Coin Power et de dégâts). Il peut mourir UNE fois : il revient avec 35 % de PV, une partie de son Savoir, mais traumatisé (Sanity écrasée, Fragile, Power Down).",
   hp: 215, speed: [2, 5], defense: 56, offense: 60, staggerThresholds: [50],

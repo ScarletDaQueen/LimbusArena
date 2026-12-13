@@ -67,4 +67,11 @@ describe('Draft', () => {
     expect(d.teams![1].length).toBe(2);
     expect(d.bans.map((b) => b.by)).toEqual([first, 1 - first]);
   });
+  it('les picks sont strictement alternés : J1, J2, J1, J2, J1, J2', () => {
+    expect(PICK_ORDER).toEqual([0, 1, 0, 1, 0, 1]);
+    const d = createDraft(5, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l']);
+    const who: number[] = [];
+    while (d.phase === 'pick') { who.push(draftActor(d)!); draftPick(d, PICK_ORDER[d.step], d.offers[0]); }
+    expect(who).toEqual([0, 1, 0, 1, 0, 1]);
+  });
 });

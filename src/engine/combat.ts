@@ -641,10 +641,10 @@ export function getAvailableSkills(s: BattleState, u: Unit): SkillDef[] {
   const replaced = new Set(ok.filter((sk) => sk.replaces).map((sk) => sk.replaces as string));
   // une compétence sans `available` explicite et non « alternative » n'apparaît que si elle n'est pas remplacée
   const list = ok.filter((sk) => !replaced.has(sk.id) && !(sk.replaces === undefined && sk.available === undefined && sk.slot === 'hidden'));
-  if (!CONFIG.SKILL_DECK.enabled || !u.tier) return list;
-  // Deck : seules les compétences de la carte tirée (S1/S2/S3) + les actions spéciales (ex, def) sont jouables.
-  const byTier = list.filter((sk) => sk.slot === u.tier || sk.slot === 'ex' || sk.slot === 'def');
-  return byTier.some((sk) => sk.slot === u.tier) ? byTier : list;
+  if (!CONFIG.SKILL_DECK.enabled || u.hand.length === 0) return list;
+  // Deck : seules les compétences des 2 cartes de la main (S1/S2/S3) + les actions spéciales (ex, def) sont jouables.
+  const byTier = list.filter((sk) => u.hand.includes(sk.slot) || sk.slot === 'ex' || sk.slot === 'def');
+  return byTier.some((sk) => u.hand.includes(sk.slot)) ? byTier : list;
 }
 
 export function canAct(u: Unit): boolean {

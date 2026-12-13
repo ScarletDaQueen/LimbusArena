@@ -159,7 +159,7 @@ const furioso: SkillDef = {
 };
 
 export const roland: CharacterDef = {
-  id: 'roland', name: 'Roland', title: 'The Black Silence', franchise: 'Library of Ruina', color: '#aab4c4',
+  id: 'roland', name: 'Roland', title: 'The Black Silence', franchise: 'Library of Ruina', color: '#34343c',
   source: 'Création originale (inspirée de Library of Ruina)', official: false,
   description: "Combattant technique à quatre styles d'armes. Chaque compétence change l'arme suivante : il faut planifier l'enchaînement pour charger la jauge Furioso et déclencher l'ultime.",
   hp: 235, speed: [3, 6], defense: 60, offense: 61, staggerThresholds: [50],

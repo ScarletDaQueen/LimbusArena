@@ -9,18 +9,19 @@ import { getChar } from '../src/engine/registry';
 const act = (u: string, skillId: string, target: string | null): Action => ({ unit: u, skillId, target });
 
 describe('Deck de compétences (4 S1, 2 S2, 2 S3)', () => {
-  it('chaque cycle de 8 tours contient exactement 4 S1, 2 S2 et 2 S3, dans un ordre mélangé', () => {
+  it('la main contient 2 cartes (de tiers différents) et un cycle de 4 tours consomme exactement 4 S1, 2 S2, 2 S3', () => {
     CONFIG.SKILL_DECK.enabled = true;
     try {
       const s = createBattle([['sonic', 'rodion'], ['yisang', 'goku']], 1234);
-      const seen: string[] = [s.units[0].tier];
-      for (let i = 0; i < 15; i++) { endTurn(s); startTurn(s); seen.push(s.units[0].tier); }
-      for (const cycle of [seen.slice(0, 8), seen.slice(8, 16)]) {
+      const hands: string[][] = [s.units[0].hand.slice()];
+      for (let i = 0; i < 7; i++) { endTurn(s); startTurn(s); hands.push(s.units[0].hand.slice()); }
+      for (const h of hands) expect(h.length).toBe(2);
+      expect(hands.filter((h) => h[0] !== h[1]).length).toBeGreaterThan(5);
+      for (const cycle of [hands.slice(0, 4).flat(), hands.slice(4, 8).flat()]) {
         expect(cycle.filter((x) => x === 's1').length).toBe(4);
         expect(cycle.filter((x) => x === 's2').length).toBe(2);
         expect(cycle.filter((x) => x === 's3').length).toBe(2);
       }
-      expect(seen.slice(0, 8).join()).not.toBe(['s1', 's1', 's1', 's1', 's2', 's2', 's3', 's3'].join());
     } finally { CONFIG.SKILL_DECK.enabled = false; }
   });
   it('seules les compétences de la carte tirée (plus ex/def) sont disponibles et validées', () => {
@@ -28,9 +29,9 @@ describe('Deck de compétences (4 S1, 2 S2, 2 S3)', () => {
     try {
       const s = createBattle([['subaru', 'goku'], ['yisang', 'ragna']], 77);
       const u = s.units[0];
-      u.tier = 's2';
+      u.hand = ['s2', 's3'];
       const slots = getAvailableSkills(s, u).map((k) => k.slot);
-      expect(slots.every((x) => x === 's2' || x === 'def' || x === 'ex')).toBe(true);
+      expect(slots.every((x) => x === 's2' || x === 's3' || x === 'def' || x === 'ex')).toBe(true);
       expect(slots).toContain('s2');
       expect(validateAction(s, 0, act(u.uid, 'subaru_s1', 'p1-0'))).not.toBeNull();
       expect(validateAction(s, 0, act(u.uid, 'subaru_s2', 'p1-0'))).toBeNull();
@@ -96,7 +97,7 @@ describe('Subaru : pouvoirs de Béatrice et Invisible Hand', () => {
     expect(getAvailableSkills(s, u).map((k) => k.id)).not.toContain('subaru_shamak');
     u.res['mana'] = 8;
     const sh = getChar('subaru').skills.find((k) => k.id === 'subaru_shamak')!;
-    const ok = (tier: string) => { u.tier = tier; return getAvailableSkills(s, u).map((k) => k.id); };
+    const ok = (tier: string) => { u.hand = [tier, tier]; return getAvailableSkills(s, u).map((k) => k.id); };
     CONFIG.SKILL_DECK.enabled = true;
     try {
       expect(ok('s3')).toContain('subaru_shamak');
@@ -106,5 +107,24 @@ describe('Subaru : pouvoirs de Béatrice et Invisible Hand', () => {
     const before = u.res['mana'];
     const r = resolveTurn(s, [act('p0-0', 'subaru_shamak', 'p1-0'), act('p0-1', 'sonic_s1', 'p1-0')].filter(Boolean) as Action[]);
     expect(r.units[0].res['mana']).toBeLessThanOrEqual(before - sh.cost!.amount + 1);
+  });
+});
+
+describe('Compétence de défense obligatoire', () => {
+  it('chaque personnage a au moins une garde/esquive/contre en slot def, en plus de ses S1/S2/S3', async () => {
+    const { ALL_CHARACTERS } = await import('../src/data');
+    for (const c of ALL_CHARACTERS) {
+      expect(c.skills.some((k) => k.slot === 'def'), c.id).toBe(true);
+      expect(c.skills.some((k) => k.slot === 's1')).toBe(true);
+      expect(c.skills.some((k) => k.slot === 's2')).toBe(true);
+      expect(c.skills.some((k) => k.slot === 's3')).toBe(true);
+    }
+  });
+  it('la défense reste jouable quelle que soit la main', () => {
+    CONFIG.SKILL_DECK.enabled = true;
+    try {
+      const s = createBattle([['sonic', 'ragna'], ['surtr', 'megumin']], 3);
+      for (const u of s.units) { u.hand = ['s1', 's1']; expect(getAvailableSkills(s, u).some((k) => k.slot === 'def')).toBe(true); }
+    } finally { CONFIG.SKILL_DECK.enabled = false; }
   });
 });

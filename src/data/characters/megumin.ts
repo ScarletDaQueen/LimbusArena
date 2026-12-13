@@ -99,14 +99,22 @@ const explosion: SkillDef = {
   },
 };
 
+const barrier: SkillDef = {
+  id: 'megu_def', name: 'Magic Barrier', slot: 'def', sin: 'sloth', kind: 'evade', damageType: 'blunt',
+  basePower: 3, coinPower: 5, target: 'self', coins: [{}],
+  description: "Défense (1 Coin) : gagne un Shield de 40 PV en l'invoquant. Si elle remporte le clash, récupère 3 Mana et 4 SP.",
+  onUse(c) { c.addStatus(c.self, 'shield', 40, 0); },
+  onClashWin(c) { c.addRes(c.self, 'mana', 3); c.changeSp(c.self, 4, 'barrière'); },
+};
+
 export const megumin: CharacterDef = {
-  id: 'megumin', name: 'Megumin', title: 'Archwizard of the Crimson Demon Clan', franchise: 'Konosuba', color: '#c4202c',
+  id: 'megumin', name: 'Megumin', title: 'Archwizard of the Crimson Demon Clan', franchise: 'Konosuba', color: '#e01b24',
   source: 'Création originale', official: false,
   description: 'Une archimage obsédée par les explosions. Elle gère sa Mana, chante un tour entière (vulnérable), puis lâche EXPLOSION : une seule pièce monstrueuse sur toute l’équipe adverse. Elle est ensuite hors-jeu plusieurs tours.',
   hp: 185, speed: [2, 5], defense: 50, offense: 62, staggerThresholds: [50],
   res: { slash: 1.5, pierce: 1.5, blunt: 1 },
   sinRes: { wrath: 0.5, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1 },
-  skills: [s1, s2, s3, chant, explosion],
+  skills: [s1, s2, s3, chant, explosion, barrier],
   statuses,
   resources: [
     { key: 'mana', label: 'Mana', max: T.manaMax, initial: T.manaStart, color: '#6f7cff', desc: '+2 par tour. Sorts et Explosion en consomment.' },
