@@ -23,7 +23,7 @@ interface Replay {
 
 // Durées (ms) à vitesse ×1 : volontairement lentes pour pouvoir lire. Les événements mineurs ne retardent presque pas.
 const DUR: Partial<Record<BattleEvent['kind'], number>> = {
-  turn: 700, speed: 0, skill: 1900, clash: 1500, clashRound: 2200, coin: 1900, damage: 700, status: 450, sanity: 0, heal: 700, stagger: 2000,
+  turn: 700, speed: 0, skill: 1900, clash: 1500, clashRound: 2200, coin: 1350, damage: 700, status: 450, sanity: 0, heal: 700, stagger: 2000,
   death: 2400, transform: 3600, ultimate: 3000, resonance: 1400, info: 0, revive: 3000, win: 2000,
 };
 const STAGE_KINDS = new Set<BattleEvent['kind']>(['skill', 'clash', 'clashRound', 'coin', 'ultimate', 'transform', 'revive', 'stagger', 'death', 'win', 'resonance']);
@@ -66,10 +66,11 @@ function stepReplay(r: Replay): Replay {
 }
 
 // ---------- Pièce animée ----------
-export function Coin({ head, label, sub, unbreakable }: { head: boolean | null; label?: string; sub?: string; unbreakable?: boolean }) {
+export function Coin({ head, label, sub, unbreakable, done, delay }: { head: boolean | null; label?: string; sub?: string; unbreakable?: boolean; done?: boolean; delay?: number }) {
+  const st = head === null ? 'idle pending' : done ? (head ? 'done-head' : 'done-tails') : head ? 'flip-head' : 'flip-tails';
   return (
     <div className="coin-wrap">
-      <div className={`coin ${unbreakable ? 'unb' : ''} ${head === null ? 'idle' : head ? 'flip-head' : 'flip-tails'}`}>
+      <div className={`coin ${unbreakable ? 'unb' : ''} ${st}`} style={delay ? { animationDelay: `${delay}ms` } : undefined}>
         <div className="face front"><img src={coinImg(unbreakable ? 'unbreakable' : 'heads')} alt="Head" draggable={false} /></div>
         <div className="face back"><img src={coinImg(unbreakable ? 'unbreakable' : 'tails')} alt="Tails" draggable={false} /></div>
       </div>
@@ -166,14 +167,27 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
   }
   if (ev.kind === 'clashRound') {
     const ah = (d.aHeads as boolean[]) ?? [], bh = (d.bHeads as boolean[]) ?? [];
+    const ua = battle.units.find((x) => x.uid === d.a), ub = battle.units.find((x) => x.uid === d.b);
+    const da = ua ? getChar(ua.charId) : null, db = ub ? getChar(ub.charId) : null;
+    const left = ua && ua.owner !== me && ub?.owner === me ? [ub, db, d.bPower, bh, d.bCoins, d.loser === 'b' ? 'lost' : d.loser === 'a' ? 'won' : '', d.b] as const : [ua, da, d.aPower, ah, d.aCoins, d.loser === 'a' ? 'lost' : d.loser === 'b' ? 'won' : '', d.a] as const;
+    const right = left[6] === d.a ? [ub, db, d.bPower, bh, d.bCoins, d.loser === 'b' ? 'lost' : d.loser === 'a' ? 'won' : '', d.b] as const : [ua, da, d.aPower, ah, d.aCoins, d.loser === 'a' ? 'lost' : d.loser === 'b' ? 'won' : '', d.a] as const;
+    const side = (x: typeof left, pos: 'l' | 'r') => (
+      <div className={`side clash-${pos} ${x[5]}`}>
+        {x[1] && <Portrait def={x[1]} unit={x[0]} pose="attack" flip={pos === 'r'} size="xl" className="clash-fighter" />}
+        <small>{name(x[6])}</small>
+        <div className="mini-coins">{x[3].map((h, i) => <Coin key={i} head={h} delay={430} />)}</div>
+        <div className="power reveal">{String(x[2])}</div>
+        <small className="reveal">{String(x[4])} pièce(s)</small>
+      </div>
+    );
     return (
       <div className="stage clash" key={ev.text + String(d.aPower) + String(d.bPower)}>
         <div className="clash-sides">
-          <div className={`side ${d.loser === 'a' ? 'lost' : d.loser === 'b' ? 'won' : ''}`}><small>{name(d.a)}</small><div className="power">{String(d.aPower)}</div><div className="mini-coins">{ah.map((h, i) => <Coin key={i} head={h} />)}</div><small>{String(d.aCoins)} pièce(s)</small></div>
-          <div className="vs">VS</div>
-          <div className={`side ${d.loser === 'b' ? 'lost' : d.loser === 'a' ? 'won' : ''}`}><small>{name(d.b)}</small><div className="power">{String(d.bPower)}</div><div className="mini-coins">{bh.map((h, i) => <Coin key={i} head={h} />)}</div><small>{String(d.bCoins)} pièce(s)</small></div>
+          {side(left, 'l')}
+          <div className="vs-spark"><div className="vs">VS</div><i className="spark" /></div>
+          {side(right, 'r')}
         </div>
-        <div className="clash-note">{d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]}</div>
+        <div className="clash-note reveal">{d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]}</div>
       </div>
     );
   }
@@ -181,17 +195,31 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const group = (d.group as Record<string, unknown>[] | undefined) ?? [d];
     const curI = d.curI as number | undefined;
     const cur = group.find((g) => g._i === curI) ?? group[0];
+    const au = battle.units.find((x) => x.uid === d.uid), tu = battle.units.find((x) => x.uid === d.target);
+    const ad = au ? getChar(au.charId) : null, td = tu ? getChar(tu.charId) : null;
+    const sk = ad && typeof d.skill === 'string' ? ad.skills.find((k) => k.id === d.skill) : null;
+    const mineAtk = au?.owner === me;
     return (
       <div className="stage coin-stage" key={'cg' + String(d.groupStart ?? ev.text)}>
-        <small>{name(d.uid)} — {group.length} pièce{group.length > 1 ? 's' : ''}</small>
-        <div className="coin-row">
-          {group.map((g, i) => (
-            <div key={i} className={`coin-slot ${g === cur ? 'cur' : ''} ${g._i !== undefined && curI !== undefined && (g._i as number) < curI ? 'done' : ''}`}>
-              <Coin unbreakable={Boolean(g.unbreakable)} head={Boolean(g.head)} />
-            </div>
-          ))}
+        <small>{name(d.uid)}{tu && tu.uid !== au?.uid ? ' ➤ ' + name(tu.uid) : ''} — pièce {group.indexOf(cur) + 1}/{group.length}</small>
+        <div className="strike-row">
+          {ad && <div className={`fighter atk ${mineAtk ? 'ltr' : 'rtl'}`} key={'a' + String(curI)}><Portrait def={ad} unit={au} pose="attack" skillId={sk?.id} slot={sk?.slot} flip={!mineAtk} size="xl" className="strike" /></div>}
+          <div className="coin-row">
+            {group.map((g, i) => {
+              const gi = g._i as number | undefined;
+              const isCur = g === cur;
+              const done = gi !== undefined && curI !== undefined && gi < curI;
+              const pending = gi !== undefined && curI !== undefined && gi > curI;
+              return (
+                <div key={i + '-' + (isCur ? 'c' : done ? 'd' : 'p')} className={`coin-slot ${isCur ? 'cur' : ''} ${done ? 'done' : ''}`}>
+                  <Coin unbreakable={Boolean(g.unbreakable)} head={pending ? null : Boolean(g.head)} done={done} delay={isCur ? 430 : 0} />
+                </div>
+              );
+            })}
+          </div>
+          {td && tu && tu.uid !== au?.uid && <div className={`fighter def ${cur.head ? 'hit' : 'weak'}`} key={'t' + String(curI)}><Portrait def={td} unit={tu} pose="idle" flip={mineAtk} size="xl" className="struck" /></div>}
         </div>
-        <div className={`coin-label ${cur.head ? 'head' : 'tails'}`}>{cur.head ? 'HEAD' : 'TAILS'} · puissance {String(cur.power)}</div>
+        <div className={`coin-label reveal ${cur.head ? 'head' : 'tails'}`}>{cur.head ? 'HEAD' : 'TAILS'} · puissance {String(cur.power)}</div>
       </div>
     );
   }
@@ -234,7 +262,7 @@ export function BattleScreen({ h }: { h: Handle }) {
       const t = setTimeout(() => setRp(null), speed >= 8 ? 0 : 1200 / speed);
       return () => clearTimeout(t);
     }
-    const delay = rp.cur ? (rp.cur.kind === 'coin' && !(rp.cur.data ?? {}).first ? 450 : (DUR[rp.cur.kind] ?? 300)) : 0;
+    const delay = rp.cur ? (DUR[rp.cur.kind] ?? 300) : 0;
     const t = setTimeout(() => setRp((r) => (r ? stepReplay(r) : r)), speed >= 8 ? 0 : delay / speed);
     return () => clearTimeout(t);
   }, [rp, speed, paused]);

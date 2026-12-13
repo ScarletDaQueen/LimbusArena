@@ -225,3 +225,42 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 @keyframes unbglow{from{filter:brightness(1.2) saturate(1.3) drop-shadow(0 0 6px #ff5040)}to{filter:brightness(1.6) saturate(1.5) drop-shadow(0 0 18px #ff8070) drop-shadow(0 0 30px #ff2a1a)}}
 .coin.flip-head:not(.unb) .front img{filter:drop-shadow(0 0 6px #ffd24a)}
 .coin.flip-tails:not(.unb) .back img{filter:brightness(.8)}
+
+/* ---- animation d'impact : la pièce se retourne au moment du coup ---- */
+.strike-row{display:flex;align-items:center;justify-content:center;gap:26px;width:100%}
+.fighter{width:120px;flex:none}
+.strike-row .coin-row{min-height:70px}
+.coin.done-head{transform:translateY(0) rotateY(0)}.coin.done-tails{transform:translateY(0) rotateY(180deg)}
+.coin.pending{opacity:.55;filter:grayscale(.3)}
+.coin.unb.flip-head .front img,.coin.unb.done-head .front img{filter:brightness(1.35) saturate(1.4) drop-shadow(0 0 8px #ff5040) drop-shadow(0 0 16px #ff2a1a)}
+.coin.unb.done-head .front img{animation:unbglow 1s ease-in-out infinite alternate}
+.coin.unb.flip-tails .back img,.coin.unb.done-tails .back img{filter:brightness(.4) saturate(.45) contrast(.9)}
+.coin.flip-head,.coin.flip-tails{animation-fill-mode:both}
+.portrait.strike{animation:strikeR 1s ease-in-out both}
+.fighter.rtl .portrait.strike{animation-name:strikeL}
+@keyframes strikeR{0%{transform:translateX(0)}22%{transform:translateX(-16px) rotate(-4deg)}40%{transform:translateX(64px) rotate(3deg)}52%{transform:translateX(64px)}100%{transform:translateX(0)}}
+@keyframes strikeL{0%{transform:translateX(0)}22%{transform:translateX(16px) rotate(4deg)}40%{transform:translateX(-64px) rotate(-3deg)}52%{transform:translateX(-64px)}100%{transform:translateX(0)}}
+.portrait.struck{animation:struck .6s ease-out .43s both}
+.fighter.hit .portrait.struck{animation-name:struckHard}
+.fighter.weak .portrait.struck{animation-name:struckSoft}
+@keyframes struckHard{0%{transform:translateX(0);filter:none}15%{transform:translateX(18px);filter:brightness(2.4) saturate(.3)}40%{transform:translateX(-8px);filter:brightness(1.5)}100%{transform:none;filter:none}}
+@keyframes struckSoft{0%{transform:none}25%{transform:translateX(5px)}100%{transform:none}}
+@keyframes struck{0%{transform:none}25%{transform:translateX(8px)}100%{transform:none}}
+.reveal{animation:revealIn .35s ease-out .75s both}
+@keyframes revealIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mini-coins .coin{width:34px;height:34px}
+.clash .side{display:flex;flex-direction:column;align-items:center;gap:4px}
+.portrait.clash-fighter{animation:clashL 1s ease-in-out both}
+.clash-r .portrait.clash-fighter{animation-name:clashR}
+@keyframes clashL{0%{transform:translateX(-40px);opacity:.4}38%{transform:translateX(26px)}48%{transform:translateX(26px) scale(1.06)}100%{transform:translateX(0)}}
+@keyframes clashR{0%{transform:translateX(40px);opacity:.4}38%{transform:translateX(-26px)}48%{transform:translateX(-26px) scale(1.06)}100%{transform:translateX(0)}}
+.vs-spark{position:relative;display:flex;align-items:center;justify-content:center;min-width:70px}
+.spark{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 30px 16px #ffd24a,0 0 60px 30px #ff7a30;opacity:0;animation:spark .5s ease-out .4s both;pointer-events:none}
+@keyframes spark{0%{opacity:1;transform:scale(.2)}60%{opacity:.9;transform:scale(3)}100%{opacity:0;transform:scale(5)}}
+.clash .side.lost .portrait.clash-fighter{animation:clashL 1s ease-in-out both,lostFlash .8s ease-out .45s both}
+.clash .side.lost.clash-r .portrait.clash-fighter{animation:clashR 1s ease-in-out both,lostFlash .8s ease-out .45s both}
+@keyframes lostFlash{0%{filter:none}20%{filter:brightness(2.4) saturate(.3)}100%{filter:brightness(.7) saturate(.7)}}
+.mini-coins .coin.flip-head{animation-name:fhs}.mini-coins .coin.flip-tails{animation-name:fts}
+@keyframes fhs{from{transform:translateY(0) rotateY(0)}50%{transform:translateY(-16px) rotateY(900deg)}to{transform:translateY(0) rotateY(1440deg)}}
+@keyframes fts{from{transform:translateY(0) rotateY(0)}50%{transform:translateY(-16px) rotateY(900deg)}to{transform:translateY(0) rotateY(1620deg)}}
+.mini-coins{margin:4px 0 2px}
