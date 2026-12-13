@@ -113,7 +113,7 @@ const minya: SkillDef = {
 };
 
 const alShamak: SkillDef = {
-  id: 'subaru_shamak', name: 'Al Shamak (Beatrice)', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'blunt',
+  id: 'subaru_shamak', name: 'Shamak', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'blunt',
   basePower: 5, coinPower: 3, target: 'single',
   coins: [
     { headText: 'Burn 3/2.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'burn', 3, 2); } },

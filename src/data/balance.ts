@@ -22,6 +22,10 @@ export const BALANCE: Record<string, { hp: number; dmg: number }> = {
   ragna: { hp: 1.36, dmg: 1.84 },
 };
 
+/** Buff global de PV (×2 pour tous, ×3 pour Yi Sang), appliqué en plus de BALANCE. */
+export const HP_BUFF: Record<string, number> = { yisang: 3 };
+export const HP_BUFF_DEFAULT = 2;
+
 const baseHp = new Map<string, number>();
 
 /** (Ré)applique BALANCE aux définitions. Idempotent. */
@@ -29,7 +33,7 @@ export function applyBalance(chars: CharacterDef[]): void {
   for (const c of chars) {
     if (!baseHp.has(c.id)) baseHp.set(c.id, c.hp);
     const b = BALANCE[c.id] ?? { hp: 1, dmg: 1 };
-    c.hp = Math.round(baseHp.get(c.id)! * b.hp);
+    c.hp = Math.round(baseHp.get(c.id)! * b.hp * (HP_BUFF[c.id] ?? HP_BUFF_DEFAULT));
     c.dmgMult = b.dmg;
   }
 }

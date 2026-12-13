@@ -64,9 +64,9 @@ export const CONFIG = {
     chain3: { clashPower: 2, coinPower: 1, dmg: 0.1 },
   },
   // ---- Partie ----
-  MAX_TURNS: 40,
+  MAX_TURNS: 70,
   /** Dégâts de fin de partie (mort subite) à partir de ce tour. */
-  SUDDEN_DEATH_TURN: 25,
+  SUDDEN_DEATH_TURN: 45,
   SUDDEN_DEATH_PCT: 0.08,
 } as const;
 

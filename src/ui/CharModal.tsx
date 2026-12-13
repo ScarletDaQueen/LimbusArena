@@ -1,4 +1,5 @@
 import { SINS, DAMAGE_TYPES, getChar } from '../engine';
+import { Portrait } from './sprites';
 import type { CharacterDef, SkillDef, Unit } from '../engine';
 import { DMG_FR, SIN_COLOR, SIN_FR, headPct, resLabel, statusList } from './format';
 
@@ -43,7 +44,7 @@ export function CharModal({ def, unit, onClose }: { def: CharacterDef; unit?: Un
       <div className="modal" onClick={(e) => e.stopPropagation()} style={{ ['--accent' as string]: def.color }}>
         <button className="close" onClick={onClose}>✕</button>
         <div className="modal-head">
-          <div className="portrait big" style={{ background: `linear-gradient(135deg, ${def.color}, #111)` }}>{def.name[0]}</div>
+          <Portrait def={def} size="xl" />
           <div>
             <h2>{def.name}</h2>
             <p className="muted">{def.title} — {def.franchise}</p>

@@ -59,9 +59,9 @@ describe('Surtr', () => {
     const s = createBattle([['surtr', 'sonic'], ['yisang', 'goku']], 5);
     const u = s.units[0];
     const ctx = makeCtx(s, u);
-    u.hp = Math.round(u.maxHp * 0.35);
+    u.hp = Math.round(u.maxHp * 0.2);
     ctx.damageFixed(u, 20, null, 'Sacrifice', { ignoreShield: true, noStagger: true });
-    expect(u.hp).toBeLessThan(u.maxHp * 0.35);
+    expect(u.hp).toBeLessThan(u.maxHp * 0.2);
     expect(u.staggered).toBe(false);
     // à l'inverse un coup ennemi la fait bien entrer en Stagger
     damageFixed(s, u, 1, s.units[2], 'coup');

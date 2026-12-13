@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Portrait } from './sprites';
 import { getChar } from '../engine';
 import { PICK_ORDER, draftActor } from '../draft/draft';
 import { CharModal } from './CharModal';
@@ -8,7 +9,7 @@ export function CharCard({ id, onClick, state, delay = 0, onInfo }: { id: string
   const d = getChar(id);
   return (
     <div className={`char-card ${state ?? ''} ${onClick ? 'clickable' : ''}`} style={{ ['--accent' as string]: d.color, animationDelay: `${delay}ms` }} onClick={onClick}>
-      <div className="portrait" style={{ background: `linear-gradient(135deg, ${d.color}, #0c0c0f)` }}>{d.name[0]}</div>
+      <Portrait def={d} size="md" />
       <div className="cc-body">
         <b>{d.name}</b>
         <span className="muted small">{d.official ? d.title.replace('The House of Spiders: ', '') : d.title}</span>

@@ -193,3 +193,23 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .index-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .index-head .search{background:#000;border:1px solid var(--line);color:var(--txt);padding:7px 10px;margin-left:auto}
 .logo small{display:block}
+
+/* ---- sprites & pièces ---- */
+.portrait.p-sm{width:36px;height:36px}.portrait.p-md{width:56px;height:56px}.portrait.p-lg{width:76px;height:76px}.portrait.p-xl{width:120px;height:120px;font-size:52px}
+.portrait.has-sprite{border:1px solid #fff2;overflow:hidden}
+.portrait.has-sprite img{width:100%;height:100%;object-fit:contain;image-rendering:auto;pointer-events:none}
+.portrait img.flip{transform:scaleX(-1)}
+.unit.super .portrait.has-sprite{box-shadow:0 0 14px 3px #4af8,inset 0 0 12px #8cf6;filter:saturate(1.3)}
+.coin .face{border:0!important;background:none!important;overflow:visible}
+.coin .face img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #000a)}
+.coin .face .tmark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 26px Georgia;color:#300;text-shadow:0 0 3px #f66}
+.mini-coins .coin .face .tmark{font-size:11px}
+.count-badge{height:30px;width:auto;vertical-align:middle}.count-badge.txt{font:900 18px Georgia}
+.skill-row{display:flex;align-items:center;justify-content:center;gap:18px}
+.skill-mid{display:flex;flex-direction:column;align-items:center;gap:4px}
+.portrait.lunge{animation:lunge .9s ease-out}
+@keyframes lunge{0%{transform:translateX(-30px);opacity:.3}60%{transform:translateX(12px)}100%{transform:none;opacity:1}}
+.cside{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mini-coins .coin{width:30px;height:30px}
+.coin-stage{gap:10px}.coin-stage small{position:relative;z-index:2}
+.cside .count-badge{height:26px}

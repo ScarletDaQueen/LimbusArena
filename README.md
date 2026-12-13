@@ -37,3 +37,11 @@ Voir [docs/SUPABASE.md](docs/SUPABASE.md). Un joueur crée un salon (code à 6 c
 ## Adaptations PvP (documentées dans chaque fiche personnage, onglet « Notes d'adaptation »)
 Les 5 identités Limbus reprennent leurs kits Prydwen ; seules les valeurs numériques sont ajustées (BALANCE) et certaines mécaniques
 d'équipe (ex. Outis, Furioso-Replica de Yi Sang) sont adaptées à un 2v2. Paramètres globaux dans `src/engine/config.ts`.
+
+## Sprites, pièces et crédits
+
+- Sprites dans `public/sprites/<id>/<pose>.png`, déclarés dans `SPRITES` (`src/ui/sprites.tsx`). Un personnage sans sprite retombe sur un portrait à initiale.
+  Actuellement : Sonic, Goku (+ Super Saiyan), Megumin, Ragna, Subaru (+ Béatrice recolorée). À fournir : Ryoshu, Roland, Rodion, Yi Sang, Hong Lu, Outis (déposer les PNG et ajouter l'entrée).
+- Pièces : `public/coins/heads|tails|unbreakable.png` et compteurs `count1..10.png`.
+- Crédits : planche de Sonic par **SuperSonic Yoshi** (ripped from Sonic Screen Saver, SEGA/Sonic Team) ; les autres planches sont fournies par l'auteur du projet.
+- PV : tous les personnages ×2, Yi Sang ×3 (`HP_BUFF` dans `src/data/balance.ts`).
