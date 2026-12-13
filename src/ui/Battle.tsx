@@ -23,15 +23,35 @@ interface Replay {
 
 // Durées (ms) à vitesse ×1 : volontairement lentes pour pouvoir lire. Les événements mineurs ne retardent presque pas.
 const DUR: Partial<Record<BattleEvent['kind'], number>> = {
-  turn: 700, speed: 0, skill: 1900, clash: 1500, clashRound: 2200, coin: 1100, damage: 700, status: 450, sanity: 0, heal: 700, stagger: 2000,
+  turn: 700, speed: 0, skill: 1900, clash: 1500, clashRound: 2200, coin: 1900, damage: 700, status: 450, sanity: 0, heal: 700, stagger: 2000,
   death: 2400, transform: 3600, ultimate: 3000, resonance: 1400, info: 0, revive: 3000, win: 2000,
 };
 const STAGE_KINDS = new Set<BattleEvent['kind']>(['skill', 'clash', 'clashRound', 'coin', 'ultimate', 'transform', 'revive', 'stagger', 'death', 'win', 'resonance']);
 /** Lignes du journal masquées en mode « compact ». */
 const DETAIL_KINDS = new Set<BattleEvent['kind']>(['speed', 'sanity', 'coin', 'status', 'info', 'heal']);
 
+const COIN_BREAK = new Set<BattleEvent['kind']>(['turn', 'skill', 'clash', 'clashRound', 'ultimate', 'transform']);
+/** Style Limbus : toutes les pièces d'une attaque sont lancées en même temps ; on regroupe les événements 'coin' consécutifs d'un même attaquant. */
+function annotateCoin(r: Replay, ev: BattleEvent): BattleEvent {
+  const uid = (ev.data ?? {}).uid;
+  let start = r.i;
+  for (let k = r.i - 1; k >= 0; k--) {
+    const e = r.events[k];
+    if (COIN_BREAK.has(e.kind)) break;
+    if (e.kind === 'coin' && (e.data ?? {}).uid === uid) start = k;
+  }
+  const group: Record<string, unknown>[] = [];
+  for (let k = start; k < r.events.length; k++) {
+    const e = r.events[k];
+    if (k > start && COIN_BREAK.has(e.kind)) break;
+    if (e.kind === 'coin' && (e.data ?? {}).uid === uid) group.push({ ...(e.data ?? {}), _i: k });
+  }
+  return { ...ev, data: { ...(ev.data ?? {}), group, curI: r.i, groupStart: start, first: start === r.i } };
+}
+
 function stepReplay(r: Replay): Replay {
-  const ev = r.events[r.i];
+  const ev0 = r.events[r.i];
+  const ev = ev0.kind === 'coin' ? annotateCoin(r, ev0) : ev0;
   const n: Replay = { ...r, i: r.i + 1, cur: ev, hp: { ...r.hp }, sp: { ...r.sp }, dead: { ...r.dead }, stag: { ...r.stag } };
   const d = ev.data ?? {};
   if (STAGE_KINDS.has(ev.kind)) n.stage = ev;
@@ -51,7 +71,7 @@ export function Coin({ head, label, sub, unbreakable }: { head: boolean | null; 
     <div className="coin-wrap">
       <div className={`coin ${unbreakable ? 'unb' : ''} ${head === null ? 'idle' : head ? 'flip-head' : 'flip-tails'}`}>
         <div className="face front"><img src={coinImg(unbreakable ? 'unbreakable' : 'heads')} alt="Head" draggable={false} /></div>
-        <div className="face back"><img src={coinImg(unbreakable ? 'unbreakable' : 'tails')} alt="Tails" draggable={false} />{unbreakable && <b className="tmark">T</b>}</div>
+        <div className="face back"><img src={coinImg(unbreakable ? 'unbreakable' : 'tails')} alt="Tails" draggable={false} /></div>
       </div>
       {label && <div className={`coin-label ${head ? 'head' : 'tails'}`}>{label}</div>}
       {sub && <small>{sub}</small>}
@@ -158,7 +178,22 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     );
   }
   if (ev.kind === 'coin') {
-    return <div className="stage coin-stage" key={ev.text + String(d.power)}><small>{name(d.uid)} — pièce {Number(d.coin) + 1}{d.unbreakable ? ' ★' : ''}</small><Coin unbreakable={Boolean(d.unbreakable)} head={Boolean(d.head)} label={`${d.head ? 'HEAD' : 'TAILS'}  ·  puissance ${String(d.power)}`} /></div>;
+    const group = (d.group as Record<string, unknown>[] | undefined) ?? [d];
+    const curI = d.curI as number | undefined;
+    const cur = group.find((g) => g._i === curI) ?? group[0];
+    return (
+      <div className="stage coin-stage" key={'cg' + String(d.groupStart ?? ev.text)}>
+        <small>{name(d.uid)} — {group.length} pièce{group.length > 1 ? 's' : ''}</small>
+        <div className="coin-row">
+          {group.map((g, i) => (
+            <div key={i} className={`coin-slot ${g === cur ? 'cur' : ''} ${g._i !== undefined && curI !== undefined && (g._i as number) < curI ? 'done' : ''}`}>
+              <Coin unbreakable={Boolean(g.unbreakable)} head={Boolean(g.head)} />
+            </div>
+          ))}
+        </div>
+        <div className={`coin-label ${cur.head ? 'head' : 'tails'}`}>{cur.head ? 'HEAD' : 'TAILS'} · puissance {String(cur.power)}</div>
+      </div>
+    );
   }
   if (ev.kind === 'stagger' || ev.kind === 'death' || ev.kind === 'win' || ev.kind === 'resonance')
     return <div className={`stage toast ${ev.kind}`} key={ev.text}><b>{ev.text}</b></div>;
@@ -199,7 +234,7 @@ export function BattleScreen({ h }: { h: Handle }) {
       const t = setTimeout(() => setRp(null), speed >= 8 ? 0 : 1200 / speed);
       return () => clearTimeout(t);
     }
-    const delay = rp.cur ? (DUR[rp.cur.kind] ?? 300) : 0;
+    const delay = rp.cur ? (rp.cur.kind === 'coin' && !(rp.cur.data ?? {}).first ? 450 : (DUR[rp.cur.kind] ?? 300)) : 0;
     const t = setTimeout(() => setRp((r) => (r ? stepReplay(r) : r)), speed >= 8 ? 0 : delay / speed);
     return () => clearTimeout(t);
   }, [rp, speed, paused]);

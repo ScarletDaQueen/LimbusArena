@@ -213,3 +213,15 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .mini-coins .coin{width:30px;height:30px}
 .coin-stage{gap:10px}.coin-stage small{position:relative;z-index:2}
 .cside .count-badge{height:26px}
+
+/* pièces : lancer simultané + Unbreakable lumineuse (pas de T) */
+.coin-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:flex-end;min-height:84px}
+.coin-slot{opacity:.9;transition:transform .25s,opacity .25s}
+.coin-slot.cur{transform:translateY(-6px) scale(1.12);opacity:1}
+.coin-slot.done{opacity:.75}
+.coin-row .coin{width:58px;height:58px}
+.coin.unb.flip-head .front img{filter:brightness(1.35) saturate(1.4) drop-shadow(0 0 8px #ff5040) drop-shadow(0 0 16px #ff2a1a);animation:unbglow 1s ease-in-out infinite alternate}
+.coin.unb.flip-tails .back img{filter:brightness(.4) saturate(.45) contrast(.9)}
+@keyframes unbglow{from{filter:brightness(1.2) saturate(1.3) drop-shadow(0 0 6px #ff5040)}to{filter:brightness(1.6) saturate(1.5) drop-shadow(0 0 18px #ff8070) drop-shadow(0 0 30px #ff2a1a)}}
+.coin.flip-head:not(.unb) .front img{filter:drop-shadow(0 0 6px #ffd24a)}
+.coin.flip-tails:not(.unb) .back img{filter:brightness(.8)}
