@@ -1,0 +1,291 @@
+import '../data';
+import { CHARACTER_IDS } from '../data';
+import { createBattle, hashSeed, resolveTurn, validateActions } from '../engine';
+import type { Action, BattleEvent, BattleState, PlayerId } from '../engine';
+import { createDraft, draftBan, draftPick } from '../draft/draft';
+import type { DraftState } from '../draft/draft';
+import { randomHex, sha256 } from './sha256';
+
+// =====================================================================
+//  GameCore — protocole de partie SYMÉTRIQUE.
+//  Aucun état n'est transmis : seuls des messages signés par leur ordre (seq) circulent.
+//  Chaque client recalcule la partie et valide chaque message de l'adversaire :
+//   - graine commune par engagement/révélation (aucun joueur ne peut truquer le RNG),
+//   - draft / bans validés par les deux clients,
+//   - actions de combat par commit–reveal (impossible d'adapter son choix à celui de l'autre),
+//   - hash d'état à chaque tour pour détecter toute désynchronisation ou triche.
+// =====================================================================
+export type Msg =
+  | { t: 'seedCommit'; h: string }
+  | { t: 'seedReveal'; part: number; nonce: string }
+  | { t: 'pick'; c: string }
+  | { t: 'ban'; c: string }
+  | { t: 'commit'; turn: number; h: string; prev: string }
+  | { t: 'reveal'; turn: number; actions: Action[]; nonce: string }
+  | { t: 'forfeit' };
+
+export interface Envelope {
+  from: PlayerId;
+  n: number;
+  msg: Msg;
+}
+
+export type Phase = 'seed' | 'draft' | 'battle' | 'over';
+
+export const hashState = (b: BattleState): string => sha256(JSON.stringify({ ...b, history: [], events: [] }));
+const actionsHash = (turn: number, actions: Action[], nonce: string) => sha256(`${turn}|${JSON.stringify(actions)}|${nonce}`);
+
+export class GameCore {
+  phase: Phase = 'seed';
+  seed: number | null = null;
+  draft: DraftState | null = null;
+  battle: BattleState | null = null;
+  /** Événements du dernier tour résolu (pour l'animation). */
+  lastEvents: BattleEvent[] = [];
+  /** État juste avant le dernier tour résolu (sert à rejouer l'animation). */
+  prevBattle: BattleState | null = null;
+  /** Nombre de tours résolus (change à chaque résolution : sert de déclencheur d'animation). */
+  resolved = 0;
+  fault: string | null = null;
+  forfeited: PlayerId | null = null;
+
+  readonly sent: Envelope[] = [];
+  outbox: Envelope[] = [];
+  /** Prochain n attendu de chaque joueur. */
+  nextRecv: [number, number] = [0, 0];
+  onChange: (() => void) | null = null;
+
+  private seedCommit: [string | null, string | null] = [null, null];
+  private seedPart: [number | null, number | null] = [null, null];
+  private myPart = 0;
+  private myNonce = '';
+  private commits = new Map<number, [string | null, string | null]>();
+  private reveals = new Map<number, [Action[] | null, Action[] | null]>();
+  private myPlan = new Map<number, { actions: Action[]; nonce: string }>();
+  private revealed = new Set<number>();
+  private busy = false;
+  /** Journal ordonné de TOUS les messages appliqués (les miens et ceux reçus) : permet de reprendre après un rechargement. */
+  readonly journal: Envelope[] = [];
+  private restoring = false;
+
+  constructor(readonly me: PlayerId, private ids: string[] = CHARACTER_IDS) {}
+
+  // ---------- Émission / réception ----------
+  private emit(msg: Msg): void {
+    const env: Envelope = { from: this.me, n: this.sent.length, msg };
+    this.sent.push(env);
+    this.outbox.push(env);
+    this.journal.push(env);
+    this.apply(msg, this.me);
+  }
+
+  /** Reçoit une enveloppe de l'adversaire. Renvoie 'gap' si des messages manquent (demander une resynchro). */
+  receive(env: Envelope): 'ok' | 'dup' | 'gap' | 'invalid' {
+    if (env.from === this.me || (env.from !== 0 && env.from !== 1)) return 'invalid';
+    const exp = this.nextRecv[env.from];
+    if (env.n < exp) return 'dup';
+    if (env.n > exp) return 'gap';
+    this.nextRecv[env.from] = exp + 1;
+    this.journal.push(env);
+    this.apply(env.msg, env.from);
+    return 'ok';
+  }
+
+  drainOutbox(): Envelope[] {
+    const o = this.outbox;
+    this.outbox = [];
+    return o;
+  }
+
+  /** Messages que le pair n'a pas encore reçus (reconnexion). */
+  sentSince(n: number): Envelope[] {
+    return this.sent.slice(n);
+  }
+
+  // ---------- Actions du joueur local ----------
+  start(): void {
+    if (this.sent.length) return;
+    this.myPart = (parseInt(randomHex(4), 16) >>> 0) || 1;
+    this.myNonce = randomHex(8);
+    this.emit({ t: 'seedCommit', h: sha256(`${this.myPart}:${this.myNonce}`) });
+  }
+
+  pick(c: string): string | null {
+    if (this.phase !== 'draft' || !this.draft) return 'Pas en phase de draft.';
+    const probe = structuredClone(this.draft);
+    const err = draftPick(probe, this.me, c);
+    if (err) return err;
+    this.emit({ t: 'pick', c });
+    return null;
+  }
+
+  ban(c: string): string | null {
+    if (this.phase !== 'draft' || !this.draft) return 'Pas en phase de draft.';
+    const probe = structuredClone(this.draft);
+    const err = draftBan(probe, this.me, c);
+    if (err) return err;
+    this.emit({ t: 'ban', c });
+    return null;
+  }
+
+  /** Engage les actions du tour courant (puis les révèle automatiquement quand l'adversaire a aussi engagé). */
+  submitActions(actions: Action[]): string | null {
+    if (this.phase !== 'battle' || !this.battle) return 'Pas en combat.';
+    const turn = this.battle.turn;
+    if (this.myPlan.has(turn)) return 'Actions déjà envoyées.';
+    const err = validateActions(this.battle, this.me, actions);
+    if (err) return err;
+    const nonce = randomHex(8);
+    this.myPlan.set(turn, { actions, nonce });
+    this.emit({ t: 'commit', turn, h: actionsHash(turn, actions, nonce), prev: hashState(this.battle) });
+    return null;
+  }
+
+  forfeit(): void {
+    if (this.phase === 'over') return;
+    this.emit({ t: 'forfeit' });
+  }
+
+  hasCommitted(): boolean {
+    return !!this.battle && this.myPlan.has(this.battle.turn);
+  }
+  opponentCommitted(): boolean {
+    if (!this.battle) return false;
+    const c = this.commits.get(this.battle.turn);
+    return !!c && c[(1 - this.me) as PlayerId] !== null;
+  }
+
+  // ---------- Application (identique chez les deux joueurs) ----------
+  private fail(reason: string): void {
+    this.fault = reason;
+    this.onChange?.();
+  }
+
+  private apply(msg: Msg, from: PlayerId): void {
+    if (this.fault) return;
+    switch (msg.t) {
+      case 'seedCommit': {
+        if (this.phase !== 'seed' || this.seedCommit[from] !== null) return this.fail('Engagement de graine invalide.');
+        this.seedCommit[from] = msg.h;
+        break;
+      }
+      case 'seedReveal': {
+        if (this.phase !== 'seed' || this.seedCommit[from] === null || this.seedPart[from] !== null) return this.fail('Révélation de graine invalide.');
+        if (sha256(`${msg.part}:${msg.nonce}`) !== this.seedCommit[from]) return this.fail('Triche détectée : la graine ne correspond pas à l’engagement.');
+        this.seedPart[from] = msg.part >>> 0;
+        if (this.seedPart[0] !== null && this.seedPart[1] !== null) {
+          this.seed = hashSeed(`${this.seedPart[0]}:${this.seedPart[1]}`);
+          this.draft = createDraft(hashSeed(`draft:${this.seed}`), this.ids);
+          this.phase = 'draft';
+        }
+        break;
+      }
+      case 'pick':
+      case 'ban': {
+        if (this.phase !== 'draft' || !this.draft) return this.fail('Message de draft hors phase.');
+        const err = msg.t === 'pick' ? draftPick(this.draft, from, msg.c) : draftBan(this.draft, from, msg.c);
+        if (err) return this.fail(`Action de draft invalide de J${from + 1} : ${err}`);
+        if (this.draft.phase === 'done' && this.draft.teams) {
+          this.battle = createBattle(this.draft.teams, hashSeed(`battle:${this.seed}`));
+          this.phase = 'battle';
+        }
+        break;
+      }
+      case 'commit': {
+        if (this.phase !== 'battle' || !this.battle) return this.fail('Commit hors combat.');
+        if (msg.turn !== this.battle.turn) return this.fail('Commit pour un mauvais tour.');
+        const c = this.commits.get(msg.turn) ?? [null, null];
+        if (c[from] !== null) return this.fail('Double commit.');
+        if (msg.prev !== hashState(this.battle)) return this.fail('DÉSYNCHRONISATION : les états de partie diffèrent (triche ou bug).');
+        c[from] = msg.h;
+        this.commits.set(msg.turn, c);
+        break;
+      }
+      case 'reveal': {
+        if (this.phase !== 'battle' || !this.battle) return this.fail('Reveal hors combat.');
+        const c = this.commits.get(msg.turn);
+        if (!c || c[from] === null) return this.fail('Reveal sans commit.');
+        if (actionsHash(msg.turn, msg.actions, msg.nonce) !== c[from]) return this.fail(`Triche détectée : les actions de J${from + 1} ne correspondent pas à son engagement.`);
+        const r = this.reveals.get(msg.turn) ?? [null, null];
+        if (r[from] !== null) return this.fail('Double reveal.');
+        r[from] = msg.actions;
+        this.reveals.set(msg.turn, r);
+        if (from === this.me) this.revealed.add(msg.turn);
+        break;
+      }
+      case 'forfeit': {
+        this.forfeited = from;
+        this.phase = 'over';
+        break;
+      }
+      default:
+        return this.fail('Message inconnu.');
+    }
+    this.progress();
+    this.onChange?.();
+  }
+
+  /** Révélations automatiques et résolution de tour. */
+  private progress(): void {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      // Révélation de graine dès que les deux engagements sont connus.
+      if (!this.restoring && this.phase === 'seed' && this.seedCommit[0] && this.seedCommit[1] && this.seedPart[this.me] === null && !this.fault) {
+        this.emit({ t: 'seedReveal', part: this.myPart, nonce: this.myNonce });
+      }
+      // Combat : révélation puis résolution.
+      while (this.phase === 'battle' && this.battle && !this.fault) {
+        const turn = this.battle.turn;
+        const c = this.commits.get(turn);
+        if (!this.restoring && c && c[0] && c[1] && this.myPlan.has(turn) && !this.revealed.has(turn)) {
+          this.revealed.add(turn);
+          const plan = this.myPlan.get(turn)!;
+          this.emit({ t: 'reveal', turn, actions: plan.actions, nonce: plan.nonce });
+        }
+        const r = this.reveals.get(turn);
+        if (!r || !r[0] || !r[1]) break;
+        for (const p of [0, 1] as PlayerId[]) {
+          const err = validateActions(this.battle, p, r[p]!);
+          if (err) return this.fail(`Actions invalides de J${p + 1} : ${err}`);
+        }
+        this.prevBattle = this.battle;
+        this.battle = resolveTurn(this.battle, [...r[0], ...r[1]]);
+        this.lastEvents = this.battle.events;
+        this.resolved += 1;
+        this.myPlan.delete(turn);
+        if (this.battle.winner !== null) this.phase = 'over';
+      }
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /** Rejoue des enveloppes reçues (reconnexion). */
+  replay(envs: Envelope[]): void {
+    for (const e of envs) this.receive(e);
+  }
+
+  /** Secrets locaux à conserver pour pouvoir révéler après un rechargement de page. */
+  exportSecrets(): { part: number; nonce: string; plans: [number, { actions: Action[]; nonce: string }][] } {
+    return { part: this.myPart, nonce: this.myNonce, plans: [...this.myPlan] };
+  }
+
+  /** Reconstruit la partie depuis le journal sauvegardé. */
+  restore(saved: { journal: Envelope[]; secrets: ReturnType<GameCore['exportSecrets']> }): void {
+    this.myPart = saved.secrets.part;
+    this.myNonce = saved.secrets.nonce;
+    this.restoring = true;
+    // Les plans sont rechargés avant le rejeu pour que la résolution soit identique.
+    for (const [t, p] of saved.secrets.plans) this.myPlan.set(t, p);
+    for (const e of saved.journal) {
+      if (e.from === this.me) {
+        this.sent.push(e);
+        this.journal.push(e);
+        this.apply(e.msg, this.me);
+      } else this.receive(e);
+    }
+    this.restoring = false;
+    this.progress();
+  }
+}

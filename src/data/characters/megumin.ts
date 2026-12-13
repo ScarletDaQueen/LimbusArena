@@ -1,0 +1,138 @@
+import type { CharacterDef, Ctx, SkillDef, SkillRuntime, StatusDef, Unit } from '../../engine/types';
+
+// =====================================================================
+//  MEGUMIN — Konosuba (création originale)
+//  Archimage « tout ou rien » : Mana, magie explosive, incantation en 2 tours, EXPLOSION.
+//  Contrepartie : fragile pendant le chant, interrompue si elle est Stagger, et épuisée
+//  (Stagger prolongé, Mana à 0, Sanity effondrée) pendant plusieurs tours après Explosion.
+// =====================================================================
+export const MEGUMIN_TUNING = {
+  manaMax: 12,
+  manaStart: 6,
+  manaPerTurn: 2,
+  chantCost: 2,
+  explosionCost: 8,
+  explosion: { basePower: 90, coinPower: 22, burn: 6, burnCount: 3 },
+  /** Dégâts subis en plus pendant le tour où elle chante. */
+  chantVulnerability: 0.5,
+  /** Tours d'immobilisation après Explosion (le tour de l'Explosion ne compte pas). */
+  exhaustTurns: 2,
+  exhaustSp: -25,
+  flareCost: 2,
+  burstCost: 4,
+  manaOnHit: 1,
+};
+const T = MEGUMIN_TUNING;
+const tgt = (c: Ctx): Unit => c.target as Unit;
+const chanted = (u: Unit): boolean => (u.statuses['chant']?.count ?? 0) > 0 && u.flags['chantTurn'] !== undefined;
+
+const statuses: StatusDef[] = [
+  { id: 'chant', name: 'Incantation', kind: 'neutral', usesPotency: false, usesCount: true, maxCount: 3,
+    desc: 'Megumin chante : elle est vulnérable (+50 % dégâts subis) ce tour. Explosion devient disponible au tour suivant.',
+    onTurnEnd(c, owner) { c.removeStatus(owner, 'chant', 0, 1); } },
+  { id: 'exhausted', name: 'Épuisement', kind: 'debuff', usesPotency: false, usesCount: true, maxCount: 4,
+    desc: 'Megumin ne peut plus agir tant que dure l’épuisement (Stagger prolongé).',
+    onTurnEnd(c, owner) { c.removeStatus(owner, 'exhausted', 0, 1); } },
+];
+
+const s1: SkillDef = {
+  id: 'megu_s1', name: 'Staff Bash', slot: 's1', sin: 'sloth', kind: 'attack', damageType: 'blunt', basePower: 3, coinPower: 3, target: 'single',
+  coins: [{}, { onHit: (c) => { c.addRes(c.self, 'mana', T.manaOnHit); } }],
+  description: 'Un coup de bâton maladroit. 2 pièces ; une touche rend 1 Mana.',
+};
+const s2: SkillDef = {
+  id: 'megu_s2', name: 'Crimson Flare', slot: 's2', sin: 'wrath', kind: 'attack', damageType: 'pierce', basePower: 4, coinPower: 4, target: 'single',
+  cost: { res: 'mana', amount: T.flareCost },
+  coins: [
+    { onHit: (c) => { c.addStatus(tgt(c), 'burn', 2, 1); } },
+    { onHit: (c) => { c.addStatus(tgt(c), 'burn', 2, 1); } },
+    { onHit: (c) => { c.addStatus(tgt(c), 'burn', 3, 2); } },
+  ],
+  description: 'Magie explosive de poche : 3 pièces qui allument de plus en plus de Burn. Coûte 2 Mana.',
+  costText: `${T.flareCost} Mana`,
+};
+const s3: SkillDef = {
+  id: 'megu_s3', name: 'Explosive Burst', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'blunt', basePower: 4, coinPower: 4, target: 'all',
+  cost: { res: 'mana', amount: T.burstCost },
+  coins: [
+    { onHit: (c) => { c.addStatus(tgt(c), 'burn', 2, 1); } },
+    { onHit: (c) => { c.addStatus(tgt(c), 'burn', 3, 1); } },
+  ],
+  description: 'Une petite explosion qui frappe TOUS les ennemis (2 pièces chacun, Burn). Coûte 4 Mana.',
+  costText: `${T.burstCost} Mana`,
+};
+const chant: SkillDef = {
+  id: 'megu_chant', name: 'Chant — « Darkness Blacker than Black… »', slot: 's3', sin: 'pride', kind: 'attack', damageType: 'blunt', basePower: 0, coinPower: 0, target: 'self',
+  cost: { res: 'mana', amount: T.chantCost },
+  coins: [],
+  available: (u) => !chanted(u) && u.res['mana'] >= T.explosionCost - T.manaPerTurn + T.chantCost,
+  description: 'Incantation : prépare EXPLOSION pour le tour suivant. Pendant le chant, Megumin subit +50 % de dégâts. Si elle est Stagger, l’incantation est interrompue et sa Mana perdue.',
+  conditionText: 'Il faut assez de Mana pour lancer ensuite Explosion (8).',
+  costText: `${T.chantCost} Mana`,
+  onUse(c) {
+    c.addStatus(c.self, 'chant', 2, 0);
+    c.self.flags['chantTurn'] = c.state.turn;
+    c.log('Megumin entonne son incantation… « Ô lueur cramoisie, éveille-toi ! »', 'ultimate', { uid: c.self.uid, chant: true });
+  },
+};
+const explosion: SkillDef = {
+  id: 'megu_explosion', name: 'EXPLOSION!', slot: 'ex', sin: 'wrath', kind: 'attack', damageType: 'blunt',
+  basePower: T.explosion.basePower, coinPower: T.explosion.coinPower, target: 'all', unclashable: true,
+  cost: { res: 'mana', amount: T.explosionCost },
+  coins: [{ unbreakable: true, onHit: (c) => { c.addStatus(tgt(c), 'burn', T.explosion.burn, T.explosion.burnCount); } }],
+  available: (u, st) => (u.statuses['chant']?.count ?? 0) > 0 && Number(u.flags['chantTurn']) < st.turn,
+  description: 'UNE seule pièce, monstrueuse, sur TOUS les ennemis. Unclashable. Nécessite d’avoir chanté au tour précédent. Épuisement lourd ensuite.',
+  conditionText: 'Avoir chanté au tour précédent + 8 Mana.',
+  costText: `${T.explosionCost} Mana`,
+  afterAttack(c, sk) {
+    if (sk.temp['done']) return;
+    sk.temp['done'] = 1;
+    const u = c.self;
+    c.clearStatus(u, 'chant');
+    u.flags['chantTurn'] = -99;
+    c.setRes(u, 'mana', 0);
+    c.changeSp(u, T.exhaustSp, 'Explosion');
+    c.addStatus(u, 'exhausted', T.exhaustTurns + 1, 0);
+    c.forceStagger(u);
+    u.staggerLeft = T.exhaustTurns + 1;
+    c.log('Megumin s’effondre, vidée de toute sa magie…', 'stagger', { uid: u.uid, exhausted: true });
+  },
+};
+
+export const megumin: CharacterDef = {
+  id: 'megumin', name: 'Megumin', title: 'Archwizard of the Crimson Demon Clan', franchise: 'Konosuba', color: '#c4202c',
+  source: 'Création originale', official: false,
+  description: 'Une archimage obsédée par les explosions. Elle gère sa Mana, chante un tour entière (vulnérable), puis lâche EXPLOSION : une seule pièce monstrueuse sur toute l’équipe adverse. Elle est ensuite hors-jeu plusieurs tours.',
+  hp: 185, speed: [2, 5], defense: 50, offense: 62, staggerThresholds: [50],
+  res: { slash: 1.5, pierce: 1.5, blunt: 1 },
+  sinRes: { wrath: 0.5, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1 },
+  skills: [s1, s2, s3, chant, explosion],
+  statuses,
+  resources: [
+    { key: 'mana', label: 'Mana', max: T.manaMax, initial: T.manaStart, color: '#6f7cff', desc: '+2 par tour. Sorts et Explosion en consomment.' },
+  ],
+  passives: [
+    { id: 'mana', name: 'Réserve de Mana', description: `+${T.manaPerTurn} Mana par tour (max ${T.manaMax}). Une touche de Staff Bash rend ${T.manaOnHit} Mana.` },
+    { id: 'chant', name: 'Incantation vulnérable', description: 'Le tour où elle chante, elle subit +50 % de dégâts ; un Stagger interrompt l’incantation (Mana perdue).' },
+    { id: 'exhaust', name: 'Épuisement', description: `Après Explosion : Mana à 0, Sanity ${T.exhaustSp}, hors-jeu ${T.exhaustTurns} tours (Stagger, dégâts subis +25 %).` },
+  ],
+  notes: ['Explosion est volontairement très puissante mais prévisible : le chant la rend fragile, et un adversaire qui survit la punit.'],
+  hooks: {
+    onTurnStart(c) {
+      c.addRes(c.self, 'mana', T.manaPerTurn);
+    },
+    damageTakenMod(c) {
+      const u = c.self;
+      return u.flags['chantTurn'] === c.state.turn ? T.chantVulnerability : 0;
+    },
+    onStagger(c) {
+      const u = c.self;
+      if (u.statuses['chant']) {
+        c.clearStatus(u, 'chant');
+        c.setRes(u, 'mana', 0);
+        c.log('L’incantation de Megumin est INTERROMPUE !', 'info', { uid: u.uid });
+      }
+    },
+  },
+};
+export type { SkillRuntime };

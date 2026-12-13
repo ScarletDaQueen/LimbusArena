@@ -1,0 +1,318 @@
+import { CONFIG } from './config';
+import {
+  buildRuntime, canAct, checkDeath, defOf, enemiesOf, executeAttack, getAvailableSkills, getSkillDef, makeCtx,
+  pushEvent, resolveClash, unitById, addStatusRaw,
+} from './combat';
+import { nextRand, randInt } from './rng';
+import { getStatusDef, allStatusDefs } from './registry';
+import type { Action, BattleState, PlayerId, SkillRuntime, Unit } from './types';
+import { SINS } from './types';
+
+// =====================================================================
+//  DÉROULEMENT D'UNE PARTIE : création, début de tour, résolution, fin de tour.
+//  Entièrement déterministe : (état, actions) -> nouvel état.
+// =====================================================================
+
+const emptySinCount = (): Record<(typeof SINS)[number], number> =>
+  Object.fromEntries(SINS.map((s) => [s, 0])) as Record<(typeof SINS)[number], number>;
+
+export function createBattle(teams: [string[], string[]], seed: number): BattleState {
+  const units: Unit[] = [];
+  ([0, 1] as PlayerId[]).forEach((owner) => {
+    teams[owner].forEach((charId, slot) => {
+      const d = defOfId(charId);
+      const res: Record<string, number> = {};
+      for (const r of d.resources) res[r.key] = r.initial;
+      units.push({
+        uid: `p${owner}-${slot}`, charId, owner, slot, hp: d.hp, maxHp: d.hp, sp: d.startSp ?? 0, alive: true,
+        staggered: false, staggerLeft: 0, staggerBroken: [], thresholdBonus: 0, statuses: {}, pending: {}, res,
+        flags: {}, speed: 0, lastSkill: null, usedThisTurn: false, invulnerable: false,
+        stats: { dealt: 0, taken: 0, clashWon: 0, clashLost: 0 },
+      });
+    });
+  });
+  const s: BattleState = {
+    turn: 0, rng: seed >>> 0, units, winner: null, events: [], history: [],
+    teams: [
+      { chainSin: null, chainLen: 0, sinCount: emptySinCount() },
+      { chainSin: null, chainLen: 0, sinCount: emptySinCount() },
+    ],
+  };
+  for (const u of units) defOf(u).hooks?.onBattleStart?.(makeCtx(s, u));
+  startTurn(s);
+  return s;
+}
+
+import { getChar } from './registry';
+const defOfId = getChar;
+
+/** Début de tour : fusion des effets « prochain tour », hooks, tirage de Speed. */
+export function startTurn(s: BattleState): void {
+  s.turn += 1;
+  pushEvent(s, 'turn', `─── TOUR ${s.turn} ───`, { turn: s.turn });
+  s.teams.forEach((t) => (t.sinCount = emptySinCount()));
+  for (const u of s.units) {
+    if (!u.alive) continue;
+    u.invulnerable = false;
+    u.usedThisTurn = false;
+    for (const id of Object.keys(u.pending)) {
+      const p = u.pending[id];
+      addStatusRaw(s, u, id, p.potency, p.count, { silent: true });
+    }
+    u.pending = {};
+  }
+  for (const u of s.units) {
+    if (!u.alive) continue;
+    defOf(u).hooks?.onTurnStart?.(makeCtx(s, u));
+    for (const id of Object.keys(u.statuses)) {
+      const st = u.statuses[id];
+      getStatusDef(id)?.onTurnStart?.(makeCtx(s, u), u, st);
+    }
+  }
+  // Vitesse : tirage + Haste - Bind, puis éventuel override (Super Sonic).
+  for (const u of s.units) {
+    if (!u.alive) continue;
+    const d = defOf(u);
+    const base = randInt(s, d.speed[0], d.speed[1]);
+    const haste = u.statuses['haste']?.potency ?? 0;
+    const bind = u.statuses['bind']?.potency ?? 0;
+    let sp = Math.max(CONFIG.SPEED_MIN, base + haste - bind);
+    const ov = d.hooks?.speedOverride?.(u, s);
+    if (ov !== null && ov !== undefined) sp = ov;
+    u.speed = sp;
+    pushEvent(s, 'speed', `${d.name} : Speed ${sp}${haste ? ` (Haste +${haste})` : ''}${bind ? ` (Bind -${bind})` : ''}`, { uid: u.uid, speed: sp, base, haste, bind });
+  }
+}
+
+// ---------------------------------------------------------------------
+//  Validation des actions (côté joueur ET côté adversaire / hôte)
+// ---------------------------------------------------------------------
+export function validateAction(s: BattleState, player: PlayerId, a: Action): string | null {
+  if (s.winner !== null) return 'Partie terminée.';
+  const u = s.units.find((x) => x.uid === a.unit);
+  if (!u) return 'Unité inconnue.';
+  if (u.owner !== player) return "Cette unité ne t'appartient pas.";
+  if (!canAct(u)) return 'Cette unité ne peut pas agir.';
+  const avail = getAvailableSkills(s, u);
+  const sk = avail.find((x) => x.id === a.skillId);
+  if (!sk) return "Compétence indisponible.";
+  if (sk.target === 'single') {
+    const t = s.units.find((x) => x.uid === a.target);
+    if (!t || !t.alive || t.owner === player) return 'Cible invalide.';
+  }
+  return null;
+}
+
+export function validateActions(s: BattleState, player: PlayerId, actions: Action[]): string | null {
+  const seen = new Set<string>();
+  for (const a of actions) {
+    if (seen.has(a.unit)) return 'Unité utilisée deux fois.';
+    seen.add(a.unit);
+    const err = validateAction(s, player, a);
+    if (err) return err;
+  }
+  return null;
+}
+
+/** Actions manquantes : première compétence disponible, première cible vivante. */
+export function fillMissing(s: BattleState, player: PlayerId, actions: Action[]): Action[] {
+  const out = actions.slice();
+  for (const u of s.units) {
+    if (u.owner !== player || !canAct(u) || out.some((a) => a.unit === u.uid)) continue;
+    const sk = getAvailableSkills(s, u)[0];
+    if (!sk) continue;
+    const t = enemiesOf(s, u)[0];
+    out.push({ unit: u.uid, skillId: sk.id, target: sk.target === 'single' ? t?.uid ?? null : null });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------
+//  Résolution d'un tour
+// ---------------------------------------------------------------------
+export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
+  const s = structuredClone(prev) as BattleState;
+  s.events = [];
+  if (s.winner !== null) return s;
+
+  const plans = new Map<string, Action>();
+  for (const a of actions) {
+    const u = s.units.find((x) => x.uid === a.unit);
+    if (u && canAct(u)) plans.set(a.unit, a);
+  }
+  for (const p of ([0, 1] as PlayerId[])) {
+    for (const a of fillMissing(s, p, [...plans.values()].filter((x) => unitById(s, x.unit).owner === p))) {
+      if (!plans.has(a.unit)) plans.set(a.unit, a);
+    }
+  }
+
+  const done = new Set<string>();
+  const rts = new Map<string, SkillRuntime>();
+  const evades = new Map<string, SkillRuntime>();
+
+  // Ordre : Speed décroissante, égalités tranchées au hasard (déterministe).
+  const order = s.units
+    .filter((u) => u.alive && canAct(u) && plans.has(u.uid))
+    .map((u) => ({ u, k: u.speed + nextRand(s) * 0.5 }))
+    .sort((a, b) => b.k - a.k)
+    .map((x) => x.u);
+
+  // « Combat Start » : les défenses (esquives) sont mises en place avant les attaques.
+  for (const u of order) {
+    const def = getSkillDef(u, plans.get(u.uid)!.skillId);
+    if (def.kind === 'evade') {
+      const rt = buildRuntime(s, u, def, null);
+      evades.set(u.uid, rt);
+    }
+  }
+
+  const aliveTeams = () => ([0, 1] as PlayerId[]).map((p) => s.units.some((u) => u.owner === p && u.alive));
+
+  for (const u of order) {
+    if (!aliveTeams()[0] || !aliveTeams()[1]) break;
+    runUnit(u.uid);
+  }
+
+  function resolveTarget(u: Unit, plan: Action, targetKind: 'single' | 'all' | 'self'): Unit | null {
+    if (targetKind === 'self') return null;
+    let t = plan.target ? s.units.find((x) => x.uid === plan.target) ?? null : null;
+    if (!t || !t.alive || t.owner === u.owner) t = enemiesOf(s, u)[0] ?? null;
+    if (targetKind === 'single' && t) {
+      // Aggro : redirige les attaques à cible unique.
+      const agg = enemiesOf(s, u).find((e) => (e.statuses['aggro']?.potency ?? 0) > 0);
+      if (agg && agg.uid !== t.uid) {
+        pushEvent(s, 'info', `AGGRO : l'attaque de ${defOf(u).name} est redirigée vers ${defOf(agg).name}.`, { uid: agg.uid });
+        t = agg;
+      }
+    }
+    return t;
+  }
+
+  function runUnit(uid: string): void {
+    const u = unitById(s, uid);
+    if (!u.alive || u.staggered || done.has(uid)) return;
+    const plan = plans.get(uid)!;
+    const def = getSkillDef(u, plan.skillId);
+    if (def.kind === 'evade') return;
+    done.add(uid);
+    const target = resolveTarget(u, plan, def.target);
+    const rt = rts.get(uid) ?? buildRuntime(s, u, def, target);
+    rts.set(uid, rt);
+    if (def.target === 'self' || (!target && def.target !== 'all')) {
+      def.afterAttack?.(makeCtx(s, u, { sk: rt, attacking: true }), rt);
+      return;
+    }
+    attackFlow(u, rt, target ?? enemiesOf(s, u)[0]);
+  }
+
+  function attackFlow(A: Unit, rt: SkillRuntime, main: Unit | undefined): void {
+    if (!main) return;
+    const full = rt.coins.slice();
+    const others = rt.hitsAll ? enemiesOf(s, A).filter((e) => e.uid !== main.uid) : [];
+    let attackMain = true;
+    let attackCoins = full;
+
+    if (!rt.def.unclashable && main.alive) {
+      const ev = evades.get(main.uid);
+      const dplan = plans.get(main.uid);
+      if (ev) {
+        const r = resolveClash(s, { u: A, rt }, { u: main, rt: ev });
+        if (ev.coins.length === 0 || r.winner === 'a') {
+          evades.delete(main.uid);
+          done.add(main.uid);
+        }
+        if (r.winner === 'b') {
+          pushEvent(s, 'info', `${defOf(main).name} ESQUIVE ${rt.def.name} !`, { uid: main.uid, evade: true });
+          attackMain = false;
+          // l'esquive peut déclencher des effets (contre) via onClashWin déjà appelé
+        } else if (r.winner === 'a') attackCoins = rt.coins.slice();
+        else attackMain = false;
+      } else if (dplan && main.alive && !main.staggered && canAct(main) && !done.has(main.uid)) {
+        const ddef = getSkillDef(main, dplan.skillId);
+        if (ddef.kind === 'attack' && !ddef.unclashable && ddef.target !== 'self') {
+          const drt = rts.get(main.uid) ?? buildRuntime(s, main, ddef, A);
+          rts.set(main.uid, drt);
+          done.add(main.uid);
+          const r = resolveClash(s, { u: A, rt }, { u: main, rt: drt });
+          if (r.winner === 'b') {
+            // Le défenseur gagne : il frappe l'attaquant avec ses pièces restantes.
+            executeAttack(s, main, drt, A, drt.coins);
+            attackMain = false;
+          } else if (r.winner === 'a') {
+            attackCoins = rt.coins.slice();
+          } else attackMain = false;
+        }
+      }
+    }
+    if (attackMain && main.alive) executeAttack(s, A, rt, main, attackCoins);
+    for (const o of others) if (o.alive && A.alive) executeAttack(s, A, rt, o, full);
+  }
+
+  endTurn(s);
+  if (s.winner === null) startTurn(s);
+  return s;
+}
+
+// ---------------------------------------------------------------------
+//  Fin de tour
+// ---------------------------------------------------------------------
+export function checkWinner(s: BattleState): void {
+  if (s.winner !== null) return;
+  const a0 = s.units.some((u) => u.owner === 0 && u.alive);
+  const a1 = s.units.some((u) => u.owner === 1 && u.alive);
+  if (a0 && a1) return;
+  s.winner = a0 ? 0 : a1 ? 1 : 'draw';
+  pushEvent(s, 'win', s.winner === 'draw' ? 'ÉGALITÉ !' : `JOUEUR ${s.winner + 1} REMPORTE LA PARTIE !`, { winner: s.winner });
+}
+
+export function endTurn(s: BattleState): void {
+  const priority = ['burn', 'tremor'];
+  for (const u of s.units) {
+    if (!u.alive) continue;
+    const ids = Object.keys(u.statuses).sort((a, b) => priority.indexOf(b) - priority.indexOf(a));
+    for (const id of ids) {
+      const st = u.statuses[id];
+      if (!st || !u.alive) continue;
+      getStatusDef(id)?.onTurnEnd?.(makeCtx(s, u), u, st);
+    }
+    if (u.alive) defOf(u).hooks?.onTurnEnd?.(makeCtx(s, u));
+  }
+  for (const u of s.units) {
+    if (!u.alive) continue;
+    for (const id of Object.keys(u.statuses)) {
+      if (getStatusDef(id)?.oneTurn) delete u.statuses[id];
+    }
+    u.thresholdBonus = 0;
+    u.invulnerable = false;
+    delete u.flags['scorch'];
+    if (u.staggered) {
+      u.staggerLeft -= 1;
+      if (u.staggerLeft <= 0) {
+        u.staggered = false;
+        u.staggerLeft = 0;
+        pushEvent(s, 'stagger', `${defOf(u).name} se remet du Stagger.`, { uid: u.uid, recover: true });
+      }
+    }
+  }
+  // Mort subite : évite les parties infinies.
+  if (s.turn >= CONFIG.SUDDEN_DEATH_TURN) {
+    for (const u of s.units) {
+      if (!u.alive) continue;
+      const d = Math.ceil(u.maxHp * CONFIG.SUDDEN_DEATH_PCT);
+      u.hp = Math.max(0, u.hp - d);
+      pushEvent(s, 'damage', `MORT SUBITE : ${defOf(u).name} perd ${d} PV.`, { uid: u.uid, amount: d, hp: u.hp });
+      checkDeath(s, u, null);
+    }
+  }
+  checkWinner(s);
+  if (s.winner === null && s.turn >= CONFIG.MAX_TURNS) {
+    const pct = (o: PlayerId) => s.units.filter((u) => u.owner === o).reduce((a, u) => a + u.hp, 0);
+    const h0 = pct(0);
+    const h1 = pct(1);
+    s.winner = h0 === h1 ? 'draw' : h0 > h1 ? 0 : 1;
+    pushEvent(s, 'win', 'Limite de tours atteinte : victoire aux PV restants.', { winner: s.winner });
+  }
+}
+
+/** Liste des statuts connus (pour l'UI). */
+export const listStatusDefs = allStatusDefs;

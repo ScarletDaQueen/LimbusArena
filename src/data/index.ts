@@ -1,0 +1,23 @@
+import '../engine';
+import { registerCharacter } from '../engine/registry';
+import type { CharacterDef } from '../engine/types';
+import { sonic } from './characters/sonic';
+import { rodion } from './characters/rodion';
+import { yisang } from './characters/yisang';
+import { honglu } from './characters/honglu';
+import { outis } from './characters/outis';
+import { ryoshu } from './characters/ryoshu';
+import { megumin } from './characters/megumin';
+import { subaru } from './characters/subaru';
+import { goku } from './characters/goku';
+import { surtr } from './characters/surtr';
+import { roland } from './characters/roland';
+import { ragna } from './characters/ragna';
+import { applyBalance } from './balance';
+
+/** Pour ajouter un personnage : créer son fichier dans ./characters puis l'ajouter à cette liste. */
+export const ALL_CHARACTERS: CharacterDef[] = [sonic, rodion, yisang, honglu, outis, ryoshu, megumin, subaru, goku, surtr, roland, ragna];
+applyBalance(ALL_CHARACTERS);
+ALL_CHARACTERS.forEach(registerCharacter);
+export { BALANCE, applyBalance } from './balance';
+export const CHARACTER_IDS = ALL_CHARACTERS.map((c) => c.id);

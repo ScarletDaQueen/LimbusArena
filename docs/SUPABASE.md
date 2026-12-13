@@ -1,0 +1,26 @@
+# Configuration de Supabase (multijoueur en ligne)
+
+Le jeu n'utilise **que Supabase Realtime (Broadcast + Presence)**. Aucune table, aucune base de données, aucun code serveur.
+
+## 1. Créer le projet
+1. Crée un compte sur https://supabase.com et un nouveau projet (offre gratuite suffisante).
+2. `Project Settings → API` : copie **Project URL** et la clé **anon / public**.
+3. **N'utilise JAMAIS la clé `service_role`** dans ce projet : elle donne tous les droits et ne doit jamais être publiée.
+
+## 2. Configurer le projet
+- En local : copie `.env.example` en `.env.local` et remplis `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`, puis `npm run dev`.
+- Sur GitHub : `Settings → Secrets and variables → Actions → Variables` : crée `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`
+  (ces valeurs finissent de toute façon dans le JavaScript public : c'est normal pour une clé anon).
+- Realtime est activé par défaut. Pas de SQL à exécuter.
+
+## 3. Modèle de sécurité
+Le serveur ne reçoit ni ne stocke d'état de jeu : il ne fait que relayer des messages entre deux clients.
+- **Graine aléatoire commune** : engagement/révélation (commit-reveal) des deux joueurs, aucun ne peut la choisir seul.
+- **Actions de combat** : chaque joueur publie d'abord le hash SHA-256 de ses actions (+ nonce) et le hash de l'état du combat, puis les révèle seulement quand l'adversaire s'est engagé. Impossible d'adapter son choix à celui de l'autre.
+- **Validation** : chaque client rejoue le moteur déterministe et revalide chaque message de l'adversaire (picks, bans, actions). Un message invalide, un hash qui ne correspond pas ou un état divergent interrompt la partie (« Partie interrompue »).
+- **Reconnexion** : messages numérotés, resynchronisation automatique, journal sauvegardé en localStorage (recharger la page reprend la partie, bouton « Reprendre »).
+- Le salon est limité à 2 clients (Presence). Le code est généré aléatoirement (6 caractères, ~10⁹ combinaisons).
+
+## 4. Durcissement optionnel
+`Realtime → Settings` : désactive « Allow public access » et utilise des canaux privés avec des politiques RLS sur `realtime.messages`
+(nécessite alors Supabase Auth anonyme). Non requis pour jouer.

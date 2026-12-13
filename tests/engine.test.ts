@@ -1,0 +1,191 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CONFIG, addStatusRaw, createBattle, flipCoin, headChance, resolveClash, buildRuntime, getSkillDef, resolveTurn, endTurn, startTurn,
+  getStatusDef, makeCtx, damageFixed,
+} from '../src/engine';
+import type { BattleState } from '../src/engine';
+import { dummy, mkSkill } from './helpers';
+
+const act = (s: BattleState, uid: string, skillId: string, target: string | null) => ({ unit: uid, skillId, target });
+
+describe('Sanity et probabilité de Head', () => {
+  it('Head = 50 % + Sanity, bornée à [-45, +45]', () => {
+    expect(headChance(-45)).toBeCloseTo(0.05);
+    expect(headChance(-30)).toBeCloseTo(0.2);
+    expect(headChance(0)).toBeCloseTo(0.5);
+    expect(headChance(20)).toBeCloseTo(0.7);
+    expect(headChance(45)).toBeCloseTo(0.95);
+    expect(headChance(200)).toBeCloseTo(0.95);
+    expect(headChance(-200)).toBeCloseTo(0.05);
+  });
+  it('la fréquence observée suit la formule', () => {
+    const id = dummy([mkSkill('a')]);
+    const s = createBattle([[id], [id]], 42);
+    s.units[0].sp = 20;
+    let h = 0;
+    for (let i = 0; i < 20000; i++) if (flipCoin(s, s.units[0])) h++;
+    expect(h / 20000).toBeGreaterThan(0.67);
+    expect(h / 20000).toBeLessThan(0.73);
+  });
+  it('la Sanity reste dans [-45, +45]', () => {
+    const id = dummy([mkSkill('a')]);
+    const s = createBattle([[id], [id]], 1);
+    const c = makeCtx(s, s.units[0]);
+    c.changeSp(s.units[0], 999);
+    expect(s.units[0].sp).toBe(CONFIG.SP_MAX);
+    c.changeSp(s.units[0], -999);
+    expect(s.units[0].sp).toBe(CONFIG.SP_MIN);
+  });
+});
+
+describe('Pièces positives et négatives', () => {
+  const powers = (cp: number) => {
+    const set = new Set<number>();
+    for (let seed = 1; seed < 60; seed++) {
+      const id = dummy([mkSkill('a', { basePower: 10, coinPower: cp, coins: [{}] })]);
+      const s = createBattle([[id], [id]], seed);
+      const r = resolveTurn(s, [act(s, 'p0-0', 'a', 'p1-0')]);
+      for (const e of r.history) if (e.kind === 'coin' && e.data?.uid === 'p0-0') set.add(e.data.power as number);
+    }
+    return [...set].sort((a, b) => a - b);
+  };
+  it('Coin Power positif : Head ajoute, Tails n’ajoute pas', () => expect(powers(5)).toEqual([10, 15]));
+  it('Coin Power négatif : Head retire de la puissance', () => expect(powers(-3)).toEqual([7, 10]));
+});
+
+describe('Clash', () => {
+  const setup = (a: Partial<Parameters<typeof mkSkill>[1]>, b: Partial<Parameters<typeof mkSkill>[1]>) => {
+    const ia = dummy([mkSkill('a', a)]);
+    const ib = dummy([mkSkill('b', b)]);
+    const s = createBattle([[ia], [ib]], 7);
+    const A = s.units[0], B = s.units[1];
+    const ra = buildRuntime(s, A, getSkillDef(A, 'a'), B);
+    const rb = buildRuntime(s, B, getSkillDef(B, 'b'), A);
+    return { s, A, B, ra, rb };
+  };
+  it('la puissance la plus faible perd une pièce à chaque échange jusqu’à épuisement', () => {
+    const { s, A, B, ra, rb } = setup({ basePower: 20, coins: [{}, {}, {}] }, { basePower: 5, coins: [{}, {}] });
+    const r = resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
+    expect(r.winner).toBe('a');
+    expect(rb.coins.length).toBe(0);
+    expect(ra.coins.length).toBe(3);
+  });
+  it('une égalité ne casse aucune pièce', () => {
+    const { s, A, B, ra, rb } = setup({ basePower: 10, coins: [{}, {}] }, { basePower: 10, coins: [{}, {}] });
+    resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
+    const rounds = s.events.filter((e) => e.kind === 'clashRound');
+    expect(rounds.length).toBeGreaterThanOrEqual(CONFIG.CLASH_TIE_REROLL_MAX);
+    // les premiers échanges sont des égalités sans perte
+    expect(rounds[0].data?.tie).toBe(true);
+    expect(rounds[0].data?.aCoins).toBe(2);
+    expect(rounds[0].data?.bCoins).toBe(2);
+  });
+  it('Unbreakable Coin : la pièce du perdant ne se brise pas et la pièce adverse frappe', () => {
+    const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{ unbreakable: true }, { unbreakable: true }] }, { basePower: 30, coins: [{}, {}] });
+    const hp = A.hp;
+    resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
+    expect(ra.coins.length).toBe(2); // jamais cassées
+    expect(A.hp).toBeLessThan(hp); // mais elle encaisse
+  });
+  it('une compétence Unclashable ne déclenche pas de clash', () => {
+    const ia = dummy([mkSkill('a', { unclashable: true })]);
+    const ib = dummy([mkSkill('b')]);
+    const s = createBattle([[ia], [ib]], 3);
+    const r = resolveTurn(s, [act(s, 'p0-0', 'a', 'p1-0'), act(s, 'p1-0', 'b', 'p0-0')]);
+    expect(r.history.some((e) => e.kind === 'clash')).toBe(false);
+  });
+  it('les bonus de Clash Power ne changent pas les dégâts', () => {
+    const { s, A, B, ra } = setup({ basePower: 10 }, { basePower: 10 });
+    const before = ra.finalPower;
+    ra.clashPower += 50;
+    expect(ra.finalPower).toBe(before);
+    void s; void A; void B;
+  });
+});
+
+describe('Statuts : Potency / Count / durée', () => {
+  const mk = () => {
+    const id = dummy([mkSkill('a')]);
+    const s = createBattle([[id], [id]], 5);
+    return { s, u: s.units[0] };
+  };
+  it('accumule la Potency et le Count séparément avec plafonds', () => {
+    const { s, u } = mk();
+    addStatusRaw(s, u, 'bleed', 3, 2);
+    addStatusRaw(s, u, 'bleed', 2, 4);
+    expect(u.statuses['bleed']).toEqual({ potency: 5, count: 6 });
+    addStatusRaw(s, u, 'haste', 50, 0);
+    expect(u.statuses['haste'].potency).toBe(getStatusDef('haste')!.maxPotency);
+  });
+  it('Burn inflige Potency en fin de tour puis son Count diminue ; il disparaît à 0', () => {
+    const { s, u } = mk();
+    addStatusRaw(s, u, 'burn', 4, 3);
+    const hp = u.hp;
+    endTurn(s);
+    expect(u.hp).toBe(hp - 4);
+    expect(u.statuses['burn'].count).toBe(CONFIG.BURN_DECAY(3));
+    for (let i = 0; i < 6; i++) endTurn(s);
+    expect(u.statuses['burn']).toBeUndefined();
+  });
+  it('Haste/Bind ne durent qu’un tour', () => {
+    const { s, u } = mk();
+    addStatusRaw(s, u, 'haste', 3);
+    expect(u.statuses['haste']).toBeDefined();
+    endTurn(s);
+    expect(u.statuses['haste']).toBeUndefined();
+  });
+  it('un statut « prochain tour » ne s’applique qu’au tour suivant', () => {
+    const { s, u } = mk();
+    addStatusRaw(s, u, 'haste', 4, 0, { next: true });
+    expect(u.statuses['haste']).toBeUndefined();
+    endTurn(s);
+    startTurn(s);
+    expect(u.statuses['haste']?.potency).toBe(4);
+  });
+  it('Bleed : dégâts fixes au lancer d’une pièce puis Count -1', () => {
+    const ia = dummy([mkSkill('a', { basePower: 10, coins: [{}, {}] })], { speed: [9, 9] });
+    const ib = dummy([mkSkill('b', { kind: 'evade', coins: [{}] })]);
+    const s = createBattle([[ia], [ib]], 9);
+    addStatusRaw(s, s.units[0], 'bleed', 7, 5);
+    const hp0 = s.units[0].hp;
+    const r = resolveTurn(s, [act(s, 'p0-0', 'a', 'p1-0')]);
+    // l'esquive adverse ne fait pas de dégâts ; Bleed s'est déclenché sur les pièces lancées
+    expect(r.units[0].hp).toBeLessThan(hp0);
+    expect((r.units[0].statuses['bleed']?.count ?? 0)).toBeLessThan(5);
+  });
+  it('Fragile augmente les dégâts, Protection les réduit', () => {
+    const id = dummy([mkSkill('a', { coins: [{}], basePower: 30 })], { speed: [9, 9] });
+    const dmgOf = (status?: string) => {
+      const s = createBattle([[id], [id]], 11);
+      if (status) addStatusRaw(s, s.units[1], status, 3);
+      const r = resolveTurn(s, [act(s, 'p0-0', 'a', 'p1-0')]);
+      return 1000 - r.units[1].hp;
+    };
+    const normal = dmgOf();
+    expect(dmgOf('fragile')).toBeGreaterThan(normal);
+    expect(dmgOf('protection')).toBeLessThan(normal);
+  });
+  it('Shield absorbe les dégâts avant les PV', () => {
+    const id = dummy([mkSkill('a')]);
+    const s = createBattle([[id], [id]], 2);
+    const u = s.units[1];
+    addStatusRaw(s, u, 'shield', 50);
+    damageFixed(s, u, 30, null, 'test');
+    expect(u.hp).toBe(1000);
+    damageFixed(s, u, 40, null, 'test');
+    expect(u.hp).toBe(980); // 50 de Shield absorbent 30 puis 20 ; 20 passent aux PV
+  });
+});
+
+describe('Résolution de tour', () => {
+  it('l’ordre suit la Speed et le Stagger empêche d’agir', () => {
+    const fast = dummy([mkSkill('a', { coins: [{}] })], { speed: [9, 9] });
+    const slow = dummy([mkSkill('b', { coins: [{}] })], { speed: [1, 1] });
+    const s = createBattle([[fast], [slow]], 4);
+    expect(s.units[0].speed).toBeGreaterThan(s.units[1].speed);
+    s.units[1].staggered = true;
+    s.units[1].staggerLeft = 2;
+    const r = resolveTurn(s, [act(s, 'p0-0', 'a', 'p1-0'), act(s, 'p1-0', 'b', 'p0-0')]);
+    expect(r.units[0].hp).toBe(1000);
+  });
+});
