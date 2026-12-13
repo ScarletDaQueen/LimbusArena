@@ -158,7 +158,7 @@ export function checkDeath(s: BattleState, u: Unit, source: Unit | null): void {
 // ---------------------------------------------------------------------
 export function damageFixed(
   s: BattleState, u: Unit, amount: number, source: Unit | null, label: string,
-  opts: { type?: import('./types').DamageType; ignoreShield?: boolean } = {},
+  opts: { type?: import('./types').DamageType; ignoreShield?: boolean; noStagger?: boolean } = {},
 ): number {
   if (!u.alive || amount <= 0) return 0;
   if (u.invulnerable) {
@@ -181,7 +181,7 @@ export function damageFixed(
     pushEvent(s, 'damage', `${nameOf(u)} subit ${dmg} dégâts (${label}). PV ${u.hp}/${u.maxHp}`, { uid: u.uid, amount: dmg, label, hp: u.hp });
     const h = defOf(u).hooks?.onDamaged;
     if (h) h(makeCtx(s, u, { attacker: source, amount: dmg }), dmg, source, null);
-    checkStagger(s, u);
+    if (!opts.noStagger) checkStagger(s, u);
     checkDeath(s, u, source);
   }
   return dmg;
@@ -640,7 +640,11 @@ export function getAvailableSkills(s: BattleState, u: Unit): SkillDef[] {
   // retire les compétences remplacées
   const replaced = new Set(ok.filter((sk) => sk.replaces).map((sk) => sk.replaces as string));
   // une compétence sans `available` explicite et non « alternative » n'apparaît que si elle n'est pas remplacée
-  return ok.filter((sk) => !replaced.has(sk.id) && !(sk.replaces === undefined && sk.available === undefined && sk.slot === 'hidden'));
+  const list = ok.filter((sk) => !replaced.has(sk.id) && !(sk.replaces === undefined && sk.available === undefined && sk.slot === 'hidden'));
+  if (!CONFIG.SKILL_DECK.enabled || !u.tier) return list;
+  // Deck : seules les compétences de la carte tirée (S1/S2/S3) + les actions spéciales (ex, def) sont jouables.
+  const byTier = list.filter((sk) => sk.slot === u.tier || sk.slot === 'ex' || sk.slot === 'def');
+  return byTier.some((sk) => sk.slot === u.tier) ? byTier : list;
 }
 
 export function canAct(u: Unit): boolean {

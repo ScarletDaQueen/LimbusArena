@@ -29,6 +29,13 @@ export const SUBARU_TUNING = {
   s3InfoCost: 3,
   s3ClashBonus: 3,
   s3DmgBonus: 0.15,
+  /** Pouvoirs empruntés : Mana de Béatrice (contrat), +1 par tour. */
+  manaMax: 8,
+  manaStart: 2,
+  manaPerTurn: 1,
+  handCost: 1,
+  minyaCost: 2,
+  shamakCost: 4,
 };
 
 const T = SUBARU_TUNING;
@@ -74,6 +81,52 @@ const s3: SkillDef = {
   },
 };
 
+// ---------- Pouvoirs de Béatrice et de la Main Invisible (coûtent du Mana de Béatrice) ----------
+const tg = (c: Ctx) => c.target;
+
+const invisibleHand: SkillDef = {
+  id: 'subaru_hand', name: 'Invisible Hand', slot: 's1', sin: 'envy', kind: 'attack', damageType: 'blunt',
+  basePower: 3, coinPower: 3, target: 'single',
+  coins: [
+    { headText: 'Bind 1 au prochain tour.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'bind', 1, 0, { next: true }); } },
+    { headText: '+1 Savoir.', onHead(c) { c.addRes(c.self, 'info', 1); } },
+    { headText: 'Fragile 1 sur la cible.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'fragile', 1, 1); } },
+  ],
+  description: `3 Coins. Les mains invisibles de la Sorcière saisissent l'ennemi : Head 1 = Bind (prochain tour), Head 2 = +1 Savoir, Head 3 = Fragile. Coûte ${T.handCost} Mana de Béatrice.`,
+  conditionText: `${T.handCost} Mana de Béatrice.`,
+  costText: `${T.handCost} Mana`,
+  cost: { res: 'mana', amount: T.handCost },
+};
+
+const minya: SkillDef = {
+  id: 'subaru_minya', name: 'Minya (Beatrice)', slot: 's2', sin: 'gloom', kind: 'attack', damageType: 'pierce',
+  basePower: 4, coinPower: 3, target: 'single',
+  coins: [
+    { headText: 'Rupture 1/2.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'rupture', 1, 2); } },
+    { headText: 'Bind 2 au prochain tour.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'bind', 2, 0, { next: true }); } },
+    { headText: 'Rupture 1/2.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'rupture', 1, 2); } },
+  ],
+  description: `3 Coins. Béatrice lance ses pics de glace : Rupture et Bind sur Head. Coûte ${T.minyaCost} Mana de Béatrice.`,
+  conditionText: `${T.minyaCost} Mana de Béatrice.`,
+  costText: `${T.minyaCost} Mana`,
+  cost: { res: 'mana', amount: T.minyaCost },
+};
+
+const alShamak: SkillDef = {
+  id: 'subaru_shamak', name: 'Al Shamak (Beatrice)', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'blunt',
+  basePower: 5, coinPower: 3, target: 'single',
+  coins: [
+    { headText: 'Burn 3/2.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'burn', 3, 2); } },
+    { headText: 'Burn 3/2.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'burn', 3, 2); } },
+    { headText: 'Burn 3/2.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'burn', 3, 2); } },
+    { unbreakable: true, headText: 'Burn 4/3.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'burn', 4, 3); } },
+  ],
+  description: `4 Coins. Le sort de feu de Béatrice : Burn à chaque Head, dernière pièce Unbreakable. Coûte ${T.shamakCost} Mana de Béatrice.`,
+  conditionText: `${T.shamakCost} Mana de Béatrice.`,
+  costText: `${T.shamakCost} Mana`,
+  cost: { res: 'mana', amount: T.shamakCost },
+};
+
 const dodge: SkillDef = {
   id: 'subaru_def', name: 'Rewind Dodge', slot: 'def', sin: 'gloom', kind: 'evade', damageType: 'blunt',
   basePower: 4, coinPower: 6, target: 'self',
@@ -117,13 +170,15 @@ export const subaru: CharacterDef = {
   hp: 215, speed: [2, 5], defense: 56, offense: 60, staggerThresholds: [50],
   res: { slash: 1.5, pierce: 1, blunt: 1 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1.25, pride: 1, envy: 1 },
-  skills: [s1, s2, s3, dodge],
+  skills: [s1, invisibleHand, s2, minya, s3, alShamak, dodge],
   resources: [
+    { key: 'mana', label: 'Mana de Béatrice', max: T.manaMax, initial: T.manaStart, color: '#7aa7ff', desc: `+${T.manaPerTurn} par tour. Alimente Invisible Hand (${T.handCost}), Minya (${T.minyaCost}) et Al Shamak (${T.shamakCost}).` },
     { key: 'info', label: 'Savoir', max: T.infoMax, initial: 0, color: '#c9a227', desc: 'Gagné en encaissant des coups et en perdant des clashs. Conservé à moitié après Return by Death.' },
   ],
   statuses: [trauma],
   passives: [
     { id: 'rbd', name: 'Return by Death', description: `Une seule fois par partie : à la mort, revient avec ${T.reviveHpPct * 100} % de PV, invulnérable jusqu'à la fin du tour, débarrassé de ses altérations négatives. Garde ${T.keepInfoPct * 100} % de son Savoir (+${T.infoBonus}). Sanity ${T.reviveSp}. Subit Trauma ${T.traumaTurns} tours. Une 2e mort est définitive.` },
+    { id: 'contract', name: 'Contrat de Béatrice & Invisible Hand', description: `Subaru génère du Mana de Béatrice (+${T.manaPerTurn}/tour, max ${T.manaMax}) pour lancer Invisible Hand, Minya et Al Shamak en plus de ses compétences de base.` },
     { id: 'knowledge', name: 'Learning by Dying', description: `+1 Savoir à chaque coup encaissé et chaque clash perdu. Savoir : +1 Coin Power par ${T.infoPerCoinPower} (max 2) et +${T.infoDmgPerPoint * 100} % de dégâts par point (max +${T.infoDmgCap * 100} %).` },
   ],
   notes: [
@@ -131,6 +186,7 @@ export const subaru: CharacterDef = {
     "La résurrection se déclenche via hooks.onLethal ; l'invulnérabilité du tour de retour évite qu'une attaque multi-pièces le tue immédiatement une 2e fois.",
   ],
   hooks: {
+    onTurnStart(c) { c.addRes(c.self, 'mana', T.manaPerTurn); },
     onDamaged(c, _amount, attacker) {
       if (attacker) c.addRes(c.self, 'info', 1);
     },

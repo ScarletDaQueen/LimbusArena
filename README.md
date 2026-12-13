@@ -29,6 +29,11 @@ Voir [docs/SUPABASE.md](docs/SUPABASE.md). Un joueur crée un salon (code à 6 c
 - `src/draft` : draft + ban ; `src/ai` : IA / bot ; `src/net` : protocole, transport Supabase/loopback ; `src/ui` : interface.
 - Ajouter un personnage : créer un fichier dans `src/data/characters`, l'ajouter dans `src/data/index.ts`.
 
+## Règles de combat notables
+- **Deck de compétences** : chaque unité a un deck de 8 cartes (4 S1, 2 S2, 2 S3) mélangé, une carte est tirée par tour ; seules les compétences de ce tier (plus les actions spéciales `ex` / `def`) sont jouables. Réglable dans `CONFIG.SKILL_DECK`.
+- **Sanity** : on la perd en perdant un clash (et en Stagger / mort d'allié), plus en encaissant des coups (`SP_EVENTS.hitTakenPerHit = 0`).
+- Les sacrifices de PV de Surtr ne peuvent pas la faire entrer en Stagger.
+
 ## Adaptations PvP (documentées dans chaque fiche personnage, onglet « Notes d'adaptation »)
 Les 5 identités Limbus reprennent leurs kits Prydwen ; seules les valeurs numériques sont ajustées (BALANCE) et certaines mécaniques
 d'équipe (ex. Outis, Furioso-Replica de Yi Sang) sont adaptées à un 2v2. Paramètres globaux dans `src/engine/config.ts`.

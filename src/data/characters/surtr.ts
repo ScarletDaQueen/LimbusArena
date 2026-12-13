@@ -32,7 +32,7 @@ const canPay = (u: Unit, pct: number) => u.hp > sacrificeAmount(u, pct) + 5;
 function sacrifice(c: Ctx, pct: number): void {
   const amount = sacrificeAmount(c.self, pct);
   c.log(`Surtr sacrifie ${amount} PV : sa flamme s'embrase.`, 'info', { uid: c.self.uid, sacrifice: amount });
-  c.damageFixed(c.self, amount, null, 'Sacrifice', { ignoreShield: true });
+  c.damageFixed(c.self, amount, null, 'Sacrifice', { ignoreShield: true, noStagger: true });
 }
 
 const burn = (c: Ctx, p: number, n: number) => {
@@ -45,7 +45,7 @@ const twilightStatus: StatusDef = {
   onTurnEnd(c, owner) {
     const drain = sacrificeAmount(owner, T.twilightDrain);
     c.log(`Twilight consume ${drain} PV de Surtr.`, 'info', { uid: owner.uid, drain });
-    c.damageFixed(owner, drain, null, 'Twilight', { ignoreShield: true });
+    c.damageFixed(owner, drain, null, 'Twilight', { ignoreShield: true, noStagger: true });
     if (!owner.alive) return;
     c.removeStatus(owner, 'surtr_twilight', 0, 1);
     if (!owner.statuses['surtr_twilight']) {
@@ -128,7 +128,7 @@ export const surtr: CharacterDef = {
     { id: 'twilight', name: 'Twilight', description: "Ultime à 10 Flame. Puissance extrême 2 tours, mais drain de PV, vulnérabilité et Burnout final." },
   ],
   notes: [
-    'Les sacrifices de PV ignorent le Shield et peuvent la faire entrer en Stagger.',
+    'Les sacrifices de PV (et le drain de Twilight) ignorent le Shield et ne peuvent JAMAIS la faire entrer en Stagger : seuls les coups ennemis le peuvent.',
     "Twilight n'est lançable qu'au-dessus de 50 % PV ; son drain de fin de tour peut la tuer.",
   ],
   hooks: {

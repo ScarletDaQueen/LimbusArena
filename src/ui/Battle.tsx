@@ -14,17 +14,29 @@ interface Replay {
   sp: Record<string, number>;
   dead: Record<string, boolean>;
   stag: Record<string, boolean>;
+  /** Dernier événement « de scène » affiché au centre (les événements mineurs ne le remplacent pas). */
+  stage: BattleEvent | null;
+  /** Qui attaque / clashe qui, pour surligner les cartes. */
+  focus: { a: string; b: string | null; kind: 'clash' | 'hit' } | null;
 }
 
+// Durées (ms) à vitesse ×1 : volontairement lentes pour pouvoir lire. Les événements mineurs ne retardent presque pas.
 const DUR: Partial<Record<BattleEvent['kind'], number>> = {
-  turn: 250, speed: 120, skill: 900, clash: 700, clashRound: 1000, coin: 750, damage: 380, status: 420, sanity: 150, heal: 400, stagger: 1100,
-  death: 1300, transform: 2200, ultimate: 1900, resonance: 800, info: 600, revive: 1800, win: 1200,
+  turn: 700, speed: 0, skill: 1900, clash: 1500, clashRound: 2200, coin: 1100, damage: 700, status: 450, sanity: 0, heal: 700, stagger: 2000,
+  death: 2400, transform: 3600, ultimate: 3000, resonance: 1400, info: 0, revive: 3000, win: 2000,
 };
+const STAGE_KINDS = new Set<BattleEvent['kind']>(['skill', 'clash', 'clashRound', 'coin', 'ultimate', 'transform', 'revive', 'stagger', 'death', 'win', 'resonance']);
+/** Lignes du journal masquées en mode « compact ». */
+const DETAIL_KINDS = new Set<BattleEvent['kind']>(['speed', 'sanity', 'coin', 'status', 'info', 'heal']);
 
 function stepReplay(r: Replay): Replay {
   const ev = r.events[r.i];
   const n: Replay = { ...r, i: r.i + 1, cur: ev, hp: { ...r.hp }, sp: { ...r.sp }, dead: { ...r.dead }, stag: { ...r.stag } };
   const d = ev.data ?? {};
+  if (STAGE_KINDS.has(ev.kind)) n.stage = ev;
+  if (ev.kind === 'turn') n.focus = null;
+  if (ev.kind === 'skill' && typeof d.uid === 'string') n.focus = { a: d.uid, b: typeof d.target === 'string' ? d.target : null, kind: 'hit' };
+  if ((ev.kind === 'clash' || ev.kind === 'clashRound') && typeof d.a === 'string' && typeof d.b === 'string') n.focus = { a: d.a, b: d.b, kind: 'clash' };
   if ((ev.kind === 'damage' || ev.kind === 'heal') && typeof d.hp === 'number' && typeof d.uid === 'string') n.hp[d.uid] = d.hp as number;
   if (ev.kind === 'sanity' && typeof d.sp === 'number') n.sp[d.uid as string] = d.sp as number;
   if (ev.kind === 'death') { n.dead[d.uid as string] = true; n.hp[d.uid as string] = 0; }
@@ -47,23 +59,30 @@ export function Coin({ head, label, sub }: { head: boolean | null; label?: strin
 }
 
 // ---------- Carte d'unité ----------
-function UnitCard({ u, view, selected, targetable, onClick, onInfo, floats, acting }: {
+type Role = 'clash' | 'attack' | 'target' | null;
+const ROLE_LABEL: Record<Exclude<Role, null>, string> = { clash: '⚔ EN CLASH', attack: '➤ ATTAQUE', target: '◎ CIBLE' };
+
+function UnitCard({ u, view, selected, targetable, onClick, onInfo, floats, acting, role, aim, incoming }: {
   u: Unit; view: { hp: number; sp: number; dead: boolean; stag: boolean }; selected: boolean; targetable: boolean; acting: boolean;
   onClick: () => void; onInfo: () => void; floats: { key: string; text: string; cls: string }[];
+  role?: Role; aim?: string | null; incoming?: string[];
 }) {
   const d = getChar(u.charId);
   const hpPct = Math.max(0, (view.hp / u.maxHp) * 100);
   const spPct = ((view.sp + 45) / 90) * 100;
   const sts = statusList(u);
   return (
-    <div className={`unit ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${view.dead ? 'dead' : ''} ${view.stag ? 'stagger' : ''} ${acting ? 'acting' : ''} ${u.flags['super'] ? 'super' : ''}`}
+    <div className={`unit ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${view.dead ? 'dead' : ''} ${view.stag ? 'stagger' : ''} ${acting ? 'acting' : ''} ${u.flags['super'] ? 'super' : ''} ${role ? 'role-' + role : ''}`}
       style={{ ['--accent' as string]: d.color }} onClick={onClick}>
+      {role && <div className={`role-tag ${role}`}>{ROLE_LABEL[role]}</div>}
+      {targetable && !selected && <div className="aim-prompt">🎯 CLIQUE POUR CIBLER</div>}
+      {selected && targetable && <div className="aim-prompt chosen">🎯 CIBLE CHOISIE</div>}
       <div className="floats">{floats.map((f) => <span key={f.key} className={`float ${f.cls}`}>{f.text}</span>)}</div>
       <div className="unit-top">
         <div className="portrait" style={{ background: `linear-gradient(135deg, ${d.color}, #0c0c0f)` }}>{d.name[0]}</div>
         <div className="unit-name">
           <b>{d.name}{u.flags['super'] ? ' ✦SUPER' : ''}</b>
-          <span className="muted small">{u.owner === 0 ? 'J1' : 'J2'} · Speed <b className="speed">{u.speed}</b></span>
+          <span className="muted small">{u.owner === 0 ? 'J1' : 'J2'} · Speed <b className="speed">{u.speed}</b>{u.tier && !view.dead ? <> · carte <b className={`tier t-${u.tier}`}>{u.tier.toUpperCase()}</b></> : null}</span>
         </div>
         <button className="info" onClick={(e) => { e.stopPropagation(); onInfo(); }} title="Stats et compétences">ⓘ</button>
       </div>
@@ -77,6 +96,8 @@ function UnitCard({ u, view, selected, targetable, onClick, onInfo, floats, acti
           <div key={r.key} className="gauge" title={r.desc}><span>{r.label} {v}/{r.max}</span><div className="mini"><i style={{ width: `${(v / r.max) * 100}%`, background: r.color }} /></div></div>
         );
       })}
+      {aim && <div className="plan-line">➤ {aim}</div>}
+      {incoming && incoming.length > 0 && <div className="plan-line in">◎ ciblé par {incoming.join(', ')}</div>}
       <div className="status-row">
         {view.stag && <span className="badge debuff">STAGGER</span>}
         {u.invulnerable && <span className="badge buff">INVULNÉRABLE</span>}
@@ -87,7 +108,7 @@ function UnitCard({ u, view, selected, targetable, onClick, onInfo, floats, acti
 }
 
 // ---------- Scène centrale ----------
-function Stage({ ev, battle }: { ev: BattleEvent | null; battle: BattleState }) {
+function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState; me: number }) {
   if (!ev) return <div className="stage idle"><span className="muted">Choisis tes compétences</span></div>;
   const d = ev.data ?? {};
   const name = (uid: unknown) => (typeof uid === 'string' ? getChar(battle.units.find((u) => u.uid === uid)?.charId ?? 'sonic').name : '');
@@ -96,9 +117,20 @@ function Stage({ ev, battle }: { ev: BattleEvent | null; battle: BattleState }) 
   }
   if (ev.kind === 'skill') {
     const sin = (d.sin as keyof typeof SIN_COLOR) ?? 'wrath';
-    return <div className="stage skill" key={ev.text} style={{ ['--sin' as string]: SIN_COLOR[sin] }}><b>{ev.text}</b></div>;
+    const tgt = typeof d.target === 'string' ? name(d.target) : '';
+    return <div className="stage skill" key={ev.text} style={{ ['--sin' as string]: SIN_COLOR[sin] }}><small>{name(d.uid)}{tgt ? ' ➤ ' + tgt : ''}</small><b>{ev.text}</b></div>;
   }
-  if (ev.kind === 'clash') return <div className="stage clash" key={ev.text}><div className="vs">⚔</div><b>{ev.text.replace('⚔ ', '')}</b></div>;
+  if (ev.kind === 'clash') {
+    if (d.a && d.b) {
+      const side = (uid: unknown, sk: unknown, pos: 'l' | 'r') => {
+        const u = battle.units.find((x) => x.uid === uid);
+        const def = u ? getChar(u.charId) : null;
+        return <div className={`cside ${pos} ${u?.owner === me ? 'mine' : 'enemy'}`}><b>{def?.name}</b><span>{def?.skills.find((k) => k.id === sk)?.name ?? ''}</span></div>;
+      };
+      return <div className="stage clash" key={ev.text}><div className="clash-title">⚔ CLASH ⚔</div><div className="clash-vs">{side(d.a, d.aSkill, 'l')}<div className="vs">VS</div>{side(d.b, d.bSkill, 'r')}</div></div>;
+    }
+    return <div className="stage clash result" key={ev.text}><b>{ev.text}</b></div>;
+  }
   if (ev.kind === 'clashRound') {
     const ah = (d.aHeads as boolean[]) ?? [], bh = (d.bHeads as boolean[]) ?? [];
     return (
@@ -130,6 +162,8 @@ export function BattleScreen({ h }: { h: Handle }) {
   const [info, setInfo] = useState<string | null>(null);
   const [rp, setRp] = useState<Replay | null>(null);
   const [speed, setSpeed] = useState(1);
+  const [paused, setPaused] = useState(false);
+  const [detail, setDetail] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const seen = useRef(core.resolved);
   const logRef = useRef<HTMLDivElement>(null);
@@ -142,20 +176,21 @@ export function BattleScreen({ h }: { h: Handle }) {
       const hp: Record<string, number> = {}, sp: Record<string, number> = {}, dead: Record<string, boolean> = {}, stag: Record<string, boolean> = {};
       p.units.forEach((u) => { hp[u.uid] = u.hp; sp[u.uid] = u.sp; dead[u.uid] = !u.alive; stag[u.uid] = u.staggered; });
       setPlan({}); setSelected(null); setPreview(null);
-      setRp({ events: core.lastEvents, i: 0, cur: null, hp, sp, dead, stag });
+      setRp({ events: core.lastEvents, i: 0, cur: null, hp, sp, dead, stag, stage: null, focus: null });
     }
   });
 
   useEffect(() => {
-    if (!rp) return;
+    if (!rp || paused) return;
     if (rp.i >= rp.events.length) {
-      const t = setTimeout(() => setRp(null), 600 / speed);
+      const t = setTimeout(() => setRp(null), speed >= 8 ? 0 : 1200 / speed);
       return () => clearTimeout(t);
     }
     const delay = rp.cur ? (DUR[rp.cur.kind] ?? 300) : 0;
     const t = setTimeout(() => setRp((r) => (r ? stepReplay(r) : r)), speed >= 8 ? 0 : delay / speed);
     return () => clearTimeout(t);
-  }, [rp, speed]);
+  }, [rp, speed, paused]);
+  const stepOnce = () => setRp((r) => (r && r.i < r.events.length ? stepReplay(r) : null));
 
   const shown: BattleState = rp && core.prevBattle ? core.prevBattle : battle;
   const myUnits = shown.units.filter((u) => u.owner === me);
@@ -193,9 +228,25 @@ export function BattleScreen({ h }: { h: Handle }) {
     return out;
   };
 
+  const roleOf = (uid: string): Role => {
+    const f = rp?.focus;
+    if (!f) return null;
+    if (f.kind === 'clash') return f.a === uid || f.b === uid ? 'clash' : null;
+    return f.a === uid ? 'attack' : f.b === uid ? 'target' : null;
+  };
   const sel = selected ? live.find((u) => u.uid === selected) ?? null : null;
   const skills: SkillDef[] = useMemo(() => (sel && sel.owner === me && canAct(sel) ? getAvailableSkills(battle, sel) : []), [sel, battle, me]);
   const allSkills = sel ? getChar(sel.charId).skills.filter((s) => s.slot !== 'hidden') : [];
+  // Intentions de MES unités (visibles seulement pour moi) : qui vise qui.
+  const planning = !rp && !committed;
+  const aimOf = (u: Unit): string | null => {
+    if (!planning || u.owner !== me || !plan[u.uid]) return null;
+    const sk = getChar(u.charId).skills.find((x) => x.id === plan[u.uid].skillId);
+    const t = plan[u.uid].target ? live.find((x) => x.uid === plan[u.uid].target) : null;
+    return sk ? `${sk.name.split(' — ')[0]}${t ? ' ➤ ' + getChar(t.charId).name : sk.target === 'all' ? ' ➤ tous les ennemis' : ''}` : null;
+  };
+  const incomingOf = (uid: string): string[] =>
+    !planning ? [] : actors.filter((a) => plan[a.uid]?.target === uid).map((a) => getChar(a.charId).name);
   const pickSkill = (u: Unit, s: SkillDef) => {
     setPreview(s.id);
     const foesAlive = live.filter((x) => x.owner !== me && x.alive);
@@ -203,11 +254,10 @@ export function BattleScreen({ h }: { h: Handle }) {
     setPlan((p) => ({ ...p, [u.uid]: { skillId: s.id, target } }));
   };
   const clickUnit = (u: Unit) => {
-    if (rp || committed) { setInfo(u.charId); return; }
-    if (u.owner === me) { setSelected(u.uid); return; }
+    if (rp || committed) return;
+    if (u.owner === me) { if (u.alive && canAct(u)) setSelected(u.uid); return; }
     if (sel && plan[sel.uid] && getChar(sel.charId).skills.find((s) => s.id === plan[sel.uid].skillId)?.target === 'single' && u.alive)
       setPlan((p) => ({ ...p, [sel.uid]: { ...p[sel.uid], target: u.uid } }));
-    else setInfo(u.charId);
   };
   const ready = actors.every((u) => plan[u.uid]);
   const submit = () => {
@@ -218,7 +268,7 @@ export function BattleScreen({ h }: { h: Handle }) {
   };
 
   const baseHist = (rp && core.prevBattle ? core.prevBattle.history : battle.history);
-  const logLines = (rp ? baseHist.concat(rp.events.slice(0, rp.i)) : baseHist).slice(-180);
+  const logLines = (rp ? baseHist.concat(rp.events.slice(0, rp.i)) : baseHist).filter((e) => detail || !DETAIL_KINDS.has(e.kind)).slice(-180);
   const previewSkill = sel ? allSkills.find((s) => s.id === (preview ?? plan[sel.uid]?.skillId)) : null;
 
   return (
@@ -227,16 +277,19 @@ export function BattleScreen({ h }: { h: Handle }) {
         <b>TOUR {shown.turn}</b>
         <span className="muted small">{h.mode === 'training' ? 'Entraînement vs IA' : `Salon ${h.code} — ${h.peerPresent ? 'adversaire connecté' : 'adversaire déconnecté ⚠'}`}</span>
         <span className="grow" />
-        <span className="muted small">Vitesse de l’animation</span>
-        {[1, 2, 4, 99].map((s) => <button key={s} className={`chip ${speed === s ? 'on' : ''}`} onClick={() => setSpeed(s === 99 ? 99 : s)}>{s === 99 ? 'Passer' : `×${s}`}</button>)}
+        <label className="chip" title="Afficher aussi les lancers de pièces, Speed, Sanity, statuts dans le journal"><input type="checkbox" checked={detail} onChange={(e) => setDetail(e.target.checked)} /> journal détaillé</label>
+        <span className="muted small">Animation</span>
+        {rp && <button className={`chip ${paused ? 'on' : ''}`} onClick={() => setPaused((p) => !p)}>{paused ? '▶ Reprendre' : '⏸ Pause'}</button>}
+        {rp && paused && <button className="chip" onClick={stepOnce}>⏭ Suivant</button>}
+        {[1, 2, 4, 99].map((s) => <button key={s} className={`chip ${speed === s ? 'on' : ''}`} onClick={() => { setSpeed(s); setPaused(false); }}>{s === 99 ? 'Passer' : `×${s}`}</button>)}
         <button className="chip" onClick={() => { if (confirm('Abandonner la partie ?')) { core.forfeit(); h.session.flush(); } }}>Abandonner</button>
       </div>
       <div className="arena">
         <div className="col mine">
-          {myUnits.map((u) => <UnitCard key={u.uid} u={u} view={view(u)} selected={selected === u.uid} targetable={false} acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} floats={floatsFor(u.uid)} />)}
+          {myUnits.map((u) => <UnitCard key={u.uid} u={u} view={view(u)} selected={selected === u.uid} targetable={false} acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} floats={floatsFor(u.uid)} role={roleOf(u.uid)} aim={aimOf(live.find((x) => x.uid === u.uid) ?? u)} incoming={incomingOf(u.uid)} />)}
         </div>
         <div className="center">
-          <Stage ev={rp?.cur ?? null} battle={shown} />
+          <Stage ev={rp ? rp.stage : null} battle={shown} me={me} />
           <div className="log" ref={logRef}>
             {logLines.map((e, i) => <div key={i} className={`ll ${e.kind}`}>{e.text}</div>)}
           </div>
@@ -245,7 +298,7 @@ export function BattleScreen({ h }: { h: Handle }) {
           {foes.map((u) => {
             const needT = !!sel && !rp && !committed && !!plan[sel.uid] && getChar(sel.charId).skills.find((s) => s.id === plan[sel.uid].skillId)?.target === 'single' && u.alive;
             const isT = needT && sel && plan[sel.uid]?.target === u.uid;
-            return <div key={u.uid} className={isT ? 'is-target' : ''}><UnitCard u={u} view={view(u)} selected={!!isT} targetable={needT} acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} floats={floatsFor(u.uid)} /></div>;
+            return <div key={u.uid} className={isT ? 'is-target' : ''}><UnitCard u={u} view={view(u)} selected={!!isT} targetable={needT} acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} floats={floatsFor(u.uid)} role={roleOf(u.uid)} incoming={incomingOf(u.uid)} /></div>;
           })}
         </div>
       </div>
@@ -255,27 +308,38 @@ export function BattleScreen({ h }: { h: Handle }) {
           : committed ? <div className="waiting">✔ Actions engagées (verrouillées par hash). {core.opponentCommitted() ? 'Résolution…' : 'En attente de l’adversaire…'}</div>
           : (
             <>
+              <div className="steps">
+                {(() => {
+                  const need = actors.find((u) => !plan[u.uid]);
+                  const needTarget = actors.find((u) => plan[u.uid] && getChar(u.charId).skills.find((x) => x.id === plan[u.uid].skillId)?.target === 'single' && !plan[u.uid].target);
+                  const step = !sel ? 1 : need && !plan[sel.uid] ? 2 : needTarget ? 3 : ready ? 4 : 2;
+                  const lab = ['Choisis un de tes personnages', 'Choisis sa compétence', 'Clique sur l’ENNEMI à cibler', 'Valide le tour'];
+                  return lab.map((l, i) => <span key={i} className={`step ${step === i + 1 ? 'now' : step > i + 1 ? 'done' : ''}`}>{i + 1}. {l}</span>);
+                })()}
+              </div>
               <div className="plan-row">
                 {actors.map((u) => {
                   const p = plan[u.uid];
                   const sk = p ? getChar(u.charId).skills.find((s) => s.id === p.skillId) : null;
                   const tg = p?.target ? live.find((x) => x.uid === p.target) : null;
-                  return <div key={u.uid} className={`plan ${selected === u.uid ? 'on' : ''}`} onClick={() => setSelected(u.uid)}><b>{getChar(u.charId).name}</b> → {sk ? <>{sk.name}{tg ? <> sur <b>{getChar(tg.charId).name}</b></> : sk.target === 'all' ? ' (tous)' : ''}</> : <i>choisis une compétence</i>}</div>;
+                  return <div key={u.uid} className={`plan ${selected === u.uid ? 'on' : ''}`} onClick={() => setSelected(u.uid)}><b>{getChar(u.charId).name}</b> {u.tier && <span className={`tier t-${u.tier}`} title={`Carte tirée ce tour. Prochaines : ${u.deck.slice(0, 3).map((x) => x.toUpperCase()).join(' ') || '—'}`}>{u.tier.toUpperCase()}</span>} → {sk ? <>{sk.name}{tg ? <> sur <b>{getChar(tg.charId).name}</b></> : sk.target === 'all' ? ' (tous)' : ''}</> : <i>choisis une compétence</i>}</div>;
                 })}
                 <button className="btn" disabled={!ready} onClick={submit}>VALIDER LE TOUR</button>
               </div>
               {err && <div className="error">{err}</div>}
               {sel && sel.owner === me ? (
                 <div className="skills-area">
+                  <div className="deck-line">Carte tirée : <b className={`tier t-${sel.tier}`}>{sel.tier ? sel.tier.toUpperCase() : '—'}</b> · prochaines : {sel.deck.slice(0, 3).map((x, i) => <b key={i} className={`tier t-${x}`}>{x.toUpperCase()}</b>)} <span className="muted small">(deck de 8 : 4 S1, 2 S2, 2 S3)</span></div>
                   <div className="skill-list">
                     {allSkills.map((s) => {
                       const ok = skills.some((x) => x.id === s.id);
+                      const offTier = !!sel.tier && ['s1', 's2', 's3'].includes(s.slot) && s.slot !== sel.tier && !ok;
                       return (
                         <button key={s.id} className={`skill-btn ${plan[sel.uid]?.skillId === s.id ? 'picked' : ''} ${ok ? '' : 'locked'}`} style={{ borderLeftColor: SIN_COLOR[s.sin] }}
                           onMouseEnter={() => setPreview(s.id)} onClick={() => (ok ? pickSkill(sel, s) : setPreview(s.id))}>
                           <b>{s.name}</b>
                           <span>{s.coins.length}× · BP {s.basePower} · {s.coinPower >= 0 ? '+' : ''}{s.coinPower}{s.unclashable ? ' · Unclashable' : ''}</span>
-                          {!ok && <em>indisponible{s.conditionText ? ` — ${s.conditionText}` : ''}</em>}
+                          {!ok && <em>{offTier ? `pas dans ta main ce tour (carte ${sel.tier.toUpperCase()})` : `indisponible${s.conditionText ? ` — ${s.conditionText}` : ''}`}</em>}
                         </button>
                       );
                     })}

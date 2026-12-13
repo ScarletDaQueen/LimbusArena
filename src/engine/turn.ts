@@ -3,7 +3,7 @@ import {
   buildRuntime, canAct, checkDeath, defOf, enemiesOf, executeAttack, getAvailableSkills, getSkillDef, makeCtx,
   pushEvent, resolveClash, unitById, addStatusRaw,
 } from './combat';
-import { nextRand, randInt } from './rng';
+import { nextRand, randInt, shuffle } from './rng';
 import { getStatusDef, allStatusDefs } from './registry';
 import type { Action, BattleState, PlayerId, SkillRuntime, Unit } from './types';
 import { SINS } from './types';
@@ -26,7 +26,7 @@ export function createBattle(teams: [string[], string[]], seed: number): BattleS
       units.push({
         uid: `p${owner}-${slot}`, charId, owner, slot, hp: d.hp, maxHp: d.hp, sp: d.startSp ?? 0, alive: true,
         staggered: false, staggerLeft: 0, staggerBroken: [], thresholdBonus: 0, statuses: {}, pending: {}, res,
-        flags: {}, speed: 0, lastSkill: null, usedThisTurn: false, invulnerable: false,
+        flags: {}, speed: 0, deck: [], tier: '', lastSkill: null, usedThisTurn: false, invulnerable: false,
         stats: { dealt: 0, taken: 0, clashWon: 0, clashLost: 0 },
       });
     });
@@ -45,6 +45,17 @@ export function createBattle(teams: [string[], string[]], seed: number): BattleS
 
 import { getChar } from './registry';
 const defOfId = getChar;
+
+/** Pioche la carte de compétence du tour (S1/S2/S3). Deck = 4 S1 + 2 S2 + 2 S3 mélangés, reconstitué quand il est vide. */
+export function drawCard(s: BattleState, u: Unit): void {
+  const D = CONFIG.SKILL_DECK;
+  if (!D.enabled) { u.tier = ''; return; }
+  if (u.deck.length === 0) {
+    const cards = [...Array(D.s1).fill('s1'), ...Array(D.s2).fill('s2'), ...Array(D.s3).fill('s3')] as string[];
+    u.deck = shuffle(s, cards);
+  }
+  u.tier = u.deck.shift() as string;
+}
 
 /** Début de tour : fusion des effets « prochain tour », hooks, tirage de Speed. */
 export function startTurn(s: BattleState): void {
@@ -68,6 +79,11 @@ export function startTurn(s: BattleState): void {
       const st = u.statuses[id];
       getStatusDef(id)?.onTurnStart?.(makeCtx(s, u), u, st);
     }
+  }
+  // Deck de compétences : une carte par unité et par tour (deck mélangé de 8 cartes, rempli quand il est vide).
+  for (const u of s.units) {
+    if (!u.alive) continue;
+    drawCard(s, u);
   }
   // Vitesse : tirage + Haste - Bind, puis éventuel override (Super Sonic).
   for (const u of s.units) {

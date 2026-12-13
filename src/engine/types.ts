@@ -234,6 +234,9 @@ export interface Unit {
   res: Record<string, number>;
   flags: Record<string, number | boolean | string>;
   speed: number;
+  /** Deck de compétences restant (cartes 's1' | 's2' | 's3') et carte tirée ce tour. */
+  deck: string[];
+  tier: string;
   /** Compétence utilisée précédemment / ce tour (pour passifs). */
   lastSkill: string | null;
   usedThisTurn: boolean;
@@ -348,7 +351,7 @@ export interface Ctx {
   // --- PV / SP ---
   heal(u: Unit, amount: number): void;
   /** Dégâts fixes (ignore résistances), appliquent Shield/Protection si opts.shield. */
-  damageFixed(u: Unit, amount: number, source?: Unit | null, label?: string, opts?: { type?: DamageType; ignoreShield?: boolean }): number;
+  damageFixed(u: Unit, amount: number, source?: Unit | null, label?: string, opts?: { type?: DamageType; ignoreShield?: boolean; noStagger?: boolean }): number;
   changeSp(u: Unit, delta: number, reason?: string): void;
   forceStagger(u: Unit): void;
   triggerTremorBurst(u: Unit): void;

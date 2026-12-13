@@ -4,6 +4,8 @@
 // =====================================================================
 
 export const CONFIG = {
+  /** Deck de compétences : 4 S1, 2 S2, 2 S3 mélangés ; une carte est tirée par tour et par unité. */
+  SKILL_DECK: { enabled: true as boolean, s1: 4, s2: 2, s3: 2 } as { enabled: boolean; s1: number; s2: number; s3: number },
   // ---- Sanity ----
   SP_MIN: -45,
   SP_MAX: 45,
@@ -16,7 +18,8 @@ export const CONFIG = {
     killEnemy: 12,
     allyDeath: -15,
     staggered: -10,
-    hitTakenPerHit: -1,
+    /** Prendre un coup ne coûte plus de Sanity : seule la perte d'un clash en coûte (clashLose). */
+    hitTakenPerHit: 0,
     turnEnd: 0,
     resonance: 4,
     absoluteResonance: 8,

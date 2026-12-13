@@ -152,3 +152,32 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .result-box h1{font-size:54px;margin:0}.result-box h1.win{color:var(--gold)}.result-box h1.lose{color:var(--red)}
 .stats{width:100%;border-collapse:collapse;margin:10px 0}.stats th,.stats td{border-bottom:1px solid var(--line);padding:4px 8px}.stats tr.mine td{color:#7fd3ee}.stats tr.enemy td{color:#f0948d}
 @media(max-width:900px){.arena,.draft-main,.skills-area,.reveal-teams{grid-template-columns:1fr}.logo span{font-size:44px}}
+/* ---- lisibilité : rôles, cibles, étapes, deck ---- */
+.role-tag{position:absolute;top:-11px;left:10px;z-index:6;font:700 11px/1 Georgia;letter-spacing:.12em;padding:4px 8px;color:#000}
+.role-tag.clash{background:#ffd24d}.role-tag.attack{background:#ff7a59}.role-tag.target{background:#7fd3ee}
+.unit.role-clash{box-shadow:0 0 0 3px #ffd24d,0 0 28px #ffd24d99;transform:scale(1.04);z-index:3}
+.unit.role-attack{box-shadow:0 0 0 3px #ff7a59,0 0 24px #ff7a5999;transform:scale(1.03);z-index:3}
+.unit.role-target{box-shadow:0 0 0 3px #7fd3ee,0 0 20px #7fd3ee88}
+.aim-prompt{position:absolute;left:0;right:0;bottom:-12px;margin:auto;width:max-content;max-width:95%;z-index:6;background:var(--red);color:#fff;font:700 11px/1 "Segoe UI";letter-spacing:.1em;padding:5px 10px;animation:pulse 1s infinite}
+.aim-prompt.chosen{background:#1f7a3f;animation:none}
+.unit.targetable{cursor:crosshair;border-color:var(--red);border-width:2px}
+.unit.targetable:hover{background:#2a1214}
+.is-target .unit{box-shadow:0 0 0 4px #3fd16f,0 0 26px #3fd16f88}
+.plan-line{margin-top:5px;font-size:12px;color:#ffd24d;border-left:3px solid #ffd24d;padding-left:6px}
+.plan-line.in{color:#ff8a80;border-color:#ff8a80}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.step{font-size:12px;padding:3px 9px;border:1px solid var(--line);color:var(--mut)}
+.step.now{background:var(--gold);color:#000;font-weight:700;border-color:var(--gold)}
+.step.done{color:#8fd19e;border-color:#8fd19e55}
+.tier{display:inline-block;min-width:22px;text-align:center;padding:0 5px;font-size:11px;border:1px solid currentColor;margin:0 2px}
+.tier.t-s1{color:#7fd3ee}.tier.t-s2{color:#ffd24d}.tier.t-s3{color:#ff7a59}
+.deck-line{grid-column:1/-1;font-size:12px}
+.clash-title{font:900 20px Georgia;letter-spacing:.3em;color:#ffd24d}
+/*CV*/
+.clash-vs{display:flex;gap:16px;align-items:center;justify-content:center;width:100%}
+.cside{flex:1;display:flex;flex-direction:column;gap:2px}.cside b{font-size:20px}.cside span{font-size:12px;color:var(--mut)}
+.cside.l{text-align:right}.cside.r{text-align:left}.cside.mine{color:#7fd3ee}.cside.enemy{color:#ff8a80}
+.stage.skill small{color:var(--mut);letter-spacing:.1em}
+.stage.skill b{font-size:20px}
+.chip input{vertical-align:middle;margin-right:4px}
+.stage.clash.result{color:#ffd24d}

@@ -8,18 +8,18 @@ import type { CharacterDef } from '../engine/types';
 //  Les valeurs propres à un kit (Base Power, Coin Power, ressources...) restent dans le fichier du personnage.
 // =====================================================================
 export const BALANCE: Record<string, { hp: number; dmg: number }> = {
-  sonic: { hp: 0.74, dmg: 0.55 },
-  rodion: { hp: 1.2, dmg: 1.43 },
-  yisang: { hp: 0.64, dmg: 0.41 },
-  honglu: { hp: 0.9, dmg: 0.81 },
-  outis: { hp: 0.76, dmg: 0.58 },
-  ryoshu: { hp: 0.78, dmg: 0.62 },
-  megumin: { hp: 1.51, dmg: 2.29 },
-  subaru: { hp: 1.46, dmg: 2.14 },
-  goku: { hp: 1.1, dmg: 1.21 },
-  surtr: { hp: 1.14, dmg: 1.3 },
-  roland: { hp: 1.13, dmg: 1.27 },
-  ragna: { hp: 1.32, dmg: 1.74 },
+  sonic: { hp: 0.74, dmg: 0.54 },
+  rodion: { hp: 1.32, dmg: 1.73 },
+  yisang: { hp: 0.69, dmg: 0.48 },
+  honglu: { hp: 1.05, dmg: 1.1 },
+  outis: { hp: 0.85, dmg: 0.73 },
+  ryoshu: { hp: 0.81, dmg: 0.67 },
+  megumin: { hp: 1.44, dmg: 2.08 },
+  subaru: { hp: 1.38, dmg: 1.91 },
+  goku: { hp: 1.02, dmg: 1.04 },
+  surtr: { hp: 1.08, dmg: 1.16 },
+  roland: { hp: 1.0, dmg: 0.99 },
+  ragna: { hp: 1.2, dmg: 1.44 },
 };
 
 const baseHp = new Map<string, number>();
