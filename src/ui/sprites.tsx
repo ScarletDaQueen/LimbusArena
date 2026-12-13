@@ -14,6 +14,13 @@ export const SPRITES: Record<string, string[]> = {
   goku: ['idle', 'attack', 'ssj_idle', 'ssj_attack', 'ssj_hit'],
   megumin: ['idle'],
   ragna: ['idle', 'attack', 'special', 'hit'],
+  outis: ['idle.gif', 'seal1.gif', 'seal2.gif', 'laev.gif'],
+  honglu: ['idle.gif'],
+  ryoshu: ['idle.gif'],
+  rodion: ['idle.gif'],
+  yisang: ['idle.gif', 'sizzling.gif'],
+  surtr: ['idle.gif'],
+  roland: ['idle'],
   subaru: ['idle', 'attack', 'defense', 'shamak', 'hand', 'beatrice_idle', 'beatrice_attack', 'beatrice_cast'],
 };
 
@@ -23,7 +30,8 @@ export type Pose = 'idle' | 'attack' | 'defense' | 'special';
 export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?: string | null, slot?: string): string | null {
   const have = SPRITES[charId];
   if (!have) return null;
-  const pick = (...names: string[]) => names.find((n) => have.includes(n)) ?? null;
+  // Un fichier peut être déclaré « pose.gif » (animé) ; sinon « pose » = pose.png.
+  const pick = (...names: string[]) => { for (const n of names) { const hit = have.find((h) => h === n || h.replace(/\.[a-z]+$/, '') === n); if (hit) return hit; } return null; };
   let f: string | null = null;
   const ssj = !!u && ((u.statuses['super_saiyan']?.count ?? 0) > 0 || (u.statuses['super_saiyan']?.potency ?? 0) > 0);
   switch (charId) {
@@ -44,11 +52,19 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
     case 'ragna':
       f = pose === 'idle' ? pick('idle') : slot === 'ex' ? pick('special', 'attack') : pick('attack');
       break;
+    case 'outis': {
+      const sl = Number(u?.flags['seal'] ?? 0);
+      f = pick(sl >= 3 ? 'laev' : sl === 2 ? 'seal2' : sl === 1 ? 'seal1' : 'idle', 'idle');
+      break;
+    }
+    case 'yisang':
+      f = u?.statuses['sizzling_wound'] ? pick('sizzling', 'idle') : pick('idle');
+      break;
     default:
       f = pick(pose === 'idle' ? 'idle' : pose);
       if (!f) f = pick('idle');
   }
-  return f ? asset(`sprites/${charId}/${f}.png`) : null;
+  return f ? asset(`sprites/${charId}/${f.includes('.') ? f : f + '.png'}`) : null;
 }
 
 /** Portrait : sprite si disponible, sinon initiale colorée. */
@@ -56,7 +72,9 @@ export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size =
   def: CharacterDef; unit?: Unit | null; pose?: Pose; skillId?: string | null; slot?: string; flip?: boolean; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string;
 }) {
   const url = spriteUrl(def.id, pose, unit, skillId, slot);
-  const style = { background: `linear-gradient(135deg, ${def.color}aa, #0c0c0f)` };
+  const lum = (() => { const h = def.color.replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; })();
+  const base = lum < 0.25 ? '#6a6a7a' : def.color; // fond plus clair pour les sprites sombres (Roland)
+  const style = { background: `linear-gradient(135deg, ${base}aa, #0c0c0f)` };
   return (
     <div className={`portrait p-${size} ${url ? 'has-sprite' : ''} ${className}`} style={style}>
       {url ? <img src={url} alt={def.name} className={flip ? 'flip' : ''} draggable={false} /> : def.name[0]}
