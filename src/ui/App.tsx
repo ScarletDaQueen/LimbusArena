@@ -55,6 +55,7 @@ export function App() {
     return (
       <div className="menu">
         <div className="logo"><small>MULTIVERSAL</small><span>CLASHING</span><small>ARENA</small></div>
+        <div className="muted small" style={{ textAlign: 'center' }}>build {typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}</div>
         <div className="menu-box">
           <button className="btn big" onClick={training}>⚙ Entraînement hors ligne (vs IA)</button>
           <button className="btn big" onClick={() => setView('index')}>📖 Index des personnages</button>
