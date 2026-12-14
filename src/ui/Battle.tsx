@@ -140,10 +140,34 @@ function UnitCard({ u, view, selected, targetable, onClick, onInfo, floats, acti
 }
 
 // ---------- Scène centrale ----------
+/** Badge de puissance façon Limbus : démarre à la Base Power puis monte à chaque pièce Head. */
+function PowerBadge({ base, steps }: { base: number; steps: number[] }) {
+  const [v, setV] = useState(base);
+  const [pop, setPop] = useState(0);
+  useEffect(() => {
+    setV(base);
+    const ts: ReturnType<typeof setTimeout>[] = [];
+    let prev = base;
+    steps.forEach((val, i) => {
+      if (val !== prev) { const x = val; ts.push(setTimeout(() => { setV(x); setPop((n) => n + 1); }, 1000 + i * 170)); prev = val; }
+    });
+    return () => ts.forEach(clearTimeout);
+  }, [base, steps]);
+  const cp = steps.find((x, i) => x !== (i === 0 ? base : steps[i - 1]));
+  const delta = cp !== undefined ? cp - base : 0;
+  const finalV = steps.length ? steps[steps.length - 1] : base;
+  return (
+    <div className="badge-wrap">
+      {delta > 0 && <small className="cp">+{delta}</small>}
+      <div className={`badge ${v === finalV && pop > 0 ? 'final' : ''}`}><b key={pop}>{v}</b></div>
+    </div>
+  );
+}
+
 // ---------- Scène de combat (style Limbus) ----------
 interface ArenaFighter {
   u: Unit; def: ReturnType<typeof getChar>; skillId?: string; slot?: string; tag?: string; power?: number | string; pips?: number;
-  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number;
+  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; base?: number; steps?: number[]; losePips?: number;
   coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
 }
 function Arena({ cls, l, r, me, title, note, spark, slash, sin }: { cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
@@ -158,9 +182,9 @@ function Arena({ cls, l, r, me, title, note, spark, slash, sin }: { cls: string;
           </div>
         )}
         {f.tag && <div className="tag"><span>{f.tag}</span></div>}
-        {f.power !== undefined && <div className={`badge ${f.reveal ? 'reveal' : ''}`}><b>{String(f.power)}</b></div>}
+        {f.power !== undefined && (f.steps ? <PowerBadge base={f.base ?? 0} steps={f.steps} /> : <div className={`badge ${f.reveal ? 'reveal' : ''}`}><b>{String(f.power)}</b></div>)}
         <Portrait def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
-        {f.pips !== undefined && f.pips > 0 && <div className="pips">{Array.from({ length: Math.min(f.pips, 10) }, (_, i) => <img key={i} src={coinImg('heads')} alt="" draggable={false} />)}</div>}
+        {f.pips !== undefined && f.pips > 0 && <div className="pips">{Array.from({ length: Math.min(f.pips, 10) }, (_, i) => <img key={i} className={i >= f.pips! - (f.losePips ?? 0) ? 'lose' : ''} src={coinImg('heads')} alt="" draggable={false} />)}</div>}
         {f.dmg !== undefined && <div className="dmgnum" key={String(f.dmg)}>{f.dmg}</div>}
       </div>
     );
@@ -219,8 +243,8 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const ah = (d.aHeads as boolean[]) ?? [], bh = (d.bHeads as boolean[]) ?? [];
     const ua = U(d.a), ub = U(d.b);
     const res = (mine: 'a' | 'b') => (d.tie ? 'tie' : d.loser === mine ? 'lost' : 'won');
-    const A = mk(ua, { power: d.aPower as number, pips: Number(d.aCoins), coins: ah.map((h) => ({ head: h })), coinDelay: 430, anim: 'rd-' + res('a'), reveal: true });
-    const B = mk(ub, { power: d.bPower as number, pips: Number(d.bCoins), coins: bh.map((h) => ({ head: h })), coinDelay: 430, anim: 'rd-' + res('b'), reveal: true });
+    const A = mk(ua, { power: d.aPower as number, base: d.aBase as number, steps: d.aSteps as number[], pips: Number(d.aPre ?? d.aCoins), losePips: Number(d.aPre ?? d.aCoins) - Number(d.aCoins), coins: ah.map((h) => ({ head: h })), coinDelay: 430, anim: 'rd-' + res('a'), reveal: true });
+    const B = mk(ub, { power: d.bPower as number, base: d.bBase as number, steps: d.bSteps as number[], pips: Number(d.bPre ?? d.bCoins), losePips: Number(d.bPre ?? d.bCoins) - Number(d.bCoins), coins: bh.map((h) => ({ head: h })), coinDelay: 430, anim: 'rd-' + res('b'), reveal: true });
     const { l, r } = place(A, B);
     return <Arena key={ev.text + String(d.aPower) + String(d.bPower)} cls="round" l={l} r={r} me={me} note={d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]} spark />;
   }

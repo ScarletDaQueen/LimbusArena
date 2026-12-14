@@ -324,3 +324,16 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .fightx .spark.big{left:50%;top:56%;width:16px;height:16px;margin:-8px 0 0 -8px;animation:spark .6s ease-out .42s both}
 .fgt .f-coins .coin-slot{animation:none}
 .fightx.intro{box-shadow:inset 0 0 50px color-mix(in srgb,var(--sin,#888) 40%,transparent)}
+
+/* badges façon Limbus : alliés bleus, ennemis jaunes */
+.fgt.enemy .badge{background:#f2c94c}
+.fgt.mine .tag{background:linear-gradient(90deg,#1f56c4,#4d93ff);color:#fff}
+.fgt.enemy .tag{background:linear-gradient(270deg,#d9a21b,#ffd24a);color:#1a1200}
+.badge-wrap{position:relative;display:flex;flex-direction:column;align-items:center;z-index:3;margin-bottom:-6px}
+.badge-wrap .cp{position:absolute;top:-13px;font:800 11px 'Inter',sans-serif;color:#ffd24a;background:#000a;padding:0 5px;border-radius:3px;z-index:4}
+.badge-wrap .badge{margin-bottom:0;animation:badgePop .3s ease-out both}
+.badge-wrap .badge b{animation:numTick .22s ease-out}
+.badge-wrap .badge.final{box-shadow:0 0 14px #fff8}
+@keyframes numTick{0%{transform:scale(1.5)}100%{transform:none}}
+.fgt .pips img.lose{animation:coinLose .6s ease-in 1.5s both}
+@keyframes coinLose{to{opacity:0;transform:translateY(8px) scale(.2) rotate(120deg)}}

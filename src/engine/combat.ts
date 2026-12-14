@@ -422,7 +422,7 @@ export interface ClashResult {
   winner: 'a' | 'b' | null;
 }
 
-function rollSide(s: BattleState, u: Unit, rt: SkillRuntime): { heads: boolean[]; power: number } {
+function rollSide(s: BattleState, u: Unit, rt: SkillRuntime): { heads: boolean[]; power: number; base: number; steps: number[] } {
   const heads = rt.coins.map(() => {
     const h = flipCoin(s, u);
     // Bleed : se déclenche à chaque pièce lancée d'une compétence d'attaque, y compris pendant un clash.
@@ -431,10 +431,13 @@ function rollSide(s: BattleState, u: Unit, rt: SkillRuntime): { heads: boolean[]
     return h;
   });
   let power = skillBasePower(u, rt, true);
+  const base = Math.max(0, power);
+  const steps: number[] = [];
   rt.coins.forEach((c, i) => {
     if (heads[i]) power += coinPowerOf(s, u, rt, c, true);
+    steps.push(Math.max(0, power));
   });
-  return { heads, power: Math.max(0, power) };
+  return { heads, power: Math.max(0, power), base, steps };
 }
 
 export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B: { u: Unit; rt: SkillRuntime }): ClashResult {
@@ -445,6 +448,7 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
   let ties = 0;
   while (A.rt.coins.length > 0 && B.rt.coins.length > 0 && rounds < CONFIG.CLASH_MAX_ROUNDS) {
     rounds++;
+    const aPre = A.rt.coins.length, bPre = B.rt.coins.length;
     const ra = rollSide(s, A.u, A.rt);
     const rb = rollSide(s, B.u, B.rt);
     let loser: 'a' | 'b' | null = ra.power < rb.power ? 'a' : ra.power > rb.power ? 'b' : null;
@@ -453,6 +457,7 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
       ties++;
       pushEvent(s, 'clashRound', `Égalité ${ra.power} – ${rb.power} : aucune pièce perdue, on relance.`, {
         a: A.u.uid, b: B.u.uid, aPower: ra.power, bPower: rb.power, aHeads: ra.heads, bHeads: rb.heads, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length, tie: true,
+        aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps,
       });
       if (ties < CONFIG.CLASH_TIE_REROLL_MAX) continue;
       // Garde-fou anti-boucle : pile ou face équitable.
@@ -477,6 +482,7 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
     }
     pushEvent(s, 'clashRound', `${nameOf(A.u)} ${ra.power} vs ${rb.power} ${nameOf(B.u)} — ${note}${tieBreak ? ' (arbitrage pile/face)' : ''}. Pièces : ${A.rt.coins.length} / ${B.rt.coins.length}`, {
       a: A.u.uid, b: B.u.uid, aPower: ra.power, bPower: rb.power, aHeads: ra.heads, bHeads: rb.heads, loser, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length,
+      aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps,
     });
     if (!A.u.alive || !B.u.alive) break;
   }
