@@ -174,7 +174,7 @@ function PowerBadge({ base, steps }: { base: number; steps: number[] }) {
 // ---------- Scène de combat (style Limbus) ----------
 interface ArenaFighter {
   u: Unit; def: ReturnType<typeof getChar>; skillId?: string; slot?: string; tag?: string; power?: number | string; pips?: number;
-  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number;
+  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number; unb?: boolean[];
   coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
 }
 function Arena({ cls, l, r, me, title, note, spark, slash, sin, tv }: { tv?: number; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
@@ -200,7 +200,12 @@ function Arena({ cls, l, r, me, title, note, spark, slash, sin, tv }: { tv?: num
                 {!!f.losePips && f.pips - f.losePips > 0 && <CountBadge n={f.pips - f.losePips} className="cb cb-post" />}
               </div>
             )}
-            {f.pips !== undefined && f.pips > 0 && <div className="pips">{Array.from({ length: Math.min(f.pips, 10) }, (_, i) => <img key={i} className={i >= f.pips! - (f.losePips ?? 0) ? 'lose' : ''} src={coinImg('heads')} alt="" draggable={false} />)}</div>}
+            {f.pips !== undefined && f.pips > 0 && (
+              <div className="pips">{Array.from({ length: Math.min(f.pips, 10) }, (_, i) => {
+                const lostIdx = f.losePips && f.unb ? f.unb.findIndex((x) => !x) : f.losePips ? f.pips! - 1 : -1;
+                return <img key={i} className={`${i === lostIdx ? 'lose' : ''} ${f.unb?.[i] ? 'unb' : ''}`} src={coinImg(f.unb?.[i] ? 'unbreakable' : 'heads')} alt="" draggable={false} />;
+              })}</div>
+            )}
           </div>
         )}
         {f.dmg !== undefined && <div className="dmgnum" key={String(f.dmg)}>{f.dmg}</div>}
@@ -253,7 +258,7 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const au = U(d.uid), tu = U(d.target);
     const sk = skOf(au, d.skill);
     const sin = (d.sin as keyof typeof SIN_COLOR) ?? 'wrath';
-    const A = mk(au, { skillId: String(d.skill ?? ''), slot: sk?.slot, tag: sk?.name, pips: sk?.coins.length, count: sk?.coins.length, anim: 'ready', power: sk?.basePower, color: sk ? SIN_COLOR[sk.sin as keyof typeof SIN_COLOR] : undefined });
+    const A = mk(au, { skillId: String(d.skill ?? ''), slot: sk?.slot, tag: sk?.name, pips: sk?.coins.length, count: sk?.coins.length, anim: 'ready', unb: Array.isArray(d.unb) ? (d.unb as boolean[]) : sk?.coins.map((c) => !!c.unbreakable), power: sk?.basePower, color: sk ? SIN_COLOR[sk.sin as keyof typeof SIN_COLOR] : undefined });
     const T = tu && tu.uid !== au?.uid ? mk(tu, { anim: 'idle' }) : null;
     const { l, r } = place(A, T);
     return <Arena key={ev.text} cls="intro" sin={SIN_COLOR[sin]} l={l} r={r} me={me} />;
@@ -261,8 +266,8 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
   if (ev.kind === 'clash') {
     if (d.a && d.b) {
       const ua = U(d.a), ub = U(d.b), ska = skOf(ua, d.aSkill), skb = skOf(ub, d.bSkill);
-      const A = mk(ua, { skillId: String(d.aSkill), slot: ska?.slot, tag: ska?.name, pips: ska?.coins.length, count: ska?.coins.length, power: ska?.basePower, anim: 'ready', color: ska ? SIN_COLOR[ska.sin as keyof typeof SIN_COLOR] : undefined });
-      const B = mk(ub, { skillId: String(d.bSkill), slot: skb?.slot, tag: skb?.name, pips: skb?.coins.length, count: skb?.coins.length, power: skb?.basePower, anim: 'ready', color: skb ? SIN_COLOR[skb.sin as keyof typeof SIN_COLOR] : undefined });
+      const A = mk(ua, { skillId: String(d.aSkill), slot: ska?.slot, tag: ska?.name, pips: ska?.coins.length, count: ska?.coins.length, unb: Array.isArray(d.aU) ? (d.aU as boolean[]) : undefined, power: ska?.basePower, anim: 'ready', color: ska ? SIN_COLOR[ska.sin as keyof typeof SIN_COLOR] : undefined });
+      const B = mk(ub, { skillId: String(d.bSkill), slot: skb?.slot, tag: skb?.name, pips: skb?.coins.length, count: skb?.coins.length, unb: Array.isArray(d.bU) ? (d.bU as boolean[]) : undefined, power: skb?.basePower, anim: 'ready', color: skb ? SIN_COLOR[skb.sin as keyof typeof SIN_COLOR] : undefined });
       const { l, r } = place(A, B);
       return <Arena key={ev.text} cls="clash-intro" l={l} r={r} me={me} title="⚔ CLASH ⚔" />;
     }
@@ -272,8 +277,8 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const ah = (d.aHeads as boolean[]) ?? [], bh = (d.bHeads as boolean[]) ?? [];
     const ua = U(d.a), ub = U(d.b);
     const res = (mine: 'a' | 'b') => (d.tie ? 'tie' : d.loser === mine ? 'lost' : 'won');
-    const A = mk(ua, { color: colorOf(ua, d.aSkill), power: d.aPower as number, base: d.aBase as number, steps: d.aSteps as number[], pips: Number(d.aPre ?? d.aCoins), losePips: Number(d.aPre ?? d.aCoins) - Number(d.aCoins), coins: ah.map((h) => ({ head: h })), coinDelay: 430, anim: 'rd-' + res('a'), reveal: true });
-    const B = mk(ub, { color: colorOf(ub, d.bSkill), power: d.bPower as number, base: d.bBase as number, steps: d.bSteps as number[], pips: Number(d.bPre ?? d.bCoins), losePips: Number(d.bPre ?? d.bCoins) - Number(d.bCoins), coins: bh.map((h) => ({ head: h })), coinDelay: 430, anim: 'rd-' + res('b'), reveal: true });
+    const A = mk(ua, { unb: d.aU as boolean[] | undefined, color: colorOf(ua, d.aSkill), power: d.aPower as number, base: d.aBase as number, steps: d.aSteps as number[], pips: Number(d.aPre ?? d.aCoins), losePips: Number(d.aPre ?? d.aCoins) - Number(d.aCoins), coins: ah.map((h, i) => ({ head: h, unb: (d.aU as boolean[] | undefined)?.[i] })), coinDelay: 430, anim: 'rd-' + res('a'), reveal: true });
+    const B = mk(ub, { unb: d.bU as boolean[] | undefined, color: colorOf(ub, d.bSkill), power: d.bPower as number, base: d.bBase as number, steps: d.bSteps as number[], pips: Number(d.bPre ?? d.bCoins), losePips: Number(d.bPre ?? d.bCoins) - Number(d.bCoins), coins: bh.map((h, i) => ({ head: h, unb: (d.bU as boolean[] | undefined)?.[i] })), coinDelay: 430, anim: 'rd-' + res('b'), reveal: true });
     const { l, r } = place(A, B);
     const tv = clashVerdictAt(Math.max(ah.length, bh.length));
     return <Arena key={ev.text + String(d.aPower) + String(d.bPower)} tv={tv} cls="round" l={l} r={r} me={me} note={d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]} spark />;

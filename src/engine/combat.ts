@@ -250,6 +250,8 @@ export function buildRuntime(s: BattleState, u: Unit, def: SkillDef, target: Uni
   if (def.onUse) def.onUse(makeCtx(s, u, { target, sk: rt }), rt);
   const ch = defOf(u).hooks?.onSkillUsed;
   if (ch) ch(makeCtx(s, u, { target, sk: rt }), rt);
+  // Affichage : état réel des pièces (Unbreakable ajoutées par onUse) pour l'intro de la compétence.
+  { const sev = [...s.events].reverse().find((e) => e.kind === 'skill' && (e.data as { uid?: string } | undefined)?.uid === u.uid); if (sev?.data) sev.data.unb = rt.coins.map((c) => c.unbreakable); }
   u.lastSkill = def.id;
   u.usedThisTurn = true;
   return rt;
@@ -443,12 +445,14 @@ function rollSide(s: BattleState, u: Unit, rt: SkillRuntime): { heads: boolean[]
 export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B: { u: Unit; rt: SkillRuntime }): ClashResult {
   pushEvent(s, 'clash', `⚔ CLASH : ${nameOf(A.u)} (${A.rt.def.name}) contre ${nameOf(B.u)} (${B.rt.def.name})`, {
     a: A.u.uid, b: B.u.uid, aSkill: A.rt.def.id, bSkill: B.rt.def.id,
+    aU: A.rt.coins.map((c) => c.unbreakable), bU: B.rt.coins.map((c) => c.unbreakable),
   });
   let rounds = 0;
   let ties = 0;
   while (A.rt.coins.length > 0 && B.rt.coins.length > 0 && rounds < CONFIG.CLASH_MAX_ROUNDS) {
     rounds++;
     const aPre = A.rt.coins.length, bPre = B.rt.coins.length;
+    const aU = A.rt.coins.map((c) => c.unbreakable), bU = B.rt.coins.map((c) => c.unbreakable);
     const ra = rollSide(s, A.u, A.rt);
     const rb = rollSide(s, B.u, B.rt);
     let loser: 'a' | 'b' | null = ra.power < rb.power ? 'a' : ra.power > rb.power ? 'b' : null;
@@ -457,7 +461,7 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
       ties++;
       pushEvent(s, 'clashRound', `Égalité ${ra.power} – ${rb.power} : aucune pièce perdue, on relance.`, {
         a: A.u.uid, b: B.u.uid, aPower: ra.power, bPower: rb.power, aHeads: ra.heads, bHeads: rb.heads, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length, tie: true,
-        aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps, aSkill: A.rt.def.id, bSkill: B.rt.def.id,
+        aU, bU, aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps, aSkill: A.rt.def.id, bSkill: B.rt.def.id,
       });
       if (ties < CONFIG.CLASH_TIE_REROLL_MAX) continue;
       // Garde-fou anti-boucle : pile ou face équitable.
@@ -482,7 +486,7 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
     }
     pushEvent(s, 'clashRound', `${nameOf(A.u)} ${ra.power} vs ${rb.power} ${nameOf(B.u)} — ${note}${tieBreak ? ' (arbitrage pile/face)' : ''}. Pièces : ${A.rt.coins.length} / ${B.rt.coins.length}`, {
       a: A.u.uid, b: B.u.uid, aPower: ra.power, bPower: rb.power, aHeads: ra.heads, bHeads: rb.heads, loser, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length,
-      aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps, aSkill: A.rt.def.id, bSkill: B.rt.def.id,
+      aU, bU, aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps, aSkill: A.rt.def.id, bSkill: B.rt.def.id,
     });
     if (!A.u.alive || !B.u.alive) break;
   }

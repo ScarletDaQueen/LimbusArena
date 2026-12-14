@@ -395,3 +395,4 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .fightx.hit .f-coins .coin.flip-head,.fightx.hit .f-coins .coin.flip-tails{animation-duration:.3s}
 .fgt .tag{white-space:normal;font-size:10px;line-height:1.15;padding:4px 16px;margin:0 -22px;text-align:center}
 .fgt .tag span{max-width:none;overflow:visible;text-overflow:clip}
+.fgt .pips img.unb{filter:drop-shadow(0 0 4px #ff3a2a) brightness(1.2)}
