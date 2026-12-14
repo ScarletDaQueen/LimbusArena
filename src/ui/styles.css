@@ -264,3 +264,63 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 @keyframes fhs{from{transform:translateY(0) rotateY(0)}50%{transform:translateY(-16px) rotateY(900deg)}to{transform:translateY(0) rotateY(1440deg)}}
 @keyframes fts{from{transform:translateY(0) rotateY(0)}50%{transform:translateY(-16px) rotateY(900deg)}to{transform:translateY(0) rotateY(1620deg)}}
 .mini-coins{margin:4px 0 2px}
+
+/* =====================  SCÈNE DE COMBAT (style Limbus)  ===================== */
+.stage.fightx{position:relative;display:block;padding:0;height:292px;overflow:hidden;container-type:inline-size;text-align:initial;
+  background:radial-gradient(ellipse at 50% 30%,#3a1517 0,#150d10 45%,#09090c 100%);border-color:#3a2a2e;animation:none}
+.fightx .ground{position:absolute;left:-5%;right:-5%;bottom:0;height:62px;background:linear-gradient(#1d1417,#0a0709);border-top:1px solid #5a2a2a;box-shadow:0 -6px 30px #7a1d1d55}
+.fightx .ground::after{content:'';position:absolute;left:8%;right:8%;top:14px;height:1px;background:linear-gradient(90deg,transparent,#8a3a3a88,transparent)}
+.fightx .clash-title{position:absolute;top:6px;left:0;right:0;text-align:center;font:900 15px Georgia;letter-spacing:.35em;color:#ffd24d;text-shadow:0 0 12px #ff7a30;animation:revealIn .3s ease-out both;z-index:5}
+.fightx .clash-note{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-weight:700;letter-spacing:.06em;color:#ffd24d;text-shadow:0 1px 4px #000;z-index:5;animation-delay:1s}
+.fgt{position:absolute;bottom:26px;width:150px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.fgt.l{left:5%;--s:1}.fgt.r{right:5%;--s:-1}
+.fgt .portrait.sprite{width:150px;height:150px;border:0}
+.portrait.bare{background:none!important;border:0!important;overflow:visible}
+.portrait.bare img{filter:drop-shadow(0 6px 6px #000c)}
+.fgt .f-coins{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:34px;align-items:flex-end}
+.fgt .f-coins .coin{width:30px;height:30px}
+.fgt .f-coins .coin.flip-head{animation-name:fhs}.fgt .f-coins .coin.flip-tails{animation-name:fts}
+.fgt .f-coins .coin-slot{transform:none!important}
+.fgt .f-coins .coin-slot.cur .coin{filter:drop-shadow(0 0 6px #fff8)}
+.fgt .tag{position:relative;align-self:stretch;margin:0 -10px;background:linear-gradient(90deg,#c9632a,#e8a23a);color:#1a0d05;font:800 11px/1 'Inter',sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:4px 14px;white-space:nowrap;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);animation:tagIn .35s ease-out both}
+.fgt.r .tag{clip-path:polygon(0 0,93% 0,100% 100%,7% 100%);background:linear-gradient(270deg,#b83a3a,#e0643a)}
+.fgt .tag span{display:block;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+@keyframes tagIn{from{opacity:0;transform:translateX(calc(var(--s) * -40px))}to{opacity:1;transform:none}}
+.fgt .badge{position:relative;width:46px;height:46px;display:grid;place-items:center;background:#e6dccb;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);margin-bottom:-6px;z-index:3;animation:badgePop .35s ease-out both}
+.fgt.mine .badge{background:#7fb8ff}.fgt.enemy .badge{background:#ff8a7a}
+.fgt .badge::before{content:'';position:absolute;inset:3px;background:#17161d;clip-path:inherit}
+.fgt .badge b{position:relative;font:900 22px 'Inter',sans-serif;color:#fff;text-shadow:0 0 6px #000}
+@keyframes badgePop{from{transform:scale(.4);opacity:0}70%{transform:scale(1.2)}to{transform:none;opacity:1}}
+.fgt .badge.reveal{animation:badgePop .4s ease-out .8s both}
+.fgt .pips{display:flex;gap:2px;margin-top:2px;min-height:14px}
+.fgt .pips img{width:14px;height:14px;filter:drop-shadow(0 1px 2px #000)}
+.fgt .dmgnum{position:absolute;top:34px;left:50%;font:900 40px Georgia;color:#ffd84a;-webkit-text-stroke:2px #5a2a00;text-shadow:0 0 14px #ff9a30;animation:dmgRise 1s ease-out .43s both;pointer-events:none;z-index:6}
+@keyframes dmgRise{0%{opacity:0;transform:translate(-50%,16px) scale(.4)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.35)}60%{opacity:1;transform:translate(-50%,-22px) scale(1)}100%{opacity:0;transform:translate(-50%,-44px) scale(1)}}
+/* mouvements : seul le sprite bouge, bannières et pièces restent en place */
+.fgt .sprite{will-change:transform}
+.fgt.ready .sprite{animation:slideIn .45s ease-out both}
+@keyframes slideIn{from{opacity:0;transform:translateX(calc(var(--s) * -70px))}to{opacity:1;transform:none}}
+.fgt.strike .sprite{animation:strike 1.15s ease-in-out both}
+@keyframes strike{0%{transform:none}18%{transform:translateX(calc(var(--s) * -16px)) rotate(calc(var(--s) * -4deg))}37%{transform:translateX(calc(var(--s) * (90cqw - 250px))) rotate(calc(var(--s) * 3deg))}55%{transform:translateX(calc(var(--s) * (90cqw - 260px)))}100%{transform:none}}
+.fgt.struck-hard .sprite{animation:knockHard .8s ease-out .43s both}
+.fgt.struck-soft .sprite{animation:knockSoft .5s ease-out .43s both}
+@keyframes knockHard{0%{transform:none;filter:none}14%{transform:translateX(calc(var(--s) * -34px)) rotate(calc(var(--s) * 6deg));filter:brightness(2.6) saturate(.2)}45%{transform:translateX(calc(var(--s) * -14px));filter:brightness(1.4)}100%{transform:none;filter:none}}
+@keyframes knockSoft{0%{transform:none}30%{transform:translateX(calc(var(--s) * -8px))}100%{transform:none}}
+.fightx.hit.is-head{animation:shake .35s ease-out .43s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,1px)}80%{transform:translate(2px,-1px)}}
+.slash{position:absolute;top:96px;width:120px;height:120px;border-radius:50%;border:7px solid transparent;border-top-color:#fff3b0;border-right-color:#ffd24d;box-shadow:0 -10px 24px #ffb52e,0 0 18px #ff7a30;opacity:0;pointer-events:none;z-index:4;animation:slashFx .45s ease-out .43s both}
+.slash.on-r{right:6%}.slash.on-l{left:6%}
+.fightx.is-tails .slash{border-top-color:#99a;border-right-color:#667;box-shadow:0 0 10px #8890;animation-duration:.3s}
+@keyframes slashFx{0%{opacity:0;transform:rotate(-70deg) scale(.5)}35%{opacity:1}100%{opacity:0;transform:rotate(60deg) scale(1.25)}}
+/* clash : charge au centre */
+.fgt.rd-won .sprite{animation:rdWon 1.5s ease-in-out both}
+.fgt.rd-lost .sprite{animation:rdLost 1.5s ease-in-out both}
+.fgt.rd-tie .sprite{animation:rdTie 1.5s ease-in-out both}
+@keyframes rdWon{0%{transform:none}28%{transform:translateX(calc(var(--s) * (45cqw - 118px)))}34%{transform:translateX(calc(var(--s) * (45cqw - 108px))) scale(1.08)}60%{transform:translateX(calc(var(--s) * (45cqw - 118px)))}100%{transform:none}}
+@keyframes rdLost{0%{transform:none;filter:none}28%{transform:translateX(calc(var(--s) * (45cqw - 118px)));filter:none}33%{transform:translateX(calc(var(--s) * (45cqw - 150px))) rotate(calc(var(--s) * -8deg));filter:brightness(2.4) saturate(.2)}60%{transform:translateX(calc(var(--s) * (45cqw - 190px)));filter:brightness(.75)}100%{transform:none;filter:none}}
+@keyframes rdTie{0%{transform:none}28%{transform:translateX(calc(var(--s) * (45cqw - 118px)))}34%{transform:translateX(calc(var(--s) * (45cqw - 150px)))}100%{transform:none}}
+.fightx.round{animation:camPulse 1.5s ease-out}
+@keyframes camPulse{0%{transform:none}30%{transform:none}34%{transform:scale(1.03) translate(2px,-1px)}40%{transform:translate(-2px,1px)}48%,100%{transform:none}}
+.fightx .spark.big{left:50%;top:56%;width:16px;height:16px;margin:-8px 0 0 -8px;animation:spark .6s ease-out .42s both}
+.fgt .f-coins .coin-slot{animation:none}
+.fightx.intro{box-shadow:inset 0 0 50px color-mix(in srgb,var(--sin,#888) 40%,transparent)}

@@ -68,15 +68,15 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
 }
 
 /** Portrait : sprite si disponible, sinon initiale colorée. */
-export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size = 'md', className = '' }: {
-  def: CharacterDef; unit?: Unit | null; pose?: Pose; skillId?: string | null; slot?: string; flip?: boolean; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string;
+export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size = 'md', className = '', bare }: {
+  def: CharacterDef; unit?: Unit | null; pose?: Pose; skillId?: string | null; slot?: string; flip?: boolean; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string; bare?: boolean;
 }) {
   const url = spriteUrl(def.id, pose, unit, skillId, slot);
   const lum = (() => { const h = def.color.replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; })();
   const base = lum < 0.25 ? '#6a6a7a' : def.color; // fond plus clair pour les sprites sombres (Roland)
   const style = { background: `linear-gradient(135deg, ${base}aa, #0c0c0f)` };
   return (
-    <div className={`portrait p-${size} ${url ? 'has-sprite' : ''} ${className}`} style={style}>
+    <div className={`portrait p-${size} ${url ? 'has-sprite' : ''} ${bare && url ? 'bare' : ''} ${className}`} style={style}>
       {url ? <img src={url} alt={def.name} className={flip ? 'flip' : ''} draggable={false} /> : def.name[0]}
     </div>
   );

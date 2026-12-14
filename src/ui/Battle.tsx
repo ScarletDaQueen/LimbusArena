@@ -46,7 +46,14 @@ function annotateCoin(r: Replay, ev: BattleEvent): BattleEvent {
     if (k > start && COIN_BREAK.has(e.kind)) break;
     if (e.kind === 'coin' && (e.data ?? {}).uid === uid) group.push({ ...(e.data ?? {}), _i: k });
   }
-  return { ...ev, data: { ...(ev.data ?? {}), group, curI: r.i, groupStart: start, first: start === r.i } };
+  // dégâts infligés par cette pièce (événement 'damage' suivant, avant la prochaine pièce)
+  let dmg: number | null = null;
+  for (let k = r.i + 1; k < r.events.length; k++) {
+    const e = r.events[k]; const ed = e.data ?? {};
+    if (COIN_BREAK.has(e.kind) || (e.kind === 'coin' && ed.uid === uid)) break;
+    if (e.kind === 'damage' && ed.from === uid && ed.coin === (ev.data ?? {}).coin && typeof ed.amount === 'number') { dmg = ed.amount as number; break; }
+  }
+  return { ...ev, data: { ...(ev.data ?? {}), group, curI: r.i, groupStart: start, first: start === r.i, dmg } };
 }
 
 function stepReplay(r: Replay): Replay {
@@ -133,6 +140,44 @@ function UnitCard({ u, view, selected, targetable, onClick, onInfo, floats, acti
 }
 
 // ---------- Scène centrale ----------
+// ---------- Scène de combat (style Limbus) ----------
+interface ArenaFighter {
+  u: Unit; def: ReturnType<typeof getChar>; skillId?: string; slot?: string; tag?: string; power?: number | string; pips?: number;
+  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number;
+  coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
+}
+function Arena({ cls, l, r, me, title, note, spark, slash, sin }: { cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
+  const one = (f: ArenaFighter | null, side: 'l' | 'r') => {
+    if (!f) return null;
+    const mine = f.u.owner === me;
+    return (
+      <div className={`fgt ${side} ${f.anim ?? ''} ${mine ? 'mine' : 'enemy'}`}>
+        {f.coins && (
+          <div className="f-coins">
+            {f.coins.map((c, i) => <div key={i + (c.cur ? 'c' : c.done ? 'd' : 'p')} className={`coin-slot ${c.cur ? 'cur' : ''}`}><Coin head={c.head} done={c.done} unbreakable={c.unb} delay={c.cur || f.anim?.startsWith('rd-') ? f.coinDelay : 0} /></div>)}
+          </div>
+        )}
+        {f.tag && <div className="tag"><span>{f.tag}</span></div>}
+        {f.power !== undefined && <div className={`badge ${f.reveal ? 'reveal' : ''}`}><b>{String(f.power)}</b></div>}
+        <Portrait def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
+        {f.pips !== undefined && f.pips > 0 && <div className="pips">{Array.from({ length: Math.min(f.pips, 10) }, (_, i) => <img key={i} src={coinImg('heads')} alt="" draggable={false} />)}</div>}
+        {f.dmg !== undefined && <div className="dmgnum" key={String(f.dmg)}>{f.dmg}</div>}
+      </div>
+    );
+  };
+  return (
+    <div className={`stage fightx ${cls}`} style={sin ? { ['--sin' as string]: sin } : undefined}>
+      <div className="ground" />
+      {title && <div className="clash-title">{title}</div>}
+      {one(l, 'l')}
+      {one(r, 'r')}
+      {spark && <i className="spark big" />}
+      {slash && <i className={`slash on-${slash}`} />}
+      {note && <div className="clash-note reveal">{note}</div>}
+    </div>
+  );
+}
+
 function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState; me: number }) {
   if (!ev) return <div className="stage idle"><span className="muted">Choisis tes compétences</span></div>;
   const d = ev.data ?? {};
@@ -140,88 +185,62 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
   if (ev.kind === 'ultimate' || ev.kind === 'transform' || ev.kind === 'revive') {
     return <div className={`stage banner ${ev.kind}`} key={ev.text}><div className="big-text">{ev.text}</div></div>;
   }
+  const U = (uid: unknown) => battle.units.find((x) => x.uid === uid);
+  const sideOf = (u?: Unit): 'l' | 'r' => (u && u.owner === me ? 'l' : 'r');
+  const skOf = (u: Unit | undefined, id: unknown) => (u ? getChar(u.charId).skills.find((k) => k.id === id) : undefined);
+  const mk = (u: Unit | undefined, o: Partial<ArenaFighter> = {}): ArenaFighter | null => (u ? { u, def: getChar(u.charId), ...o } : null);
+  const place = (a: ArenaFighter | null, b: ArenaFighter | null) => {
+    const A = a && sideOf(a.u) === 'l' ? a : b && sideOf(b.u) === 'l' ? b : null;
+    const B = a && sideOf(a.u) === 'r' ? a : b && sideOf(b.u) === 'r' ? b : null;
+    if (A && B) return { l: A, r: B };
+    // deux unités du même camp (rare) : a à gauche, b à droite
+    return { l: a, r: b };
+  };
   if (ev.kind === 'skill') {
+    const au = U(d.uid), tu = U(d.target);
+    const sk = skOf(au, d.skill);
     const sin = (d.sin as keyof typeof SIN_COLOR) ?? 'wrath';
-    const tgt = typeof d.target === 'string' ? name(d.target) : '';
-    const au = battle.units.find((x) => x.uid === d.uid), tu = battle.units.find((x) => x.uid === d.target);
-    const ad = au ? getChar(au.charId) : null, td = tu ? getChar(tu.charId) : null;
-    const sk = ad?.skills.find((k) => k.id === d.skill);
-    return <div className="stage skill" key={ev.text} style={{ ['--sin' as string]: SIN_COLOR[sin] }}>
-      <div className="skill-row">
-        {ad && <Portrait def={ad} unit={au} pose="attack" skillId={String(d.skill ?? '')} slot={sk?.slot} size="xl" className="lunge" />}
-        <div className="skill-mid"><small>{name(d.uid)}{tgt ? ' ➤ ' + tgt : ''}</small><b>{ev.text}</b>{sk && <CountBadge n={sk.coins.length} />}</div>
-        {td && tu && tu.uid !== au?.uid && <Portrait def={td} unit={tu} pose="idle" flip size="xl" />}
-      </div></div>;
+    const A = mk(au, { skillId: String(d.skill ?? ''), slot: sk?.slot, tag: sk?.name, pips: sk?.coins.length, anim: 'ready', power: sk?.basePower });
+    const T = tu && tu.uid !== au?.uid ? mk(tu, { anim: 'idle' }) : null;
+    const { l, r } = place(A, T);
+    return <Arena key={ev.text} cls="intro" sin={SIN_COLOR[sin]} l={l} r={r} me={me} />;
   }
   if (ev.kind === 'clash') {
     if (d.a && d.b) {
-      const side = (uid: unknown, sk: unknown, pos: 'l' | 'r') => {
-        const u = battle.units.find((x) => x.uid === uid);
-        const def = u ? getChar(u.charId) : null;
-        const skd = def?.skills.find((k) => k.id === sk);
-        return <div className={`cside ${pos} ${u?.owner === me ? 'mine' : 'enemy'}`}>{def && <Portrait def={def} unit={u} pose="attack" skillId={String(sk)} slot={skd?.slot} flip={pos === 'r'} size="xl" />}<b>{def?.name}</b><span>{skd?.name ?? ''}</span>{skd && <CountBadge n={skd.coins.length} />}</div>;
-      };
-      return <div className="stage clash" key={ev.text}><div className="clash-title">⚔ CLASH ⚔</div><div className="clash-vs">{side(d.a, d.aSkill, 'l')}<div className="vs">VS</div>{side(d.b, d.bSkill, 'r')}</div></div>;
+      const ua = U(d.a), ub = U(d.b), ska = skOf(ua, d.aSkill), skb = skOf(ub, d.bSkill);
+      const A = mk(ua, { skillId: String(d.aSkill), slot: ska?.slot, tag: ska?.name, pips: ska?.coins.length, power: ska?.basePower, anim: 'ready' });
+      const B = mk(ub, { skillId: String(d.bSkill), slot: skb?.slot, tag: skb?.name, pips: skb?.coins.length, power: skb?.basePower, anim: 'ready' });
+      const { l, r } = place(A, B);
+      return <Arena key={ev.text} cls="clash-intro" l={l} r={r} me={me} title="⚔ CLASH ⚔" />;
     }
     return <div className="stage clash result" key={ev.text}><b>{ev.text}</b></div>;
   }
   if (ev.kind === 'clashRound') {
     const ah = (d.aHeads as boolean[]) ?? [], bh = (d.bHeads as boolean[]) ?? [];
-    const ua = battle.units.find((x) => x.uid === d.a), ub = battle.units.find((x) => x.uid === d.b);
-    const da = ua ? getChar(ua.charId) : null, db = ub ? getChar(ub.charId) : null;
-    const left = ua && ua.owner !== me && ub?.owner === me ? [ub, db, d.bPower, bh, d.bCoins, d.loser === 'b' ? 'lost' : d.loser === 'a' ? 'won' : '', d.b] as const : [ua, da, d.aPower, ah, d.aCoins, d.loser === 'a' ? 'lost' : d.loser === 'b' ? 'won' : '', d.a] as const;
-    const right = left[6] === d.a ? [ub, db, d.bPower, bh, d.bCoins, d.loser === 'b' ? 'lost' : d.loser === 'a' ? 'won' : '', d.b] as const : [ua, da, d.aPower, ah, d.aCoins, d.loser === 'a' ? 'lost' : d.loser === 'b' ? 'won' : '', d.a] as const;
-    const side = (x: typeof left, pos: 'l' | 'r') => (
-      <div className={`side clash-${pos} ${x[5]}`}>
-        {x[1] && <Portrait def={x[1]} unit={x[0]} pose="attack" flip={pos === 'r'} size="xl" className="clash-fighter" />}
-        <small>{name(x[6])}</small>
-        <div className="mini-coins">{x[3].map((h, i) => <Coin key={i} head={h} delay={430} />)}</div>
-        <div className="power reveal">{String(x[2])}</div>
-        <small className="reveal">{String(x[4])} pièce(s)</small>
-      </div>
-    );
-    return (
-      <div className="stage clash" key={ev.text + String(d.aPower) + String(d.bPower)}>
-        <div className="clash-sides">
-          {side(left, 'l')}
-          <div className="vs-spark"><div className="vs">VS</div><i className="spark" /></div>
-          {side(right, 'r')}
-        </div>
-        <div className="clash-note reveal">{d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]}</div>
-      </div>
-    );
+    const ua = U(d.a), ub = U(d.b);
+    const res = (mine: 'a' | 'b') => (d.tie ? 'tie' : d.loser === mine ? 'lost' : 'won');
+    const A = mk(ua, { power: d.aPower as number, pips: Number(d.aCoins), coins: ah.map((h) => ({ head: h })), coinDelay: 430, anim: 'rd-' + res('a'), reveal: true });
+    const B = mk(ub, { power: d.bPower as number, pips: Number(d.bCoins), coins: bh.map((h) => ({ head: h })), coinDelay: 430, anim: 'rd-' + res('b'), reveal: true });
+    const { l, r } = place(A, B);
+    return <Arena key={ev.text + String(d.aPower) + String(d.bPower)} cls="round" l={l} r={r} me={me} note={d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]} spark />;
   }
   if (ev.kind === 'coin') {
     const group = (d.group as Record<string, unknown>[] | undefined) ?? [d];
     const curI = d.curI as number | undefined;
     const cur = group.find((g) => g._i === curI) ?? group[0];
-    const au = battle.units.find((x) => x.uid === d.uid), tu = battle.units.find((x) => x.uid === d.target);
-    const ad = au ? getChar(au.charId) : null, td = tu ? getChar(tu.charId) : null;
-    const sk = ad && typeof d.skill === 'string' ? ad.skills.find((k) => k.id === d.skill) : null;
-    const mineAtk = au?.owner === me;
-    return (
-      <div className="stage coin-stage" key={'cg' + String(d.groupStart ?? ev.text)}>
-        <small>{name(d.uid)}{tu && tu.uid !== au?.uid ? ' ➤ ' + name(tu.uid) : ''} — pièce {group.indexOf(cur) + 1}/{group.length}</small>
-        <div className="strike-row">
-          {ad && <div className={`fighter atk ${mineAtk ? 'ltr' : 'rtl'}`} key={'a' + String(curI)}><Portrait def={ad} unit={au} pose="attack" skillId={sk?.id} slot={sk?.slot} flip={!mineAtk} size="xl" className="strike" /></div>}
-          <div className="coin-row">
-            {group.map((g, i) => {
-              const gi = g._i as number | undefined;
-              const isCur = g === cur;
-              const done = gi !== undefined && curI !== undefined && gi < curI;
-              const pending = gi !== undefined && curI !== undefined && gi > curI;
-              return (
-                <div key={i + '-' + (isCur ? 'c' : done ? 'd' : 'p')} className={`coin-slot ${isCur ? 'cur' : ''} ${done ? 'done' : ''}`}>
-                  <Coin unbreakable={Boolean(g.unbreakable)} head={pending ? null : Boolean(g.head)} done={done} delay={isCur ? 430 : 0} />
-                </div>
-              );
-            })}
-          </div>
-          {td && tu && tu.uid !== au?.uid && <div className={`fighter def ${cur.head ? 'hit' : 'weak'}`} key={'t' + String(curI)}><Portrait def={td} unit={tu} pose="idle" flip={mineAtk} size="xl" className="struck" /></div>}
-        </div>
-        <div className={`coin-label reveal ${cur.head ? 'head' : 'tails'}`}>{cur.head ? 'HEAD' : 'TAILS'} · puissance {String(cur.power)}</div>
-      </div>
-    );
+    const au = U(d.uid), tu = U(d.target);
+    const sk = skOf(au, d.skill);
+    const coins = group.map((g) => {
+      const gi = g._i as number | undefined;
+      const done = gi !== undefined && curI !== undefined && gi < curI;
+      const pending = gi !== undefined && curI !== undefined && gi > curI;
+      return { head: pending ? null : Boolean(g.head), unb: Boolean(g.unbreakable), done, cur: g === cur };
+    });
+    const A = mk(au, { skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 430, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true });
+    const hasT = tu && tu.uid !== au?.uid;
+    const T = hasT ? mk(tu, { anim: cur.head ? 'struck-hard' : 'struck-soft', dmg: typeof d.dmg === 'number' && d.dmg > 0 ? (d.dmg as number) : undefined }) : null;
+    const { l, r } = place(A, T);
+    return <Arena key={'cg' + String(curI)} cls={'hit ' + (cur.head ? 'is-head' : 'is-tails')} l={l} r={r} me={me} slash={hasT ? sideOf(tu) : undefined} />;
   }
   if (ev.kind === 'stagger' || ev.kind === 'death' || ev.kind === 'win' || ev.kind === 'resonance')
     return <div className={`stage toast ${ev.kind}`} key={ev.text}><b>{ev.text}</b></div>;
