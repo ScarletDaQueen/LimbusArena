@@ -237,6 +237,11 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
     const others = rt.hitsAll ? enemiesOf(s, A).filter((e) => e.uid !== main.uid) : [];
     let attackMain = true;
     let attackCoins = full;
+    // Unbreakable du perdant du clash : elles attaquent APRÈS avoir été touchées (Coin Power figé à 1).
+    let followUp: (() => void) | null = null;
+    // Compétence de zone : les effets « après l'attaque » (épuisement, Stagger…) ne s'appliquent qu'après la dernière cible.
+    const deferAfter = rt.hitsAll && others.length > 0;
+    if (deferAfter) rt.temp['deferAfter'] = 1;
 
     if (!rt.def.unclashable && main.alive) {
       const ev = evades.get(main.uid);
@@ -264,14 +269,21 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
             // Le défenseur gagne : il frappe l'attaquant avec ses pièces restantes.
             executeAttack(s, main, drt, A, drt.coins);
             attackMain = false;
+            if (rt.coins.length > 0 && rt.def.kind === 'attack') followUp = () => { if (A.alive && !A.staggered && main.alive) executeAttack(s, A, rt, main, rt.coins.slice()); };
           } else if (r.winner === 'a') {
             attackCoins = rt.coins.slice();
+            if (drt.coins.length > 0 && drt.def.kind === 'attack') followUp = () => { if (main.alive && !main.staggered && A.alive) executeAttack(s, main, drt, A, drt.coins.slice()); };
           } else attackMain = false;
         }
       }
     }
     if (attackMain && main.alive) executeAttack(s, A, rt, main, attackCoins);
+    followUp?.();
     for (const o of others) if (o.alive && A.alive) executeAttack(s, A, rt, o, full);
+    if (deferAfter && rt.temp['deferAfter']) {
+      rt.temp['deferAfter'] = 0;
+      if (A.alive) rt.def.afterAttack?.(makeCtx(s, A, { target: main, sk: rt, attacking: true }), rt);
+    }
   }
 
   endTurn(s);

@@ -218,7 +218,7 @@ const s3: SkillDef = {
 
 const furioso: SkillDef = {
   id: 'yisang_furioso', name: 'Furioso-Replica', slot: 'ex', sin: 'wrath', kind: 'attack', damageType: 'slash',
-  basePower: 3, coinPower: 3, target: T.furiosoTarget, replaces: 'yisang_s3', weight: 7,
+  basePower: 3, coinPower: 3, target: T.furiosoTarget, replaces: 'yisang_s3', weight: 7, allAtOnce: true,
   coins: Array.from({ length: 9 }, (_, i): CoinDef => {
     const last = i === 8;
     const pre = (c: Ctx) => { if (c.coin) assignWeapon(c, c.coin, last ? 'scythe' : undefined); };

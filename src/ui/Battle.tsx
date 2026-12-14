@@ -40,19 +40,19 @@ function annotateCoin(r: Replay, ev: BattleEvent): BattleEvent {
   for (let k = r.i - 1; k >= 0; k--) {
     const e = r.events[k];
     if (COIN_BREAK.has(e.kind)) break;
-    if (e.kind === 'coin' && (e.data ?? {}).uid === uid) start = k;
+    if (e.kind === 'coin' && (e.data ?? {}).uid === uid && (e.data ?? {}).target === (ev.data ?? {}).target) start = k;
   }
   const group: Record<string, unknown>[] = [];
   for (let k = start; k < r.events.length; k++) {
     const e = r.events[k];
     if (k > start && COIN_BREAK.has(e.kind)) break;
-    if (e.kind === 'coin' && (e.data ?? {}).uid === uid) group.push({ ...(e.data ?? {}), _i: k });
+    if (e.kind === 'coin' && (e.data ?? {}).uid === uid && (e.data ?? {}).target === (ev.data ?? {}).target) group.push({ ...(e.data ?? {}), _i: k });
   }
   // dégâts infligés par cette pièce (événement 'damage' suivant, avant la prochaine pièce)
   let dmg: number | null = null;
   for (let k = r.i + 1; k < r.events.length; k++) {
     const e = r.events[k]; const ed = e.data ?? {};
-    if (COIN_BREAK.has(e.kind) || (e.kind === 'coin' && ed.uid === uid)) break;
+    if (COIN_BREAK.has(e.kind) || (e.kind === 'coin' && ed.uid === uid && ed.target === (ev.data ?? {}).target)) break;
     if (e.kind === 'damage' && ed.from === uid && ed.coin === (ev.data ?? {}).coin && typeof ed.amount === 'number') { dmg = ed.amount as number; break; }
   }
   return { ...ev, data: { ...(ev.data ?? {}), group, curI: r.i, groupStart: start, first: start === r.i, dmg } };
@@ -174,7 +174,7 @@ function PowerBadge({ base, steps }: { base: number; steps: number[] }) {
 // ---------- Scène de combat (style Limbus) ----------
 interface ArenaFighter {
   u: Unit; def: ReturnType<typeof getChar>; skillId?: string; slot?: string; tag?: string; power?: number | string; pips?: number;
-  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number; unb?: boolean[];
+  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number; unb?: boolean[]; dmgKey?: number;
   coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
 }
 function Arena({ cls, l, r, me, title, note, spark, slash, sin, tv }: { tv?: number; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
@@ -208,7 +208,7 @@ function Arena({ cls, l, r, me, title, note, spark, slash, sin, tv }: { tv?: num
             )}
           </div>
         )}
-        {f.dmg !== undefined && <div className="dmgnum" key={String(f.dmg)}>{f.dmg}</div>}
+        {f.dmg !== undefined && <div className="dmgnum" key={`${f.dmg}-${f.dmgKey ?? 0}`}>{f.dmg}</div>}
       </div>
     );
   };
@@ -289,17 +289,18 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const cur = group.find((g) => g._i === curI) ?? group[0];
     const au = U(d.uid), tu = U(d.target);
     const sk = skOf(au, d.skill);
+    const all = Boolean(d.all);
     const coins = group.map((g) => {
       const gi = g._i as number | undefined;
-      const done = gi !== undefined && curI !== undefined && gi < curI;
-      const pending = gi !== undefined && curI !== undefined && gi > curI;
-      return { head: pending ? null : Boolean(g.head), unb: Boolean(g.unbreakable), done, cur: g === cur };
+      const done = !all && gi !== undefined && curI !== undefined && gi < curI;
+      const pending = !all && gi !== undefined && curI !== undefined && gi > curI;
+      return { head: pending ? null : Boolean(g.head), unb: Boolean(g.unbreakable), done, cur: !all && g === cur };
     });
     const A = mk(au, { count: group.length, color: colorOf(au, d.skill), skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 0, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true });
     const hasT = tu && tu.uid !== au?.uid;
-    const T = hasT ? mk(tu, { anim: cur.head ? 'struck-hard' : 'struck-soft', dmg: typeof d.dmg === 'number' && d.dmg > 0 ? (d.dmg as number) : undefined }) : null;
+    const T = hasT ? mk(tu, { anim: cur.head ? 'struck-hard' : 'struck-soft', dmg: typeof d.dmg === 'number' && d.dmg > 0 ? (d.dmg as number) : undefined, dmgKey: curI }) : null;
     const { l, r } = place(A, T);
-    return <Arena key={'cg' + String(curI)} cls={'hit ' + (cur.head ? 'is-head' : 'is-tails')} l={l} r={r} me={me} slash={hasT ? sideOf(tu) : undefined} />;
+    return <Arena key={'cg' + String(all ? d.groupStart : curI)} cls={'hit ' + (cur.head ? 'is-head' : 'is-tails')} l={l} r={r} me={me} slash={hasT ? sideOf(tu) : undefined} />;
   }
   if (ev.kind === 'stagger' || ev.kind === 'death' || ev.kind === 'win' || ev.kind === 'resonance')
     return <div className={`stage toast ${ev.kind}`} key={ev.text}><b>{ev.text}</b></div>;
@@ -340,7 +341,14 @@ export function BattleScreen({ h }: { h: Handle }) {
       const t = setTimeout(() => setRp(null), speed >= 8 ? 0 : 1200 / speed);
       return () => clearTimeout(t);
     }
-    const delay = rp.cur ? (DUR[rp.cur.kind] ?? 300) : 0;
+    const cd = (rp.cur?.data ?? {}) as Record<string, unknown>;
+    const nCoins = Math.max((cd.aHeads as unknown[] | undefined)?.length ?? 1, (cd.bHeads as unknown[] | undefined)?.length ?? 1);
+    // Un round de clash dure jusqu'au verdict (pièces lancées une par une) + 0,9 s (animation du verdict puis 0,5 s d'attente) ; les écrans « X remporte le Clash » sont supprimés.
+    const delay = !rp.cur ? 0
+      : rp.cur.kind === 'clashRound' ? clashVerdictAt(nCoins) + 900
+      : rp.cur.kind === 'clash' && !cd.a ? 150
+      : rp.cur.kind === 'coin' && cd.all && !cd.first ? 260
+      : (DUR[rp.cur.kind] ?? 300);
     const t = setTimeout(() => setRp((r) => (r ? stepReplay(r) : r)), speed >= 8 ? 0 : delay / speed);
     return () => clearTimeout(t);
   }, [rp, speed, paused]);

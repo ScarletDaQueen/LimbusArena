@@ -128,3 +128,19 @@ describe('Compétence de défense obligatoire', () => {
     } finally { CONFIG.SKILL_DECK.enabled = false; }
   });
 });
+
+describe('Megumin : Explosion', () => {
+  it("l'épuisement / Stagger ne s'applique qu'après avoir frappé TOUS les ennemis", () => {
+    const s0 = createBattle([['megumin', 'sonic'], ['rodion', 'goku']], 11);
+    const m = s0.units[0];
+    m.statuses['chant'] = { count: 1, potency: 0 } as never;
+    m.flags['chantTurn'] = -1;
+    m.res['mana'] = 12;
+    const s = resolveTurn(s0, [{ unit: m.uid, skillId: 'megu_explosion', target: null }]);
+    const ev = s.events;
+    const coinIdx = ev.map((e, i) => (e.kind === 'coin' && e.data?.uid === m.uid ? i : -1)).filter((i) => i >= 0);
+    const stagIdx = ev.findIndex((e) => e.kind === 'stagger' && e.data?.uid === m.uid);
+    expect(coinIdx.length).toBe(2); // une pièce par ennemi
+    expect(stagIdx).toBeGreaterThan(coinIdx[1]);
+  });
+});

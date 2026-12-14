@@ -396,3 +396,8 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .fgt .tag{white-space:normal;font-size:10px;line-height:1.15;padding:4px 16px;margin:0 -22px;text-align:center}
 .fgt .tag span{max-width:none;overflow:visible;text-overflow:clip}
 .fgt .pips img.unb{filter:drop-shadow(0 0 4px #ff3a2a) brightness(1.2)}
+
+/* anti-tremblement : la barre de défilement ne doit jamais apparaître/disparaître au survol */
+html{overflow-y:scroll;scrollbar-gutter:stable}
+.skills-area{align-items:start}
+.skill-detail{min-height:170px}

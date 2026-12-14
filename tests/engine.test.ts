@@ -80,12 +80,38 @@ describe('Clash', () => {
     expect(rounds[0].data?.aCoins).toBe(2);
     expect(rounds[0].data?.bCoins).toBe(2);
   });
-  it('Unbreakable Coin : la pièce du perdant ne se brise pas et la pièce adverse frappe', () => {
+  it('Unbreakable : ne se brise pas, le clash se termine et son Coin Power est figé à 1', () => {
+    const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{}, { unbreakable: true }] }, { basePower: 30, coins: [{}, {}] });
+    const r = resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
+    expect(r.winner).toBe('b');
+    expect(ra.coins.length).toBe(1); // la pièce normale est cassée, l'Unbreakable survit
+    expect(ra.coins[0].unbreakable).toBe(true);
+    expect(ra.coins[0].fixedPower).toBe(1);
+    expect(rb.coins.length).toBe(2);
+  });
+  it('seules des pièces Unbreakable : le perdant ne perd rien, le clash se termine après un échange', () => {
     const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{ unbreakable: true }, { unbreakable: true }] }, { basePower: 30, coins: [{}, {}] });
-    const hp = A.hp;
+    const r = resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
+    expect(r.winner).toBe('b');
+    expect(ra.coins.length).toBe(2);
+    expect(s.events.filter((e) => e.kind === 'clashRound').length).toBe(1);
+  });
+  it('la dernière pièce cassable est brisée en premier', () => {
+    const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{}, {}, {}] }, { basePower: 30, coins: [{}, {}, {}] });
+    void rb;
+    ra.coins[0].power = 11; ra.coins[1].power = 22; ra.coins[2].power = 33;
+    const idxs = ra.coins.map((c) => c.index);
     resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
-    expect(ra.coins.length).toBe(2); // jamais cassées
-    expect(A.hp).toBeLessThan(hp); // mais elle encaisse
+    expect(idxs).toEqual([0, 1, 2]);
+    expect(ra.coins.length).toBe(0);
+  });
+  it('le clash s’arrête dès que l’un des deux est mort ou Stagger', () => {
+    const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{}, {}, {}] }, { basePower: 30, coins: [{}, {}, {}] });
+    A.staggered = true;
+    const r = resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
+    expect(s.events.filter((e) => e.kind === 'clashRound').length).toBe(0);
+    expect(r.winner).toBe('b');
+    expect(ra.coins.length).toBe(3);
   });
   it('une compétence Unclashable ne déclenche pas de clash', () => {
     const ia = dummy([mkSkill('a', { unclashable: true })]);

@@ -91,6 +91,8 @@ export interface SkillDef {
   /** Coût : vérifié à la sélection, consommé à l'utilisation. */
   cost?: { res: string; amount: number };
   /** Appelé à l'utilisation (après le choix, avant le clash). Modifie sk.* */
+  /** Affichage : toutes les pièces sont lancées d'un coup (compétences à beaucoup de pièces). */
+  allAtOnce?: boolean;
   onUse?(c: Ctx, sk: SkillRuntime): void;
   onClashWin?(c: Ctx, sk: SkillRuntime): void;
   onClashLose?(c: Ctx, sk: SkillRuntime): void;
@@ -107,6 +109,8 @@ export interface CoinRuntime {
   power: number;
   unbreakable: boolean;
   dmgBonus: number;
+  /** Coin Power figé (Unbreakable qui a perdu un clash : fixé à 1). */
+  fixedPower?: number;
 }
 
 /** Instance d'une compétence en cours d'utilisation (modifiable par les hooks). */

@@ -200,6 +200,7 @@ const p = (u: Unit, id: string) => u.statuses[id]?.potency ?? 0;
 //  Puissance
 // ---------------------------------------------------------------------
 function coinPowerOf(s: BattleState, u: Unit, rt: SkillRuntime, coin: CoinRuntime, isClash: boolean): number {
+  if (coin.fixedPower !== undefined) return coin.fixedPower;
   let v = coin.power;
   v += p(u, 'coin_power_up') - p(u, 'coin_power_down');
   if (coin.power > 0) v += p(u, 'plus_coin_boost') - p(u, 'plus_coin_drop');
@@ -312,7 +313,7 @@ export function executeAttack(s: BattleState, attacker: Unit, rt: SkillRuntime, 
     if (head) headsPower += cp;
     const power = Math.max(0, skillBasePower(attacker, rt, false) + headsPower);
     pushEvent(s, 'coin', `${nameOf(attacker)} — Coin ${coin.index + 1}${coin.unbreakable ? ' (Unbreakable)' : ''} : ${head ? 'HEAD' : 'TAILS'} (puissance ${power})`, {
-      uid: attacker.uid, coin: coin.index, head, power, unbreakable: coin.unbreakable, target: target.uid, sp: attacker.sp,
+      uid: attacker.uid, coin: coin.index, head, power, unbreakable: coin.unbreakable, target: target.uid, sp: attacker.sp, skill: rt.def.id, all: !!rt.def.allAtOnce,
     });
     const cx = makeCtx(s, attacker, { target, sk: rt, coin, head, attacking: true });
     if (head) coin.def.onHead?.(cx);
@@ -358,7 +359,7 @@ export function executeAttack(s: BattleState, attacker: Unit, rt: SkillRuntime, 
       defOf(attacker).hooks?.onKill?.(cx, target, rt);
     }
   }
-  rt.def.afterAttack?.(makeCtx(s, attacker, { target, sk: rt, attacking: true }), rt);
+  if (!rt.temp['deferAfter']) rt.def.afterAttack?.(makeCtx(s, attacker, { target, sk: rt, attacking: true }), rt);
   return hits;
 }
 
@@ -442,6 +443,16 @@ function rollSide(s: BattleState, u: Unit, rt: SkillRuntime): { heads: boolean[]
   return { heads, power: Math.max(0, power), base, steps };
 }
 
+/** Pièces cassables restantes (les Unbreakable ne comptent pas). */
+const breakable = (rt: SkillRuntime): number => rt.coins.filter((c) => !c.unbreakable).length;
+const canClash = (u: Unit): boolean => u.alive && !u.staggered;
+
+/**
+ * Clash façon Limbus :
+ *  - les deux camps lancent toutes leurs pièces ; la puissance la plus basse perd UNE pièce (la dernière pièce cassable) ;
+ *  - une pièce Unbreakable ne se casse jamais : son Coin Power est alors figé à 1 et la compétence perdante attaque APRÈS avoir été touchée ;
+ *  - le clash se termine quand un camp n'a plus de pièce cassable, ou dès que l'un des deux meurt / est Stagger.
+ */
 export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B: { u: Unit; rt: SkillRuntime }): ClashResult {
   pushEvent(s, 'clash', `⚔ CLASH : ${nameOf(A.u)} (${A.rt.def.name}) contre ${nameOf(B.u)} (${B.rt.def.name})`, {
     a: A.u.uid, b: B.u.uid, aSkill: A.rt.def.id, bSkill: B.rt.def.id,
@@ -449,55 +460,54 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
   });
   let rounds = 0;
   let ties = 0;
-  while (A.rt.coins.length > 0 && B.rt.coins.length > 0 && rounds < CONFIG.CLASH_MAX_ROUNDS) {
+  let lastLoser: 'a' | 'b' | null = null;
+  while (A.rt.coins.length > 0 && B.rt.coins.length > 0 && rounds < CONFIG.CLASH_MAX_ROUNDS && canClash(A.u) && canClash(B.u)) {
     rounds++;
     const aPre = A.rt.coins.length, bPre = B.rt.coins.length;
     const aU = A.rt.coins.map((c) => c.unbreakable), bU = B.rt.coins.map((c) => c.unbreakable);
     const ra = rollSide(s, A.u, A.rt);
+    if (!canClash(A.u)) break; // mort / Stagger pendant le lancer (Bleed…) : le clash s'arrête
     const rb = rollSide(s, B.u, B.rt);
+    if (!canClash(A.u) || !canClash(B.u)) break;
     let loser: 'a' | 'b' | null = ra.power < rb.power ? 'a' : ra.power > rb.power ? 'b' : null;
     let tieBreak = false;
+    const common = { a: A.u.uid, b: B.u.uid, aPower: ra.power, bPower: rb.power, aHeads: ra.heads, bHeads: rb.heads, aU, bU, aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps, aSkill: A.rt.def.id, bSkill: B.rt.def.id };
     if (loser === null) {
       ties++;
-      pushEvent(s, 'clashRound', `Égalité ${ra.power} – ${rb.power} : aucune pièce perdue, on relance.`, {
-        a: A.u.uid, b: B.u.uid, aPower: ra.power, bPower: rb.power, aHeads: ra.heads, bHeads: rb.heads, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length, tie: true,
-        aU, bU, aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps, aSkill: A.rt.def.id, bSkill: B.rt.def.id,
-      });
+      pushEvent(s, 'clashRound', `Égalité ${ra.power} – ${rb.power} : aucune pièce perdue, on relance.`, { ...common, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length, tie: true });
       if (ties < CONFIG.CLASH_TIE_REROLL_MAX) continue;
       // Garde-fou anti-boucle : pile ou face équitable.
       loser = nextRand(s) < 0.5 ? 'a' : 'b';
       tieBreak = true;
     }
     const L = loser === 'a' ? A : B;
-    const W = loser === 'a' ? B : A;
-    // La pièce perdue est la première pièce NON-unbreakable restante.
-    const idx = L.rt.coins.findIndex((c) => !c.unbreakable);
-    let note = '';
+    // La pièce cassée est la DERNIÈRE pièce cassable restante (les effets des dernières pièces sautent en premier).
+    let idx = -1;
+    for (let i = L.rt.coins.length - 1; i >= 0; i--) if (!L.rt.coins[i].unbreakable) { idx = i; break; }
+    let note: string;
     if (idx >= 0) {
       L.rt.coins.splice(idx, 1);
       note = `${nameOf(L.u)} perd une pièce`;
     } else {
-      // Unbreakable Coin : ne se brise pas, mais la pièce adverse frappe (et est consommée).
-      note = `Unbreakable ! ${nameOf(L.u)} garde ses pièces mais encaisse une pièce de ${nameOf(W.u)}`;
-      const wc = W.rt.coins.shift();
-      if (wc && W.rt.def.kind === 'attack' && L.u.alive) {
-        pierceStrike(s, W.u, W.rt, L.u, wc);
-      }
+      note = `${nameOf(L.u)} n'a que des pièces Unbreakable : elles ne se brisent pas`;
     }
-    pushEvent(s, 'clashRound', `${nameOf(A.u)} ${ra.power} vs ${rb.power} ${nameOf(B.u)} — ${note}${tieBreak ? ' (arbitrage pile/face)' : ''}. Pièces : ${A.rt.coins.length} / ${B.rt.coins.length}`, {
-      a: A.u.uid, b: B.u.uid, aPower: ra.power, bPower: rb.power, aHeads: ra.heads, bHeads: rb.heads, loser, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length,
-      aU, bU, aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps, aSkill: A.rt.def.id, bSkill: B.rt.def.id,
-    });
-    if (!A.u.alive || !B.u.alive) break;
+    lastLoser = loser;
+    pushEvent(s, 'clashRound', `${nameOf(A.u)} ${ra.power} vs ${rb.power} ${nameOf(B.u)} — ${note}${tieBreak ? ' (arbitrage pile/face)' : ''}. Pièces : ${A.rt.coins.length} / ${B.rt.coins.length}`, { ...common, loser, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length });
+    // Plus de pièce cassable chez le perdant : le clash est terminé.
+    if (breakable(L.rt) === 0) break;
   }
   let winner: 'a' | 'b' | null = null;
-  if (A.rt.coins.length > 0 && B.rt.coins.length === 0) winner = 'a';
-  else if (B.rt.coins.length > 0 && A.rt.coins.length === 0) winner = 'b';
-  else if (!A.u.alive && B.u.alive) winner = 'b';
-  else if (!B.u.alive && A.u.alive) winner = 'a';
+  const aOk = canClash(A.u), bOk = canClash(B.u);
+  if (aOk && !bOk) winner = 'a';
+  else if (bOk && !aOk) winner = 'b';
+  else if (aOk && bOk && lastLoser && (breakable(A.rt) === 0 || breakable(B.rt) === 0)) winner = lastLoser === 'a' ? 'b' : 'a';
+  else if (aOk && bOk && A.rt.coins.length > 0 && B.rt.coins.length === 0) winner = 'a';
+  else if (aOk && bOk && B.rt.coins.length > 0 && A.rt.coins.length === 0) winner = 'b';
   if (winner) {
     const W = winner === 'a' ? A : B;
     const L = winner === 'a' ? B : A;
+    // Unbreakable survivantes du perdant : Coin Power figé à 1 (elles attaqueront après avoir été touchées).
+    if (canClash(L.u)) for (const c of L.rt.coins) if (c.unbreakable) c.fixedPower = 1;
     pushEvent(s, 'clash', `${nameOf(W.u)} remporte le Clash !`, { winner: W.u.uid, loser: L.u.uid });
     W.u.stats.clashWon++;
     L.u.stats.clashLost++;
@@ -508,20 +518,9 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
     defOf(W.u).hooks?.onClashResult?.(makeCtx(s, W.u, { target: L.u, sk: W.rt }), W.rt, true);
     defOf(L.u).hooks?.onClashResult?.(makeCtx(s, L.u, { target: W.u, sk: L.rt }), L.rt, false);
   } else {
-    pushEvent(s, 'clash', `Clash indécis.`, {});
+    pushEvent(s, 'clash', `Clash interrompu.`, {});
   }
   return { winner };
-}
-
-/** Une pièce isolée qui frappe (Unbreakable perdant un round). */
-function pierceStrike(s: BattleState, attacker: Unit, rt: SkillRuntime, target: Unit, coin: CoinRuntime): void {
-  const head = flipCoin(s, attacker);
-  const cp = coinPowerOf(s, attacker, rt, coin, false);
-  const power = Math.max(0, skillBasePower(attacker, rt, false) + (head ? cp : 0));
-  const dmg = computeDamage(s, attacker, target, rt, coin, power, false);
-  pushEvent(s, 'coin', `${nameOf(attacker)} — pièce de clash : ${head ? 'HEAD' : 'TAILS'} (${power})`, { uid: attacker.uid, coin: coin.index, head, power, target: target.uid });
-  if (dmg > 0) damageFixedCore(s, target, dmg, attacker, rt);
-  pushEvent(s, 'damage', `${nameOf(target)} encaisse ${dmg} (Unbreakable).`, { uid: target.uid, from: attacker.uid, amount: dmg });
 }
 
 // ---------------------------------------------------------------------
