@@ -377,3 +377,21 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .fightx.hit .reveal,.fightx.hit .fgt .badge.reveal{animation-delay:.5s}
 .fightx.hit .f-coins .coin.flip-head,.fightx.hit .f-coins .coin.flip-tails{animation-duration:.44s}
 .update-banner{position:fixed;top:0;left:0;right:0;z-index:99;background:#c9632a;color:#fff;text-align:center;padding:6px;font-weight:700}.update-banner a{color:#fff;text-decoration:underline}
+
+/* nombre de pièces (I–X) */
+.fgt .foot{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px}
+.fgt .foot .pips{margin:0}
+.fgt .count-badge.cb{height:28px;filter:drop-shadow(0 1px 3px #000)}
+.cb-stack{position:relative;height:28px;min-width:26px}
+.cb-stack .cb-post{position:absolute;left:0;top:0;opacity:0;animation:fadeIn .25s ease-out var(--tv,1s) forwards}
+.cb-stack .cb-pre{animation:fadeOut .2s ease-in var(--tv,1s) forwards}
+@keyframes fadeIn{to{opacity:1}}@keyframes fadeOut{to{opacity:0}}
+/* attaques encore plus rapides : impact à ~0,3 s */
+.fgt.strike .sprite{animation-duration:.8s}
+.fgt.struck-hard .sprite,.fgt.struck-soft .sprite{animation-delay:.3s}
+.fightx.hit.is-head{animation-delay:.3s}
+.fightx.hit .slash,.fightx.hit .fgt .dmgnum{animation-delay:.3s}
+.fightx.hit .reveal,.fightx.hit .fgt .badge.reveal{animation-delay:.34s}
+.fightx.hit .f-coins .coin.flip-head,.fightx.hit .f-coins .coin.flip-tails{animation-duration:.3s}
+.fgt .tag{white-space:normal;font-size:10px;line-height:1.15;padding:4px 16px;margin:0 -22px;text-align:center}
+.fgt .tag span{max-width:none;overflow:visible;text-overflow:clip}
