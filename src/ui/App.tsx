@@ -15,7 +15,29 @@ const writeLast = (v: { code: string; role: 0 | 1 } | null) => {
 };
 const hashCode = (): string => (location.hash.match(/room=([A-Za-z0-9]{4,8})/)?.[1] ?? '').toUpperCase();
 
+/** Si le site déployé est plus récent que la page chargée (cache navigateur / CDN), recharge en contournant le cache. */
+function useVersionCheck(): string | null {
+  const [newer, setNewer] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof __BUILD__ !== 'string') return;
+    let off = false;
+    fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { build?: string } | null) => {
+        if (off || !j?.build || j.build === __BUILD__) return;
+        let tried = false;
+        try { tried = sessionStorage.getItem('mca-reload') === j.build; sessionStorage.setItem('mca-reload', j.build); } catch { /* ignore */ }
+        if (!tried) location.replace(`${location.pathname}?v=${encodeURIComponent(j.build)}${location.hash}`);
+        else setNewer(j.build);
+      })
+      .catch(() => {});
+    return () => { off = true; };
+  }, []);
+  return newer;
+}
+
 export function App() {
+  const newer = useVersionCheck();
   const [h, setH] = useState<Handle | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -54,6 +76,7 @@ export function App() {
     const cfg = supabaseConfigured();
     return (
       <div className="menu">
+        {newer && <div className="update-banner">Nouvelle version disponible — <a href={`${location.pathname}?v=${newer}`}>recharger</a></div>}
         <div className="logo"><small>MULTIVERSAL</small><span>CLASHING</span><small>ARENA</small></div>
         <div className="muted small" style={{ textAlign: 'center' }}>build {typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}</div>
         <div className="menu-box">
@@ -104,6 +127,7 @@ export function App() {
 
   return (
     <div className="app">
+      {newer && <div className="update-banner">Nouvelle version disponible — <a href={`${location.pathname}?v=${newer}`}>recharger</a></div>}
       {top}
       <button className="leave" onClick={() => { if (core.phase === 'over' || confirm('Quitter la partie ?')) leave(); }}>⌂ Menu</button>
       {body}

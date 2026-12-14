@@ -376,3 +376,4 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .fightx.hit .slash,.fightx.hit .fgt .dmgnum{animation-delay:.45s}
 .fightx.hit .reveal,.fightx.hit .fgt .badge.reveal{animation-delay:.5s}
 .fightx.hit .f-coins .coin.flip-head,.fightx.hit .f-coins .coin.flip-tails{animation-duration:.44s}
+.update-banner{position:fixed;top:0;left:0;right:0;z-index:99;background:#c9632a;color:#fff;text-align:center;padding:6px;font-weight:700}.update-banner a{color:#fff;text-decoration:underline}
