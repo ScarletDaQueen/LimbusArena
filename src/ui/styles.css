@@ -337,3 +337,28 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 @keyframes numTick{0%{transform:scale(1.5)}100%{transform:none}}
 .fgt .pips img.lose{animation:coinLose .6s ease-in 1.5s both}
 @keyframes coinLose{to{opacity:0;transform:translateY(8px) scale(.2) rotate(120deg)}}
+
+/* ---- chronologie révisée : la pièce atterrit AVANT que la puissance / les dégâts apparaissent ---- */
+.fgt.strike .sprite{animation-duration:1.9s}
+@keyframes strike{0%{transform:none}18%{transform:translateX(calc(var(--s) * -16px)) rotate(calc(var(--s) * -4deg))}37%{transform:translateX(calc(var(--s) * (90cqw - 250px))) rotate(calc(var(--s) * 3deg))}55%{transform:translateX(calc(var(--s) * (90cqw - 260px)))}100%{transform:none}}
+.fgt.struck-hard .sprite{animation-delay:.7s}.fgt.struck-soft .sprite{animation-delay:.7s}
+.fightx.hit.is-head{animation-delay:.7s}
+.slash{animation-delay:.7s}
+.fgt .dmgnum{animation-delay:.7s}
+.fgt .badge.reveal{animation-delay:.75s}
+.reveal{animation-delay:.75s}
+/* clash : arrivée, puis verdict après la dernière pièce (--tv) */
+.fgt.rd-won .sprite,.fgt.rd-lost .sprite,.fgt.rd-tie .sprite{animation:rdIn .45s ease-out both}
+.fgt.rd-won .sprite{animation:rdIn .45s ease-out both,rdWon2 1.2s ease-in-out var(--tv) forwards}
+.fgt.rd-lost .sprite{animation:rdIn .45s ease-out both,rdLost2 1.2s ease-in-out var(--tv) forwards}
+.fgt.rd-tie .sprite{animation:rdIn .45s ease-out both,rdTie2 1.2s ease-in-out var(--tv) forwards}
+@keyframes rdIn{from{transform:none}to{transform:translateX(calc(var(--s) * (45cqw - 118px)))}}
+@keyframes rdWon2{0%{transform:translateX(calc(var(--s) * (45cqw - 118px)))}18%{transform:translateX(calc(var(--s) * (45cqw - 100px))) scale(1.1)}60%{transform:translateX(calc(var(--s) * (45cqw - 118px)))}100%{transform:none}}
+@keyframes rdLost2{0%{transform:translateX(calc(var(--s) * (45cqw - 118px)));filter:none}14%{transform:translateX(calc(var(--s) * (45cqw - 160px))) rotate(calc(var(--s) * -8deg));filter:brightness(2.4) saturate(.2)}55%{transform:translateX(calc(var(--s) * (45cqw - 210px)));filter:brightness(.75)}100%{transform:none;filter:none}}
+@keyframes rdTie2{0%{transform:translateX(calc(var(--s) * (45cqw - 118px)))}20%{transform:translateX(calc(var(--s) * (45cqw - 160px)))}100%{transform:none}}
+.fightx.round{animation:none}
+.fightx.round .clash-note{animation-delay:calc(var(--tv) + 150ms)}
+.fgt .pips img.lose{animation-delay:calc(var(--tv) + 100ms)}
+.fgt .badge-wrap .badge{animation-delay:0s}
+.fightx.round{animation:camHit .45s ease-out var(--tv) both}
+@keyframes camHit{0%{transform:none}25%{transform:scale(1.03) translate(3px,-2px)}55%{transform:translate(-2px,1px)}100%{transform:none}}

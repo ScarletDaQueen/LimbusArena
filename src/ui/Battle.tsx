@@ -23,7 +23,7 @@ interface Replay {
 
 // Durées (ms) à vitesse ×1 : volontairement lentes pour pouvoir lire. Les événements mineurs ne retardent presque pas.
 const DUR: Partial<Record<BattleEvent['kind'], number>> = {
-  turn: 700, speed: 0, skill: 1900, clash: 1500, clashRound: 2200, coin: 1350, damage: 700, status: 450, sanity: 0, heal: 700, stagger: 2000,
+  turn: 700, speed: 0, skill: 1900, clash: 1500, clashRound: 2200, coin: 1900, damage: 700, status: 450, sanity: 0, heal: 700, stagger: 2000,
   death: 2400, transform: 3600, ultimate: 3000, resonance: 1400, info: 0, revive: 3000, win: 2000,
 };
 const STAGE_KINDS = new Set<BattleEvent['kind']>(['skill', 'clash', 'clashRound', 'coin', 'ultimate', 'transform', 'revive', 'stagger', 'death', 'win', 'resonance']);
@@ -140,6 +140,10 @@ function UnitCard({ u, view, selected, targetable, onClick, onInfo, floats, acti
 }
 
 // ---------- Scène centrale ----------
+/** Chronologie d'un round de clash (ms) : arrivée au centre, puis les pièces sont lancées une par une ; la puissance monte à l'atterrissage de chaque pièce. */
+const CLASH_T0 = 500, CLASH_GAP = 500;
+const clashVerdictAt = (n: number) => CLASH_T0 + Math.max(0, n - 1) * CLASH_GAP + 700 + 350;
+
 /** Badge de puissance façon Limbus : démarre à la Base Power puis monte à chaque pièce Head. */
 function PowerBadge({ base, steps }: { base: number; steps: number[] }) {
   const [v, setV] = useState(base);
@@ -149,7 +153,7 @@ function PowerBadge({ base, steps }: { base: number; steps: number[] }) {
     const ts: ReturnType<typeof setTimeout>[] = [];
     let prev = base;
     steps.forEach((val, i) => {
-      if (val !== prev) { const x = val; ts.push(setTimeout(() => { setV(x); setPop((n) => n + 1); }, 1000 + i * 170)); prev = val; }
+      if (val !== prev) { const x = val; ts.push(setTimeout(() => { setV(x); setPop((n) => n + 1); }, CLASH_T0 + i * CLASH_GAP + 700 + 60)); prev = val; }
     });
     return () => ts.forEach(clearTimeout);
   }, [base, steps]);
@@ -170,7 +174,7 @@ interface ArenaFighter {
   anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; base?: number; steps?: number[]; losePips?: number;
   coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
 }
-function Arena({ cls, l, r, me, title, note, spark, slash, sin }: { cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
+function Arena({ cls, l, r, me, title, note, spark, slash, sin, tv }: { tv?: number; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
   const one = (f: ArenaFighter | null, side: 'l' | 'r') => {
     if (!f) return null;
     const mine = f.u.owner === me;
@@ -178,7 +182,7 @@ function Arena({ cls, l, r, me, title, note, spark, slash, sin }: { cls: string;
       <div className={`fgt ${side} ${f.anim ?? ''} ${mine ? 'mine' : 'enemy'}`}>
         {f.coins && (
           <div className="f-coins">
-            {f.coins.map((c, i) => <div key={i + (c.cur ? 'c' : c.done ? 'd' : 'p')} className={`coin-slot ${c.cur ? 'cur' : ''}`}><Coin head={c.head} done={c.done} unbreakable={c.unb} delay={c.cur || f.anim?.startsWith('rd-') ? f.coinDelay : 0} /></div>)}
+            {f.coins.map((c, i) => <div key={i + (c.cur ? 'c' : c.done ? 'd' : 'p')} className={`coin-slot ${c.cur ? 'cur' : ''}`}><Coin head={c.head} done={c.done} unbreakable={c.unb} delay={f.anim?.startsWith('rd-') ? CLASH_T0 + i * CLASH_GAP : 0} /></div>)}
           </div>
         )}
         {f.tag && <div className="tag"><span>{f.tag}</span></div>}
@@ -190,7 +194,7 @@ function Arena({ cls, l, r, me, title, note, spark, slash, sin }: { cls: string;
     );
   };
   return (
-    <div className={`stage fightx ${cls}`} style={sin ? { ['--sin' as string]: sin } : undefined}>
+    <div className={`stage fightx ${cls}`} style={{ ...(sin ? { ['--sin' as string]: sin } : {}), ...(tv !== undefined ? { ['--tv' as string]: `${tv}ms` } : {}) }}>
       <div className="ground" />
       {title && <div className="clash-title">{title}</div>}
       {one(l, 'l')}
@@ -246,7 +250,8 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const A = mk(ua, { power: d.aPower as number, base: d.aBase as number, steps: d.aSteps as number[], pips: Number(d.aPre ?? d.aCoins), losePips: Number(d.aPre ?? d.aCoins) - Number(d.aCoins), coins: ah.map((h) => ({ head: h })), coinDelay: 430, anim: 'rd-' + res('a'), reveal: true });
     const B = mk(ub, { power: d.bPower as number, base: d.bBase as number, steps: d.bSteps as number[], pips: Number(d.bPre ?? d.bCoins), losePips: Number(d.bPre ?? d.bCoins) - Number(d.bCoins), coins: bh.map((h) => ({ head: h })), coinDelay: 430, anim: 'rd-' + res('b'), reveal: true });
     const { l, r } = place(A, B);
-    return <Arena key={ev.text + String(d.aPower) + String(d.bPower)} cls="round" l={l} r={r} me={me} note={d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]} spark />;
+    const tv = clashVerdictAt(Math.max(ah.length, bh.length));
+    return <Arena key={ev.text + String(d.aPower) + String(d.bPower)} tv={tv} cls="round" l={l} r={r} me={me} note={d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]} spark />;
   }
   if (ev.kind === 'coin') {
     const group = (d.group as Record<string, unknown>[] | undefined) ?? [d];
@@ -260,7 +265,7 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
       const pending = gi !== undefined && curI !== undefined && gi > curI;
       return { head: pending ? null : Boolean(g.head), unb: Boolean(g.unbreakable), done, cur: g === cur };
     });
-    const A = mk(au, { skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 430, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true });
+    const A = mk(au, { skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 0, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true });
     const hasT = tu && tu.uid !== au?.uid;
     const T = hasT ? mk(tu, { anim: cur.head ? 'struck-hard' : 'struck-soft', dmg: typeof d.dmg === 'number' && d.dmg > 0 ? (d.dmg as number) : undefined }) : null;
     const { l, r } = place(A, T);
