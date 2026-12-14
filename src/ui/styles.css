@@ -301,7 +301,7 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .fgt.ready .sprite{animation:slideIn .45s ease-out both}
 @keyframes slideIn{from{opacity:0;transform:translateX(calc(var(--s) * -70px))}to{opacity:1;transform:none}}
 .fgt.strike .sprite{animation:strike 1.15s ease-in-out both}
-@keyframes strike{0%{transform:none}18%{transform:translateX(calc(var(--s) * -16px)) rotate(calc(var(--s) * -4deg))}37%{transform:translateX(calc(var(--s) * (90cqw - 250px))) rotate(calc(var(--s) * 3deg))}55%{transform:translateX(calc(var(--s) * (90cqw - 260px)))}100%{transform:none}}
+@keyframes strike{0%{transform:none}18%{transform:translateX(calc(var(--s) * -16px)) rotate(calc(var(--s) * -4deg))}37%{transform:translateX(calc(var(--s) * (var(--reach,90cqw) - 250px))) rotate(calc(var(--s) * 3deg))}55%{transform:translateX(calc(var(--s) * (var(--reach,90cqw) - 260px)))}100%{transform:none}}
 .fgt.struck-hard .sprite{animation:knockHard .8s ease-out .43s both}
 .fgt.struck-soft .sprite{animation:knockSoft .5s ease-out .43s both}
 @keyframes knockHard{0%{transform:none;filter:none}14%{transform:translateX(calc(var(--s) * -34px)) rotate(calc(var(--s) * 6deg));filter:brightness(2.6) saturate(.2)}45%{transform:translateX(calc(var(--s) * -14px));filter:brightness(1.4)}100%{transform:none;filter:none}}
@@ -340,7 +340,7 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 
 /* ---- chronologie révisée : la pièce atterrit AVANT que la puissance / les dégâts apparaissent ---- */
 .fgt.strike .sprite{animation-duration:1.9s}
-@keyframes strike{0%{transform:none}18%{transform:translateX(calc(var(--s) * -16px)) rotate(calc(var(--s) * -4deg))}37%{transform:translateX(calc(var(--s) * (90cqw - 250px))) rotate(calc(var(--s) * 3deg))}55%{transform:translateX(calc(var(--s) * (90cqw - 260px)))}100%{transform:none}}
+@keyframes strike{0%{transform:none}18%{transform:translateX(calc(var(--s) * -16px)) rotate(calc(var(--s) * -4deg))}37%{transform:translateX(calc(var(--s) * (var(--reach,90cqw) - 250px))) rotate(calc(var(--s) * 3deg))}55%{transform:translateX(calc(var(--s) * (var(--reach,90cqw) - 260px)))}100%{transform:none}}
 .fgt.struck-hard .sprite{animation-delay:.7s}.fgt.struck-soft .sprite{animation-delay:.7s}
 .fightx.hit.is-head{animation-delay:.7s}
 .slash{animation-delay:.7s}
@@ -401,3 +401,9 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 html{overflow-y:scroll;scrollbar-gutter:stable}
 .skills-area{align-items:start}
 .skill-detail{min-height:170px}
+
+/* Attaque de zone : deux ennemis sur le même camp, touchés en même temps */
+.fgt.aoe{--reach:62cqw}
+.fgt.b2.r{right:27%;bottom:26px;transform:scale(.88)}
+.fgt.b2.l{left:27%;bottom:26px;transform:scale(.88)}
+.fgt.b2 .f-coins,.fgt.b2 .tag{display:none}

@@ -16,6 +16,8 @@ export const OUTIS_TUNING = {
   grudgeOnHitPerTurn: 2,
   grudgeForStamp: 12,
   fever: { sealed: 1, first: 2, second: 2 },
+  /** Chance que Time to Unpack! se déclenche automatiquement après un Stamp of Vengeance (Rising Fever à 0). */
+  unpackChance: 0.5,
   unpackBelowHpPct: 0.8,
   leavBurnAll: 3,
   leavSpCost: 5,
@@ -147,7 +149,18 @@ const s3: SkillDef = {
   description: 'Final Power +1 par 4 (Burn+Bleed) (max 3) et par Tattoo (max 3). Pièces Unbreakable = nb de Tattoos. Consomme tout le Grudge.',
   conditionText: 'Disponible avec 1+ Tattoo ou 12+ Grudge.',
   onUse(c, sk) { c.self.flags['stampUsed'] = true; stampCommon(c, sk); if (c.getRes(c.self, 'envyReson') >= 6) sk.coins.forEach((k) => (k.power += 1)); c.addRes(c.self, 'fever', -1); },
-  afterAttack(c, sk) { if (!sk.temp['gc']) { sk.temp['gc'] = 1; c.setRes(c.self, 'grudge', 0); } },
+  afterAttack(c, sk) {
+    if (!sk.temp['gc']) { sk.temp['gc'] = 1; c.setRes(c.self, 'grudge', 0); }
+    // Rework : Time to Unpack! se déclenche AUTOMATIQUEMENT (au hasard) juste après un Stamp of Vengeance.
+    if (!sk.temp['unp']) {
+      sk.temp['unp'] = 1;
+      const u = c.self;
+      if (u.alive && seal(u) < 3 && (u.res['fever'] ?? 0) <= 0 && c.rand() < T.unpackChance) {
+        c.log('Rising Fever épuisée : TIME TO UNPACK ! se déclenche d’elle-même.', 'info', { uid: u.uid, autoUnpack: true });
+        c.useFree(u, 'outis_s3_3', tgt(c));
+      }
+    }
+  },
 };
 const s32: SkillDef = {
   id: 'outis_s3_2', name: 'Complete and Total Extermination [Lævateinn]', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'blunt', basePower: 4, coinPower: 3, target: 'single',
@@ -172,18 +185,17 @@ const s32: SkillDef = {
 };
 const s33: SkillDef = {
   id: 'outis_s3_3', name: 'Time to Unpack!', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'blunt', basePower: 4, coinPower: 3, target: 'single',
-  // Pas automatique : il faut avoir utilisé Stamp of Vengeance (qui consomme du Rising Fever) et être à 0 Fever.
-  // Il REMPLACE alors le S3 : le joueur choisit librement de le lancer (ou d'utiliser une autre compétence).
-  replaces: 'outis_s3',
-  available: (u) => seal(u) < 3 && (u.res['fever'] ?? 0) <= 0 && !!u.flags['stampUsed'],
+  // Rework : jamais sélectionnable. Il se lance tout seul, au hasard (50 %), juste après un Stamp of Vengeance
+  // une fois le Rising Fever à 0 (cf. afterAttack de Stamp of Vengeance).
+  available: () => false,
   coins: [
     { unbreakable: true, onHit: (c) => { burn(c, 3); } },
     { unbreakable: true, onHit: (c) => { bleed(c, 3); } },
     { unbreakable: true },
     { unbreakable: true, onHit: (c) => { c.addStatus(tgt(c), 'envy_fragility', 2, 0, { next: true }); } },
   ],
-  description: 'Retire un sceau de l’épée (Lævateinn au 3e : 3 Burn sur tout le monde). Se débloque en utilisant Stamp of Vengeance jusqu’à 0 Rising Fever ; remplace alors le S3.',
-  conditionText: 'Avoir utilisé Stamp of Vengeance et être à 0 Rising Fever (non automatique).',
+  description: 'Retire un sceau de l’épée (Lævateinn au 3e : 3 Burn sur tout le monde). Se déclenche automatiquement (50 %) après un Stamp of Vengeance quand le Rising Fever est à 0.',
+  conditionText: 'Automatique : après un Stamp of Vengeance, Rising Fever à 0, 50 % de chance.',
   onUse(_c, sk) { sk.dmgBonus += tattoo(_c.self) * 0.08; },
   afterAttack(c, sk) {
     if (sk.temp['unsealed']) return;
@@ -239,14 +251,14 @@ export const outis: CharacterDef = {
   ],
   passives: [
     { id: 'smell', name: 'Smell of Blood and Fire', description: 'Identité Burn + Bleed. Après le 1er sceau, les compétences à Bleed infligent aussi du Burn.' },
-    { id: 'sealed', name: 'Sealed Sword [Lævateinn]', description: 'Trois sceaux. Rising Fever (1 → +2 → +2). À 0 Fever (après avoir utilisé Stamp of Vengeance) : Time to Unpack! devient jouable. Au 3e sceau : Lævateinn (3 Burn sur tous), compétences exclusives. Haste dès le 1er sceau.' },
+    { id: 'sealed', name: 'Sealed Sword [Lævateinn]', description: 'Trois sceaux. Rising Fever (1 → +2 → +2). À 0 Fever, chaque Stamp of Vengeance a 50 % de chance de déclencher Time to Unpack! automatiquement. Au 3e sceau : Lævateinn (3 Burn sur tous), compétences exclusives. Haste dès le 1er sceau.' },
     { id: 'grit', name: 'Ridiculous Grit / Un-stagger', description: `À ≤ 50 % PV : 3 Ridiculous Grit (-${T.gritReduction * 100} % dégâts, résistances à Normal). Se relève du 1er Stagger et gagne 15 Grudge.` },
     { id: 'book', name: 'Book of Vengeance', description: '+2 Grudge quand elle est touchée (2×/tour). 5 Grudge = 1 Vengeance Tattoo [Great Sister].' },
     { id: 'thanks', name: 'Thanks… Kiddo.', description: 'Sous Lævateinn, 1×/combat : en fin de tour, si un allié a < 20 % PV, il est sacrifié pour un coup unique dévastateur.' },
   ],
   notes: [
     'Adapté PvP : Grudge gagné en étant touchée (pas de factions Middle/Ishmael dans le roster).',
-    'Stamp of Vengeance remplace le S3 de base avec 1+ Tattoo ou 12+ Grudge. Time to Unpack! n’est jamais automatique : on le débloque en utilisant Stamp of Vengeance (chaque Stamp retire 1 Rising Fever) jusqu’à 0 Fever, puis il remplace le S3 (le contre officiel est ici une garde Shield « Rule Violation »).',
+    'Stamp of Vengeance remplace le S3 de base avec 1+ Tattoo ou 12+ Grudge. Time to Unpack! se déclenche tout seul, au hasard (50 %), juste après un Stamp of Vengeance quand le Rising Fever est à 0 (chaque Stamp retire 1 Rising Fever). Le contre officiel est ici une garde Shield « Rule Violation ».',
     'Good Girl : déclenché en fin de tour plutôt qu’après un clash perdu de l’allié.',
   ],
   hooks: {

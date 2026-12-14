@@ -69,21 +69,37 @@ describe('Surtr', () => {
   });
 });
 
-describe('Outis : Time to Unpack! non automatique', () => {
-  it('n’est jamais forcé ; il faut avoir utilisé Stamp of Vengeance et être à 0 Fever', () => {
+describe('Outis : Time to Unpack! automatique et aléatoire après Stamp of Vengeance', () => {
+  it('n’est jamais sélectionnable à la main', () => {
     const s = createBattle([['outis', 'sonic'], ['yisang', 'goku']], 9);
     const u = s.units[0];
-    u.res['fever'] = 0;
-    u.hp = Math.round(u.maxHp * 0.5);
-    let ids = getAvailableSkills(s, u).map((k) => k.id);
-    expect(ids).not.toContain('outis_s3_3');
-    expect(ids.length).toBeGreaterThan(1);
-    u.flags['stampUsed'] = true;
-    ids = getAvailableSkills(s, u).map((k) => k.id);
-    expect(ids).toContain('outis_s3_3');
-    expect(ids).not.toContain('outis_s3'); // remplace le S3, mais reste facultatif
-    expect(getAvailableSkills(s, u).length).toBeGreaterThan(1);
-    expect(getChar('outis').skills.find((k) => k.id === 'outis_s3_3')?.forced).toBeUndefined();
+    u.res['fever'] = 0; u.flags['stampUsed'] = true;
+    expect(getAvailableSkills(s, u).map((k) => k.id)).not.toContain('outis_s3_3');
+  });
+  it('se déclenche seul après un Stamp (Fever à 0) avec une chance sur deux, retire un sceau', () => {
+    let fired = 0, total = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const s0 = createBattle([['outis', 'sonic'], ['yisang', 'goku']], seed);
+      const u = s0.units[0];
+      u.res['tattoo'] = 2; u.res['fever'] = 1;
+      u.hand = ['s3', 's3'];
+      const s = resolveTurn(s0, [{ unit: u.uid, skillId: 'outis_s3', target: s0.units[2].uid }]);
+      total++;
+      const seal = Number(s.units[0].flags['seal'] ?? 0);
+      if (seal === 1) fired++;
+      else expect(seal).toBe(0);
+    }
+    expect(fired).toBeGreaterThan(total * 0.25);
+    expect(fired).toBeLessThan(total * 0.75);
+  });
+  it('ne se déclenche pas tant que le Rising Fever n’est pas à 0', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s0 = createBattle([['outis', 'sonic'], ['yisang', 'goku']], seed);
+      const u = s0.units[0];
+      u.res['tattoo'] = 2; u.res['fever'] = 4;
+      const s = resolveTurn(s0, [{ unit: u.uid, skillId: 'outis_s3', target: s0.units[2].uid }]);
+      expect(Number(s.units[0].flags['seal'] ?? 0)).toBe(0);
+    }
   });
 });
 

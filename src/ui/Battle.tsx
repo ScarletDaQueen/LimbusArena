@@ -58,12 +58,71 @@ function annotateCoin(r: Replay, ev: BattleEvent): BattleEvent {
   return { ...ev, data: { ...(ev.data ?? {}), group, curI: r.i, groupStart: start, first: start === r.i, dmg } };
 }
 
+/** Vitesse d'attaque selon le nombre de pièces : plus il y en a, plus l'attaque est rapide (×1 pour 1 pièce → ×3 à partir de 6). */
+export const attackRate = (nCoins: number): number => Math.min(3, 1 + 0.4 * Math.max(0, nCoins - 1));
+
+/**
+ * Attaques de zone : le moteur résout une cible après l'autre ; pour l'affichage on regroupe par pièce
+ * (pièce 1 sur les deux ennemis, puis pièce 2…) afin que les ennemis soient touchés en même temps.
+ */
+function groupAoe(events: BattleEvent[]): BattleEvent[] {
+  const out: BattleEvent[] = [];
+  let i = 0;
+  while (i < events.length) {
+    const e = events[i];
+    if (!(e.kind === 'coin' && (e.data ?? {}).aoe)) { out.push(e); i++; continue; }
+    const uid = (e.data ?? {}).uid;
+    let end = i;
+    while (end < events.length) {
+      const x = events[end];
+      if (COIN_BREAK.has(x.kind)) break;
+      if (x.kind === 'coin' && (x.data ?? {}).uid !== uid) break;
+      end++;
+    }
+    const run = events.slice(i, end);
+    // chunks par cible : un chunk commence à chaque événement 'coin'
+    const order: string[] = [];
+    const chunks = new Map<string, BattleEvent[][]>();
+    let curT: string | null = null;
+    for (const x of run) {
+      if (x.kind === 'coin') {
+        curT = String((x.data ?? {}).target);
+        if (!chunks.has(curT)) { chunks.set(curT, []); order.push(curT); }
+        chunks.get(curT)!.push([x]);
+      } else if (curT) {
+        const arr = chunks.get(curT)!; arr[arr.length - 1].push(x);
+      } else out.push(x);
+    }
+    const maxN = Math.max(...order.map((t) => chunks.get(t)!.length));
+    for (let k = 0; k < maxN; k++) {
+      const parts = order.map((t) => chunks.get(t)![k]).filter(Boolean);
+      const coinsEv = parts.map((p) => p[0]);
+      const rest = parts.flatMap((p) => p.slice(1));
+      const targets = coinsEv.map((ce) => {
+        const cd = ce.data ?? {};
+        const dm = rest.find((x) => x.kind === 'damage' && (x.data ?? {}).from === cd.uid && (x.data ?? {}).coin === cd.coin && (x.data ?? {}).uid === cd.target);
+        return { uid: cd.target, head: cd.head, dmg: dm ? (dm.data ?? {}).amount : undefined };
+      });
+      const combined: BattleEvent[] = [
+        { ...coinsEv[0], data: { ...(coinsEv[0].data ?? {}), aoeTargets: targets } },
+        ...coinsEv.slice(1).map((ce) => ({ ...ce, data: { ...(ce.data ?? {}), follow: true } })),
+        ...rest,
+      ];
+      // tous les événements intermédiaires s'enchaînent sans pause : les ennemis encaissent ensemble
+      combined.forEach((x, j) => { if (j >= 1 && j < combined.length - 1) combined[j] = { ...x, data: { ...(x.data ?? {}), quick: true } }; });
+      out.push(...combined);
+    }
+    i = end;
+  }
+  return out;
+}
+
 function stepReplay(r: Replay): Replay {
   const ev0 = r.events[r.i];
   const ev = ev0.kind === 'coin' ? annotateCoin(r, ev0) : ev0;
   const n: Replay = { ...r, i: r.i + 1, cur: ev, hp: { ...r.hp }, sp: { ...r.sp }, dead: { ...r.dead }, stag: { ...r.stag } };
   const d = ev.data ?? {};
-  if (STAGE_KINDS.has(ev.kind) && !(ev.kind === 'clash' && !(d.a && d.b))) n.stage = ev; // pas d'écran « X remporte le Clash »
+  if (STAGE_KINDS.has(ev.kind) && !(ev.kind === 'clash' && !(d.a && d.b)) && !(ev.kind === 'coin' && d.follow)) n.stage = ev; // pas d'écran « X remporte le Clash »
   if (ev.kind === 'turn') n.focus = null;
   if (ev.kind === 'skill' && typeof d.uid === 'string') n.focus = { a: d.uid, b: typeof d.target === 'string' ? d.target : null, kind: 'hit' };
   if ((ev.kind === 'clash' || ev.kind === 'clashRound') && typeof d.a === 'string' && typeof d.b === 'string') n.focus = { a: d.a, b: d.b, kind: 'clash' };
@@ -177,12 +236,12 @@ interface ArenaFighter {
   anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number; unb?: boolean[]; dmgKey?: number;
   coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
 }
-function Arena({ cls, l, r, me, title, note, spark, slash, sin, tv }: { tv?: number; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
-  const one = (f: ArenaFighter | null, side: 'l' | 'r') => {
+function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1 }: { tv?: number; rate?: number; r2?: ArenaFighter | null; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
+  const one = (f: ArenaFighter | null, side: 'l' | 'r', extra = '') => {
     if (!f) return null;
     const mine = f.u.owner === me;
     return (
-      <div className={`fgt ${side} ${f.anim ?? ''} ${mine ? 'mine' : 'enemy'}`} style={f.color ? { ['--c' as string]: f.color } : undefined}>
+      <div className={`fgt ${side} ${extra} ${f.anim ?? ''} ${mine ? 'mine' : 'enemy'}`} style={f.color ? { ['--c' as string]: f.color } : undefined}>
         {f.coins && (
           <div className="f-coins">
             {f.coins.map((c, i) => <div key={i + (c.cur ? 'c' : c.done ? 'd' : 'p')} className={`coin-slot ${c.cur ? 'cur' : ''}`}><Coin head={c.head} done={c.done} unbreakable={c.unb} delay={f.anim?.startsWith('rd-') ? CLASH_T0 + i * CLASH_GAP : 0} /></div>)}
@@ -218,15 +277,16 @@ function Arena({ cls, l, r, me, title, note, spark, slash, sin, tv }: { tv?: num
     // Toute la scène (CSS) suit la vitesse choisie : sinon elle serait coupée à ×2 / ×4.
     const el = root.current;
     if (!el || typeof el.getAnimations !== 'function') return;
-    el.getAnimations({ subtree: true }).forEach((a) => { a.playbackRate = spd; });
+    el.getAnimations({ subtree: true }).forEach((a) => { a.playbackRate = spd * rate; });
     const an = el.getAnimations();
-    an.forEach((a) => { a.playbackRate = spd; });
-  }, [spd]);
+    an.forEach((a) => { a.playbackRate = spd * rate; });
+  }, [spd, rate]);
   return (
     <div ref={root} className={`stage fightx ${cls}`} style={{ ...(sin ? { ['--sin' as string]: sin } : {}), ...(tv !== undefined ? { ['--tv' as string]: `${tv}ms` } : {}) }}>
       <div className="ground" />
       {title && <div className="clash-title">{title}</div>}
       {one(l, 'l')}
+      {one(r2 ?? null, r2 && r2.u.owner !== me ? 'r' : 'l', 'b2')}
       {one(r, 'r')}
       {spark && <i className="spark big" />}
       {slash && <i className={`slash on-${slash}`} />}
@@ -299,8 +359,17 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const A = mk(au, { count: group.length, color: colorOf(au, d.skill), skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 0, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true });
     const hasT = tu && tu.uid !== au?.uid;
     const T = hasT ? mk(tu, { anim: cur.head ? 'struck-hard' : 'struck-soft', dmg: typeof d.dmg === 'number' && d.dmg > 0 ? (d.dmg as number) : undefined, dmgKey: curI }) : null;
+    const aoeT = d.aoeTargets as { uid: string; head: boolean; dmg?: number }[] | undefined;
+    const rate = attackRate(group.length);
+    if (aoeT && aoeT.length > 1 && au) {
+      const tf = aoeT.map((t) => mk(U(t.uid), { anim: t.head ? 'struck-hard' : 'struck-soft', dmg: typeof t.dmg === 'number' && t.dmg > 0 ? t.dmg : undefined, dmgKey: curI }));
+      const A2 = { ...A!, anim: 'strike aoe' };
+      const first = tf[0], second = tf[1];
+      const { l, r } = place(A2, first);
+      return <Arena key={'cg' + String(curI)} rate={rate} cls={'hit ' + (cur.head ? 'is-head' : 'is-tails')} l={l} r={r} r2={second} me={me} slash={first ? sideOf(first.u) : undefined} />;
+    }
     const { l, r } = place(A, T);
-    return <Arena key={'cg' + String(all ? d.groupStart : curI)} cls={'hit ' + (cur.head ? 'is-head' : 'is-tails')} l={l} r={r} me={me} slash={hasT ? sideOf(tu) : undefined} />;
+    return <Arena key={'cg' + String(all ? d.groupStart : curI)} rate={rate} cls={'hit ' + (cur.head ? 'is-head' : 'is-tails')} l={l} r={r} me={me} slash={hasT ? sideOf(tu) : undefined} />;
   }
   if (ev.kind === 'stagger' || ev.kind === 'death' || ev.kind === 'win' || ev.kind === 'resonance')
     return <div className={`stage toast ${ev.kind}`} key={ev.text}><b>{ev.text}</b></div>;
@@ -331,7 +400,7 @@ export function BattleScreen({ h }: { h: Handle }) {
       const hp: Record<string, number> = {}, sp: Record<string, number> = {}, dead: Record<string, boolean> = {}, stag: Record<string, boolean> = {};
       p.units.forEach((u) => { hp[u.uid] = u.hp; sp[u.uid] = u.sp; dead[u.uid] = !u.alive; stag[u.uid] = u.staggered; });
       setPlan({}); setSelected(null); setPreview(null);
-      setRp({ events: core.lastEvents, i: 0, cur: null, hp, sp, dead, stag, stage: null, focus: null });
+      setRp({ events: groupAoe(core.lastEvents), i: 0, cur: null, hp, sp, dead, stag, stage: null, focus: null });
     }
   });
 
@@ -347,7 +416,9 @@ export function BattleScreen({ h }: { h: Handle }) {
     const delay = !rp.cur ? 0
       : rp.cur.kind === 'clashRound' ? clashVerdictAt(nCoins) + 900
       : rp.cur.kind === 'clash' && !cd.a ? 150
+      : cd.quick ? 0
       : rp.cur.kind === 'coin' && cd.all && !cd.first ? 260
+      : rp.cur.kind === 'coin' ? DUR.coin! / attackRate(((cd.group as unknown[] | undefined)?.length) ?? 1)
       : (DUR[rp.cur.kind] ?? 300);
     const t = setTimeout(() => setRp((r) => (r ? stepReplay(r) : r)), speed >= 8 ? 0 : delay / speed);
     return () => clearTimeout(t);

@@ -301,19 +301,26 @@ export function executeAttack(s: BattleState, attacker: Unit, rt: SkillRuntime, 
   for (let i = 0; i < coins.length; i++) {
     if (!target.alive || !attacker.alive) break;
     const coin = coins[i];
-    const head = flipCoin(s, attacker);
-    // Bleed : se déclenche au lancer d'une pièce d'attaque du porteur.
-    const bl = attacker.statuses['bleed'];
-    if (bl) {
-      const d = getStatusDef('bleed');
-      d?.onOwnerCoinFlip?.(makeCtx(s, attacker), attacker, bl);
-      if (!attacker.alive) break;
+    // Attaque de zone : une pièce n'est lancée qu'UNE fois, son résultat vaut pour tous les ennemis (dégâts simultanés).
+    const reuseFlip = rt.hitsAll && (rt.temp['aoePass'] ?? 0) > 0 && rt.temp['f' + coin.index] !== undefined;
+    let head: boolean;
+    if (reuseFlip) head = !!rt.temp['f' + coin.index];
+    else {
+      head = flipCoin(s, attacker);
+      if (rt.hitsAll) rt.temp['f' + coin.index] = head ? 1 : 0;
+      // Bleed : se déclenche au lancer d'une pièce d'attaque du porteur.
+      const bl = attacker.statuses['bleed'];
+      if (bl) {
+        const d = getStatusDef('bleed');
+        d?.onOwnerCoinFlip?.(makeCtx(s, attacker), attacker, bl);
+        if (!attacker.alive) break;
+      }
     }
     const cp = coinPowerOf(s, attacker, rt, coin, false);
     if (head) headsPower += cp;
     const power = Math.max(0, skillBasePower(attacker, rt, false) + headsPower);
     pushEvent(s, 'coin', `${nameOf(attacker)} — Coin ${coin.index + 1}${coin.unbreakable ? ' (Unbreakable)' : ''} : ${head ? 'HEAD' : 'TAILS'} (puissance ${power})`, {
-      uid: attacker.uid, coin: coin.index, head, power, unbreakable: coin.unbreakable, target: target.uid, sp: attacker.sp, skill: rt.def.id, all: !!rt.def.allAtOnce,
+      uid: attacker.uid, coin: coin.index, head, power, unbreakable: coin.unbreakable, target: target.uid, sp: attacker.sp, skill: rt.def.id, all: !!rt.def.allAtOnce, aoe: rt.hitsAll,
     });
     const cx = makeCtx(s, attacker, { target, sk: rt, coin, head, attacking: true });
     if (head) coin.def.onHead?.(cx);
@@ -359,6 +366,7 @@ export function executeAttack(s: BattleState, attacker: Unit, rt: SkillRuntime, 
       defOf(attacker).hooks?.onKill?.(cx, target, rt);
     }
   }
+  if (rt.hitsAll) rt.temp['aoePass'] = (rt.temp['aoePass'] ?? 0) + 1;
   if (!rt.temp['deferAfter']) rt.def.afterAttack?.(makeCtx(s, attacker, { target, sk: rt, attacking: true }), rt);
   return hits;
 }
