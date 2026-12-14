@@ -18,6 +18,8 @@ export const OUTIS_TUNING = {
   fever: { sealed: 1, first: 2, second: 2 },
   /** Chance que Time to Unpack! se déclenche automatiquement après un Stamp of Vengeance (Rising Fever à 0). */
   unpackChance: 0.5,
+  /** Garantie : Time to Unpack est obligatoire si le dernier remonte à 2 tours ou plus (ou si aucun depuis le début). */
+  unpackForcedAfter: 2,
   unpackBelowHpPct: 0.8,
   leavBurnAll: 3,
   leavSpCost: 5,
@@ -155,8 +157,11 @@ const s3: SkillDef = {
     if (!sk.temp['unp']) {
       sk.temp['unp'] = 1;
       const u = c.self;
-      if (u.alive && seal(u) < 3 && (u.res['fever'] ?? 0) <= 0 && c.rand() < T.unpackChance) {
-        c.log('Rising Fever épuisée : TIME TO UNPACK ! se déclenche d’elle-même.', 'info', { uid: u.uid, autoUnpack: true });
+      const since = c.state.turn - Number(u.flags['unpackTurn'] ?? 0);
+      const forced = since >= T.unpackForcedAfter; // garantie : jamais plus de 2 tours sans Unpack
+      if (u.alive && seal(u) < 3 && (u.res['fever'] ?? 0) <= 0 && (forced || c.rand() < T.unpackChance)) {
+        u.flags['unpackTurn'] = c.state.turn;
+        c.log(forced ? 'Time to Unpack ! devient OBLIGATOIRE (2 tours écoulés).' : 'Rising Fever épuisée : TIME TO UNPACK ! se déclenche d’elle-même.', 'info', { uid: u.uid, autoUnpack: true });
         c.useFree(u, 'outis_s3_3', tgt(c));
       }
     }

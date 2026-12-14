@@ -407,3 +407,9 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .fgt.b2.r{right:27%;bottom:26px;transform:scale(.88)}
 .fgt.b2.l{left:27%;bottom:26px;transform:scale(.88)}
 .fgt.b2 .f-coins,.fgt.b2 .tag{display:none}
+
+/* Niveau des combattants : pieds alignés sur le même sol, pied de bannière toujours réservé (l'attaquant n'est plus plus haut que la cible) */
+.fgt .portrait.sprite img{object-position:center bottom}
+.fgt .foot{min-height:30px}
+.fgt .portrait.sprite[data-char=honglu]{width:215px;height:215px;margin:-30px -32px 0}
+.fgt .portrait.sprite[data-char=honglu] img{object-position:center bottom}

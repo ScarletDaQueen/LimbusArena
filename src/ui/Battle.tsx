@@ -250,7 +250,7 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
         {f.tag && <div className="tag"><span>{f.tag}</span></div>}
         {f.power !== undefined && (f.steps ? <PowerBadge base={f.base ?? 0} steps={f.steps} /> : <div className={`badge ${f.reveal ? 'reveal' : ''}`}><b>{String(f.power)}</b></div>)}
         <Portrait def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
-        {(f.count !== undefined || (f.pips !== undefined && f.pips > 0)) && (
+        {(
           <div className="foot">
             {f.count !== undefined && f.count > 0 && <CountBadge n={f.count} className="cb" />}
             {f.pips !== undefined && f.pips > 0 && f.count === undefined && (
@@ -352,7 +352,8 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const all = Boolean(d.all);
     const coins = group.map((g) => {
       const gi = g._i as number | undefined;
-      const done = !all && gi !== undefined && curI !== undefined && gi < curI;
+      // « tous d'un coup » : toutes les pièces sont lancées à la 1re frappe, puis restent affichées pendant les frappes suivantes
+      const done = all ? !d.first : gi !== undefined && curI !== undefined && gi < curI;
       const pending = !all && gi !== undefined && curI !== undefined && gi > curI;
       return { head: pending ? null : Boolean(g.head), unb: Boolean(g.unbreakable), done, cur: !all && g === cur };
     });
@@ -369,7 +370,7 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
       return <Arena key={'cg' + String(curI)} rate={rate} cls={'hit ' + (cur.head ? 'is-head' : 'is-tails')} l={l} r={r} r2={second} me={me} slash={first ? sideOf(first.u) : undefined} />;
     }
     const { l, r } = place(A, T);
-    return <Arena key={'cg' + String(all ? d.groupStart : curI)} rate={rate} cls={'hit ' + (cur.head ? 'is-head' : 'is-tails')} l={l} r={r} me={me} slash={hasT ? sideOf(tu) : undefined} />;
+    return <Arena key={'cg' + String(curI)} rate={rate} cls={'hit ' + (cur.head ? 'is-head' : 'is-tails')} l={l} r={r} me={me} slash={hasT ? sideOf(tu) : undefined} />;
   }
   if (ev.kind === 'stagger' || ev.kind === 'death' || ev.kind === 'win' || ev.kind === 'resonance')
     return <div className={`stage toast ${ev.kind}`} key={ev.text}><b>{ev.text}</b></div>;

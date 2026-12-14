@@ -152,9 +152,11 @@ const furioso: SkillDef = {
   },
   afterAttack(c) {
     for (const id of FUR_CHAIN) {
-      if (!c.self.alive || !c.target) return;
+      if (!c.self.alive || !c.target) break;
       c.useFree(c.self, id, c.target);
     }
+    // Les touches du Furioso rechargeaient la jauge (12/12) : après l'ultime, elle repart à 1.
+    c.setRes(c.self, 'furioso', 1);
   },
 };
 

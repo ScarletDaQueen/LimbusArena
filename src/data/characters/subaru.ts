@@ -42,7 +42,7 @@ const T = SUBARU_TUNING;
 const info = (c: Ctx) => c.getRes(c.self, 'info');
 
 const s1: SkillDef = {
-  id: 'subaru_s1', name: 'Desperate Flurry', slot: 's1', sin: 'wrath', kind: 'attack', damageType: 'blunt',
+  id: 'subaru_s1', name: 'Desperate Flurry', slot: 's1', sin: 'envy', kind: 'attack', damageType: 'blunt',
   basePower: 3, coinPower: 4, target: 'single',
   coins: [
     {},
@@ -66,7 +66,7 @@ const s2: SkillDef = {
 };
 
 const s3: SkillDef = {
-  id: 'subaru_s3', name: 'Never Give Up', slot: 's3', sin: 'pride', kind: 'attack', damageType: 'pierce',
+  id: 'subaru_s3', name: 'Never Give Up', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'pierce',
   basePower: 5, coinPower: 4, target: 'single',
   coins: [{}, {}, {}],
   description: `3 Coins. Si Subaru a au moins ${T.s3InfoCost} Savoir : les consomme pour Clash Power +${T.s3ClashBonus} et +${T.s3DmgBonus * 100} % de dégâts.`,
@@ -99,7 +99,7 @@ const invisibleHand: SkillDef = {
 };
 
 const minya: SkillDef = {
-  id: 'subaru_minya', name: 'Minya (Beatrice)', slot: 's2', sin: 'gloom', kind: 'attack', damageType: 'pierce',
+  id: 'subaru_minya', name: 'Minya (Beatrice)', slot: 's2', sin: 'envy', kind: 'attack', damageType: 'pierce',
   basePower: 4, coinPower: 3, target: 'single',
   coins: [
     { headText: 'Rupture 1/2.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'rupture', 1, 2); } },
@@ -113,7 +113,7 @@ const minya: SkillDef = {
 };
 
 const alShamak: SkillDef = {
-  id: 'subaru_shamak', name: 'Shamak', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'blunt',
+  id: 'subaru_shamak', name: 'Shamak', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'blunt',
   basePower: 5, coinPower: 3, target: 'single',
   coins: [
     { headText: 'Burn 3/2.', onHead(c) { if (tg(c)) c.addStatus(tg(c)!, 'burn', 3, 2); } },
@@ -128,7 +128,7 @@ const alShamak: SkillDef = {
 };
 
 const dodge: SkillDef = {
-  id: 'subaru_def', name: 'Rewind Dodge', slot: 'def', sin: 'gloom', kind: 'evade', damageType: 'blunt',
+  id: 'subaru_def', name: 'Rewind Dodge', slot: 'def', sin: 'envy', kind: 'evade', damageType: 'blunt',
   basePower: 4, coinPower: 6, target: 'self',
   coins: [{}],
   description: "Esquive (1 Coin). Si elle réussit : +1 Savoir, +4 SP, et si Subaru a ≥3 Savoir il en consomme 3 pour contre-attaquer gratuitement avec Desperate Flurry.",

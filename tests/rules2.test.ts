@@ -92,6 +92,16 @@ describe('Outis : Time to Unpack! automatique et aléatoire après Stamp of Veng
     expect(fired).toBeGreaterThan(total * 0.25);
     expect(fired).toBeLessThan(total * 0.75);
   });
+  it('est obligatoire si 2 tours se sont écoulés sans Unpack', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s0 = createBattle([['outis', 'sonic'], ['yisang', 'goku']], seed);
+      const u = s0.units[0];
+      u.res['tattoo'] = 2; u.res['fever'] = 1; u.hand = ['s3', 's3'];
+      u.flags['unpackTurn'] = s0.turn - 2;
+      const s = resolveTurn(s0, [{ unit: u.uid, skillId: 'outis_s3', target: s0.units[2].uid }]);
+      expect(Number(s.units[0].flags['seal'] ?? 0)).toBe(1);
+    }
+  });
   it('ne se déclenche pas tant que le Rising Fever n’est pas à 0', () => {
     for (let seed = 1; seed <= 20; seed++) {
       const s0 = createBattle([['outis', 'sonic'], ['yisang', 'goku']], seed);

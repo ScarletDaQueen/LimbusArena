@@ -67,7 +67,7 @@ const s1: SkillDef = {
 };
 
 const s2: SkillDef = {
-  id: 'surtr_s2', name: 'Flame Lance', slot: 's2', sin: 'pride', kind: 'attack', damageType: 'pierce',
+  id: 'surtr_s2', name: 'Flame Lance', slot: 's2', sin: 'wrath', kind: 'attack', damageType: 'pierce',
   basePower: 4, coinPower: 4, target: 'single',
   coins: [{}, {}, { headText: 'Burn 2/2', onHit: (c) => burn(c, 2, 2) }],
   description: `3 Coins. Sacrifice ${T.s2Sacrifice * 100} % PV max : Final Power +1 et +20 % dégâts. Le dernier coin inflige Burn 2/2.`,

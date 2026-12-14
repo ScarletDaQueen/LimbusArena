@@ -76,7 +76,7 @@ export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size =
   const base = lum < 0.25 ? '#6a6a7a' : def.color; // fond plus clair pour les sprites sombres (Roland)
   const style = { background: `linear-gradient(135deg, ${base}aa, #0c0c0f)` };
   return (
-    <div className={`portrait p-${size} ${url ? 'has-sprite' : ''} ${bare && url ? 'bare' : ''} ${className}`} style={style}>
+    <div data-char={def.id} className={`portrait p-${size} ${url ? 'has-sprite' : ''} ${bare && url ? 'bare' : ''} ${className}`} style={style}>
       {url ? <img src={url} alt={def.name} className={flip ? 'flip' : ''} draggable={false} /> : def.name[0]}
     </div>
   );

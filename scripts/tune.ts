@@ -31,7 +31,8 @@ for (let it = 0; it < ITER; it++) {
   const spread = Math.max(...wr) - Math.min(...wr);
   console.log(`it ${it}: ` + ids.map((i, x) => `${i}=${(wr[x] * 100).toFixed(0)}`).join(' ') + `  (écart ${(spread * 100).toFixed(0)} pts)`);
   ids.forEach((i, x) => {
-    const f = clamp(1 + 1.4 * (0.5 - wr[x]), 0.85, 1.18);
+    const goal = 0.5 + (i === 'surtr' || i === 'honglu' ? 0.07 : 0); // Surtr et Hong Lu volontairement buffés
+    const f = clamp(1 + 1.4 * (goal - wr[x]), 0.85, 1.18);
     BALANCE[i].dmg = clamp(BALANCE[i].dmg * f, 0.4, 2.5);
     BALANCE[i].hp = clamp(BALANCE[i].hp * Math.sqrt(f), 0.6, 1.8);
   });
