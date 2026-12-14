@@ -368,3 +368,11 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .fgt.r .tag,.fgt.enemy.r .tag{background:linear-gradient(270deg,var(--c,#888),color-mix(in srgb,var(--c,#888) 55%,#000))}
 .fgt .badge,.fgt.mine .badge,.fgt.enemy .badge{background:var(--c,#e6dccb)}
 .badge-wrap .cp{color:#fff;background:var(--c,#000a)}
+
+/* attaque plus rapide : impact à ~0,45 s */
+.fgt.strike .sprite{animation-duration:1.2s}
+.fgt.struck-hard .sprite,.fgt.struck-soft .sprite{animation-delay:.45s}
+.fightx.hit.is-head{animation-delay:.45s}
+.fightx.hit .slash,.fightx.hit .fgt .dmgnum{animation-delay:.45s}
+.fightx.hit .reveal,.fightx.hit .fgt .badge.reveal{animation-delay:.5s}
+.fightx.hit .f-coins .coin.flip-head,.fightx.hit .f-coins .coin.flip-tails{animation-duration:.44s}

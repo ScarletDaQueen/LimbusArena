@@ -25,7 +25,7 @@ interface Replay {
 
 // Durées (ms) à vitesse ×1 : volontairement lentes pour pouvoir lire. Les événements mineurs ne retardent presque pas.
 const DUR: Partial<Record<BattleEvent['kind'], number>> = {
-  turn: 700, speed: 0, skill: 1900, clash: 1500, clashRound: 2200, coin: 1900, damage: 700, status: 450, sanity: 0, heal: 700, stagger: 2000,
+  turn: 700, speed: 0, skill: 1900, clash: 1500, clashRound: 2200, coin: 1150, damage: 700, status: 450, sanity: 0, heal: 700, stagger: 2000,
   death: 2400, transform: 3600, ultimate: 3000, resonance: 1400, info: 0, revive: 3000, win: 2000,
 };
 const STAGE_KINDS = new Set<BattleEvent['kind']>(['skill', 'clash', 'clashRound', 'coin', 'ultimate', 'transform', 'revive', 'stagger', 'death', 'win', 'resonance']);
@@ -63,7 +63,7 @@ function stepReplay(r: Replay): Replay {
   const ev = ev0.kind === 'coin' ? annotateCoin(r, ev0) : ev0;
   const n: Replay = { ...r, i: r.i + 1, cur: ev, hp: { ...r.hp }, sp: { ...r.sp }, dead: { ...r.dead }, stag: { ...r.stag } };
   const d = ev.data ?? {};
-  if (STAGE_KINDS.has(ev.kind)) n.stage = ev;
+  if (STAGE_KINDS.has(ev.kind) && !(ev.kind === 'clash' && !(d.a && d.b))) n.stage = ev; // pas d'écran « X remporte le Clash »
   if (ev.kind === 'turn') n.focus = null;
   if (ev.kind === 'skill' && typeof d.uid === 'string') n.focus = { a: d.uid, b: typeof d.target === 'string' ? d.target : null, kind: 'hit' };
   if ((ev.kind === 'clash' || ev.kind === 'clashRound') && typeof d.a === 'string' && typeof d.b === 'string') n.focus = { a: d.a, b: d.b, kind: 'clash' };
