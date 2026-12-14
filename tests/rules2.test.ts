@@ -170,3 +170,19 @@ describe('Megumin : Explosion', () => {
     expect(stagIdx).toBeGreaterThan(coinIdx[1]);
   });
 });
+
+
+describe('Rodion : Eye of Precognition automatique', () => {
+  it('esquive d’office quand il est attaqué (Eye actif) et n’est plus sélectionnable', () => {
+    let auto = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const s0 = createBattle([['sonic', 'ryoshu'], ['rodion', 'goku']], seed);
+      const r = s0.units.find((u) => u.charId === 'rodion')!;
+      expect(getAvailableSkills(s0, r).some((k) => k.id === 'rodion_precog')).toBe(false);
+      const att = s0.units.find((u) => u.charId === 'sonic')!;
+      const s = resolveTurn(s0, [{ unit: att.uid, skillId: 'sonic_s1', target: r.uid }]);
+      if (s.events.some((e) => (e.data ?? {}).autoEvade)) auto++;
+    }
+    expect(auto).toBeGreaterThan(10);
+  });
+});

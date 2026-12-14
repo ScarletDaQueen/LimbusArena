@@ -300,9 +300,9 @@ const precognition: SkillDef = {
   id: 'rodion_precog', name: 'Precognition', slot: 'def', sin: 'gloom', kind: 'evade', damageType: 'slash',
   basePower: 3, coinPower: 7, target: 'self',
   coins: [{ headText: 'Esquive', onHit: () => undefined }],
-  description: "Esquive officielle. Si elle esquive TOUTES les pièces d'une attaque, Rodion contre gratuitement avec Sezionatura di Coniglio (1×/tour). +3 Poise Count, +2 Poise et +3 SP à l'esquive (2×/tour). Indisponible en Overheat.",
+  description: "Esquive automatique (passif de l'Eye of Precognition). Si elle esquive TOUTES les pièces d'une attaque, Rodion contre gratuitement avec Sezionatura di Coniglio (1×/tour). +3 Poise Count, +2 Poise et +3 SP à l'esquive (2×/tour). Inactive en Overheat.",
   conditionText: "Coin Power +1 par 2 Eye (max 4) ; Base Power +1 par 2 Eye au-delà de 10 (max 4).",
-  available: (u) => !overheat(u),
+  available: () => false, // automatique (passif de l'Eye) : plus choisie par le joueur
   onUse(c, sk) {
     const e = eyeOf(c.self);
     sk.coins[0].power += Math.min(4, Math.floor(e / 2));
@@ -348,11 +348,13 @@ export const rodion: CharacterDef = {
     { id: 'spada', name: 'La Spada di Palermo', description: "≥ 1 AR : S3 gagne Coin Power +1 et +25 % dégâts. Compétences de base +1 % dégâts par 2 Burn sur la cible (max 15 %) ; contre un Shield : +3 % par 2 Burn (max 45 %)." },
   ],
   notes: [
-    'Adaptation PvP : Precognition est une compétence choisie par le joueur (esquive) au lieu de se déclencher passivement.',
+    'Precognition se déclenche automatiquement (Eye actif, hors Overheat) quand Rodion est attaqué sans pouvoir contrer avec une attaque choisie.',
     "Accelerating Future est appliqué à la compétence suivante (les stacks gagnés pendant le Clash comptent au tour d'après).",
     "Les passifs dépendant d'alliés (Heathcliff, Ryoshu) sont omis (2 contre 2 sans ces identités).",
   ],
   hooks: {
+    // The Eye of Precognition : esquive automatique tant que l'Eye est actif (pas en Overheat)
+    autoEvade: (_s, u) => (!overheat(u) && eyeOf(u) > 0 ? 'rodion_precog' : undefined),
     onBattleStart(c) { reloadAR(c); },
     onTurnStart(c) {
       const u = c.self;

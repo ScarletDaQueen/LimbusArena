@@ -164,6 +164,8 @@ export interface CharacterHooks {
   onSkillUsed?(c: Ctx, sk: SkillRuntime): void;
   /** Le porteur a gagné / perdu un clash. */
   onClashResult?(c: Ctx, sk: SkillRuntime, won: boolean): void;
+  /** Esquive automatique (passif) : id de la compétence d'esquive utilisée d'office quand l'unité est attaquée sans en avoir choisi. */
+  autoEvade?(s: BattleState, u: Unit): string | undefined;
   /** Le porteur subit des dégâts de HP (après réduction). */
   onDamaged?(c: Ctx, amount: number, attacker: Unit | null, sk: SkillRuntime | null): void;
   /** Le porteur inflige une pièce qui touche. */

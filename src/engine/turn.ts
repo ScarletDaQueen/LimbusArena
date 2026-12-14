@@ -244,8 +244,19 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
     if (deferAfter) rt.temp['deferAfter'] = 1;
 
     if (!rt.def.unclashable && main.alive) {
-      const ev = evades.get(main.uid);
+      let ev = evades.get(main.uid);
       const dplan = plans.get(main.uid);
+      if (!ev && main.alive && !main.staggered) {
+        // Esquive passive (ex. Eye of Precognition de Rodion) : sauf s'il peut contrer l'attaquant avec une attaque choisie (clash classique).
+        const autoId = defOf(main).hooks?.autoEvade?.(s, main);
+        const dd = dplan && canAct(main) && !done.has(main.uid) ? getSkillDef(main, dplan.skillId) : null;
+        const canClashBack = !!dd && dd.kind === 'attack' && !dd.unclashable && dd.target !== 'self';
+        if (autoId && !canClashBack) {
+          ev = buildRuntime(s, main, getSkillDef(main, autoId), null);
+          evades.set(main.uid, ev);
+          pushEvent(s, 'info', `${defOf(main).name} : Precognition se déclenche automatiquement !`, { uid: main.uid, autoEvade: true });
+        }
+      }
       if (ev) {
         const r = resolveClash(s, { u: A, rt }, { u: main, rt: ev });
         if (ev.coins.length === 0 || r.winner === 'a') {
