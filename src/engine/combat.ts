@@ -457,7 +457,7 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
       ties++;
       pushEvent(s, 'clashRound', `Égalité ${ra.power} – ${rb.power} : aucune pièce perdue, on relance.`, {
         a: A.u.uid, b: B.u.uid, aPower: ra.power, bPower: rb.power, aHeads: ra.heads, bHeads: rb.heads, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length, tie: true,
-        aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps,
+        aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps, aSkill: A.rt.def.id, bSkill: B.rt.def.id,
       });
       if (ties < CONFIG.CLASH_TIE_REROLL_MAX) continue;
       // Garde-fou anti-boucle : pile ou face équitable.
@@ -482,7 +482,7 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
     }
     pushEvent(s, 'clashRound', `${nameOf(A.u)} ${ra.power} vs ${rb.power} ${nameOf(B.u)} — ${note}${tieBreak ? ' (arbitrage pile/face)' : ''}. Pièces : ${A.rt.coins.length} / ${B.rt.coins.length}`, {
       a: A.u.uid, b: B.u.uid, aPower: ra.power, bPower: rb.power, aHeads: ra.heads, bHeads: rb.heads, loser, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length,
-      aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps,
+      aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps, aSkill: A.rt.def.id, bSkill: B.rt.def.id,
     });
     if (!A.u.alive || !B.u.alive) break;
   }

@@ -362,3 +362,9 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .fgt .badge-wrap .badge{animation-delay:0s}
 .fightx.round{animation:camHit .45s ease-out var(--tv) both}
 @keyframes camHit{0%{transform:none}25%{transform:scale(1.03) translate(3px,-2px)}55%{transform:translate(-2px,1px)}100%{transform:none}}
+
+/* couleur = résonance (péché) de la compétence */
+.fgt .tag,.fgt.mine .tag,.fgt.enemy .tag{background:linear-gradient(90deg,var(--c,#888),color-mix(in srgb,var(--c,#888) 55%,#000));color:#fff;text-shadow:0 1px 2px #000}
+.fgt.r .tag,.fgt.enemy.r .tag{background:linear-gradient(270deg,var(--c,#888),color-mix(in srgb,var(--c,#888) 55%,#000))}
+.fgt .badge,.fgt.mine .badge,.fgt.enemy .badge{background:var(--c,#e6dccb)}
+.badge-wrap .cp{color:#fff;background:var(--c,#000a)}
