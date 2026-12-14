@@ -433,7 +433,7 @@ export interface ClashResult {
   winner: 'a' | 'b' | null;
 }
 
-function rollSide(s: BattleState, u: Unit, rt: SkillRuntime): { heads: boolean[]; power: number; base: number; steps: number[] } {
+function rollSide(s: BattleState, u: Unit, rt: SkillRuntime): { heads: boolean[]; power: number; base: number; steps: number[]; cp: number } {
   const heads = rt.coins.map(() => {
     const h = flipCoin(s, u);
     // Bleed : se déclenche à chaque pièce lancée d'une compétence d'attaque, y compris pendant un clash.
@@ -448,7 +448,9 @@ function rollSide(s: BattleState, u: Unit, rt: SkillRuntime): { heads: boolean[]
     if (heads[i]) power += coinPowerOf(s, u, rt, c, true);
     steps.push(Math.max(0, power));
   });
-  return { heads, power: Math.max(0, power), base, steps };
+  // Coin Power d'une pièce réussie : affiché même si aucune pièce n'est Head (affichage uniquement)
+  const cp = rt.coins.length ? coinPowerOf(s, u, rt, rt.coins[0], true) : 0;
+  return { heads, power: Math.max(0, power), base, steps, cp };
 }
 
 /** Pièces cassables restantes (les Unbreakable ne comptent pas). */
@@ -479,7 +481,7 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
     if (!canClash(A.u) || !canClash(B.u)) break;
     let loser: 'a' | 'b' | null = ra.power < rb.power ? 'a' : ra.power > rb.power ? 'b' : null;
     let tieBreak = false;
-    const common = { a: A.u.uid, b: B.u.uid, aPower: ra.power, bPower: rb.power, aHeads: ra.heads, bHeads: rb.heads, aU, bU, aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps, aSkill: A.rt.def.id, bSkill: B.rt.def.id };
+    const common = { a: A.u.uid, b: B.u.uid, aPower: ra.power, bPower: rb.power, aHeads: ra.heads, bHeads: rb.heads, aU, bU, aPre, bPre, aBase: ra.base, bBase: rb.base, aSteps: ra.steps, bSteps: rb.steps, aCP: ra.cp, bCP: rb.cp, aSkill: A.rt.def.id, bSkill: B.rt.def.id };
     if (loser === null) {
       ties++;
       pushEvent(s, 'clashRound', `Égalité ${ra.power} – ${rb.power} : aucune pièce perdue, on relance.`, { ...common, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length, tie: true });

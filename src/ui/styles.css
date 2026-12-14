@@ -413,3 +413,17 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .fgt .foot{min-height:30px}
 .fgt .portrait.sprite[data-char=honglu]{width:215px;height:215px;margin:-30px -32px 0}
 .fgt .portrait.sprite[data-char=honglu] img{object-position:center bottom}
+
+/* Toutes les pièces d'une attaque (ultimes : 5, 9 pièces…) restent visibles sur une seule ligne au-dessus du personnage */
+.fgt .f-coins{flex-wrap:nowrap;width:max-content;max-width:310px;gap:3px}
+.fgt .f-coins .coin{width:var(--cs,30px);height:var(--cs,30px)}
+
+/* Shield visible : segment bleu sur la barre de PV + bulle autour du sprite */
+.bar.hp .shield-seg{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2e7bd6aa,#7cc4ffcc);border-right:2px solid #bfe4ff;box-shadow:0 0 8px #5ab0ff;z-index:1;pointer-events:none;transition:width .4s}
+.bar.hp span{z-index:3}
+.fgt .shield-fx{position:absolute;left:50%;bottom:44px;width:150px;height:170px;margin-left:-75px;border-radius:50% 50% 46% 46%;border:2px solid #9bd2ff;background:radial-gradient(circle at 50% 40%,#7cc4ff22,#3a8de066);box-shadow:0 0 18px #5ab0ff,inset 0 0 22px #7cc4ff88;pointer-events:none;z-index:2;animation:shieldPulse 1.6s ease-in-out infinite alternate}
+.fgt .shield-fx b{position:absolute;top:-4px;left:50%;transform:translateX(-50%);background:#173a63;color:#bfe4ff;border:1px solid #7cc4ff;border-radius:10px;padding:1px 8px;font:800 12px Inter,sans-serif;white-space:nowrap}
+@keyframes shieldPulse{from{opacity:.65}to{opacity:1}}
+
+.upgraded-line{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.upgraded-line .upg{font-size:11px;padding:2px 7px;border:1px solid #ffd24d;border-radius:10px;background:#ffd24d18;color:#ffe9a6}

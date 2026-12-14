@@ -12,7 +12,7 @@ export const MEGUMIN_TUNING = {
   manaPerTurn: 2,
   chantCost: 2,
   explosionCost: 8,
-  explosion: { basePower: 90, coinPower: 22, burn: 6, burnCount: 3 },
+  explosion: { basePower: 70, coinPower: 18, burn: 5, burnCount: 3 },
   /** Dégâts subis en plus pendant le tour où elle chante. */
   chantVulnerability: 0.5,
   /** Tours d'immobilisation après Explosion (le tour de l'Explosion ne compte pas). */

@@ -8,18 +8,18 @@ import type { CharacterDef } from '../engine/types';
 //  Les valeurs propres à un kit (Base Power, Coin Power, ressources...) restent dans le fichier du personnage.
 // =====================================================================
 export const BALANCE: Record<string, { hp: number; dmg: number }> = {
-  sonic: { hp: 0.88, dmg: 0.75 },
-  rodion: { hp: 1.29, dmg: 1.67 },
+  sonic: { hp: 0.84, dmg: 0.68 },
+  rodion: { hp: 1.23, dmg: 1.52 },
   yisang: { hp: 0.60, dmg: 0.40 },
-  honglu: { hp: 1.03, dmg: 1.07 },
-  outis: { hp: 0.86, dmg: 0.74 },
-  ryoshu: { hp: 0.85, dmg: 0.75 },
-  megumin: { hp: 1.80, dmg: 2.50 },
-  subaru: { hp: 1.31, dmg: 1.72 },
-  goku: { hp: 1.03, dmg: 1.07 },
-  surtr: { hp: 1.30, dmg: 1.66 },
-  roland: { hp: 1.22, dmg: 1.46 },
-  ragna: { hp: 1.39, dmg: 1.93 },
+  honglu: { hp: 0.93, dmg: 0.87 },
+  outis: { hp: 0.83, dmg: 0.69 },
+  ryoshu: { hp: 0.82, dmg: 0.69 },
+  megumin: { hp: 1.70, dmg: 2.10 },
+  subaru: { hp: 1.26, dmg: 1.59 },
+  goku: { hp: 0.98, dmg: 0.97 },
+  surtr: { hp: 1.28, dmg: 1.62 },
+  roland: { hp: 1.13, dmg: 1.26 },
+  ragna: { hp: 1.31, dmg: 1.72 },
 };
 
 /** Buff global de PV (×2 pour tous, ×3 pour Yi Sang), appliqué en plus de BALANCE. */

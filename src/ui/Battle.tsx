@@ -16,6 +16,7 @@ interface Replay {
   hp: Record<string, number>;
   sp: Record<string, number>;
   dead: Record<string, boolean>;
+  shield: Record<string, number>;
   stag: Record<string, boolean>;
   /** Dernier événement « de scène » affiché au centre (les événements mineurs ne le remplacent pas). */
   stage: BattleEvent | null;
@@ -120,7 +121,7 @@ function groupAoe(events: BattleEvent[]): BattleEvent[] {
 function stepReplay(r: Replay): Replay {
   const ev0 = r.events[r.i];
   const ev = ev0.kind === 'coin' ? annotateCoin(r, ev0) : ev0;
-  const n: Replay = { ...r, i: r.i + 1, cur: ev, hp: { ...r.hp }, sp: { ...r.sp }, dead: { ...r.dead }, stag: { ...r.stag } };
+  const n: Replay = { ...r, i: r.i + 1, cur: ev, hp: { ...r.hp }, sp: { ...r.sp }, dead: { ...r.dead }, stag: { ...r.stag }, shield: { ...r.shield } };
   const d = ev.data ?? {};
   if (STAGE_KINDS.has(ev.kind) && !(ev.kind === 'clash' && !(d.a && d.b)) && !(ev.kind === 'coin' && d.follow)) n.stage = ev; // pas d'écran « X remporte le Clash »
   if (ev.kind === 'turn') n.focus = null;
@@ -128,6 +129,10 @@ function stepReplay(r: Replay): Replay {
   if ((ev.kind === 'clash' || ev.kind === 'clashRound') && typeof d.a === 'string' && typeof d.b === 'string') n.focus = { a: d.a, b: d.b, kind: 'clash' };
   if ((ev.kind === 'damage' || ev.kind === 'heal') && typeof d.hp === 'number' && typeof d.uid === 'string') n.hp[d.uid] = d.hp as number;
   if (ev.kind === 'sanity' && typeof d.sp === 'number') n.sp[d.uid as string] = d.sp as number;
+  // Shield : gagné par 'status', absorbé par 'damage', disparaît en fin de tour (au début du tour suivant)
+  if (ev.kind === 'turn') n.shield = {};
+  if (ev.kind === 'status' && d.status === 'shield' && typeof d.uid === 'string') n.shield[d.uid] = (n.shield[d.uid] ?? 0) + Number(d.potency ?? 0);
+  if (ev.kind === 'damage' && typeof d.shield === 'number' && typeof d.uid === 'string') n.shield[d.uid] = Math.max(0, (n.shield[d.uid] ?? 0) - d.shield);
   if (ev.kind === 'death') { n.dead[d.uid as string] = true; n.hp[d.uid as string] = 0; }
   if (ev.kind === 'stagger' && d.uid) n.stag[d.uid as string] = !d.recover;
   return n;
@@ -152,8 +157,10 @@ export function Coin({ head, label, sub, unbreakable, done, delay }: { head: boo
 type Role = 'clash' | 'attack' | 'target' | null;
 const ROLE_LABEL: Record<Exclude<Role, null>, string> = { clash: '⚔ EN CLASH', attack: '➤ ATTAQUE', target: '◎ CIBLE' };
 
-function UnitCard({ u, view, selected, targetable, onClick, onInfo, floats, acting, role, aim, incoming, me }: {
-  me: number; u: Unit; view: { hp: number; sp: number; dead: boolean; stag: boolean }; selected: boolean; targetable: boolean; acting: boolean;
+const shieldOf = (u: Unit): number => Math.max(0, Math.round(u.statuses['shield']?.potency ?? 0));
+
+function UnitCard({ upgraded, u, view, selected, targetable, onClick, onInfo, floats, acting, role, aim, incoming, me }: {
+  upgraded?: SkillDef[]; me: number; u: Unit; view: { hp: number; sp: number; dead: boolean; stag: boolean }; selected: boolean; targetable: boolean; acting: boolean;
   onClick: () => void; onInfo: () => void; floats: { key: string; text: string; cls: string }[];
   role?: Role; aim?: string | null; incoming?: string[];
 }) {
@@ -179,7 +186,8 @@ function UnitCard({ u, view, selected, targetable, onClick, onInfo, floats, acti
       <div className="bar hp" title="Barre blanche = seuil de Stagger : quand les PV passent dessous, l'unité est sonnée.">
         <i style={{ width: `${hpPct}%` }} />
         {d.staggerThresholds.map((t, k) => (u.staggerBroken.includes(k) ? null : <b key={k} className="thr" style={{ left: `${Math.min(100, t + u.thresholdBonus)}%` }} title={`Seuil de Stagger : ${t + u.thresholdBonus} % PV`} />))}
-        <span>{view.hp} / {u.maxHp}</span></div>
+        {shieldOf(u) > 0 && <em className="shield-seg" style={{ width: `${Math.min(100, (shieldOf(u) / u.maxHp) * 100)}%` }} />}
+        <span>{view.hp} / {u.maxHp}{shieldOf(u) > 0 ? ` · 🛡 ${shieldOf(u)}` : ''}</span></div>
       <div className="bar sp" title={`Sanity ${view.sp} → Head ${headPct(view.sp)}%`}><i style={{ left: view.sp < 0 ? `${spPct}%` : '50%', width: `${Math.abs(view.sp) / 90 * 100}%`, background: view.sp < 0 ? '#9b2c5e' : '#2aa6c9' }} /><u /><span>SP {view.sp > 0 ? '+' : ''}{view.sp} · Head {headPct(view.sp)}%</span></div>
       {d.resources.map((r) => {
         const v = u.res[r.key] ?? 0;
@@ -189,6 +197,11 @@ function UnitCard({ u, view, selected, targetable, onClick, onInfo, floats, acti
           <div key={r.key} className="gauge" title={r.desc}><span>{r.label} {v}/{r.max}</span><div className="mini"><i style={{ width: `${(v / r.max) * 100}%`, background: r.color }} /></div></div>
         );
       })}
+      {upgraded && upgraded.length > 0 && !view.dead && (
+        <div className="upgraded-line" title="Version améliorée de la S3 : disponible ce tour">
+          {upgraded.map((k) => <span key={k.id} className="upg" style={{ borderColor: SIN_COLOR[k.sin] }} title={k.description}>★ {k.slot.toUpperCase()} améliorée : <b>{k.name.split(' — ')[0]}</b> · {k.coins.length}×</span>)}
+        </div>
+      )}
       {aim && <div className="plan-line">➤ {aim}</div>}
       {incoming && incoming.length > 0 && <div className="plan-line in">◎ ciblé par {incoming.join(', ')}</div>}
       <div className="status-row">
@@ -206,7 +219,7 @@ const CLASH_T0 = 500, CLASH_GAP = 500;
 const clashVerdictAt = (n: number) => CLASH_T0 + Math.max(0, n - 1) * CLASH_GAP + 700 + 350;
 
 /** Badge de puissance façon Limbus : démarre à la Base Power puis monte à chaque pièce Head. */
-function PowerBadge({ base, steps }: { base: number; steps: number[] }) {
+function PowerBadge({ base, steps, cp: cpIn }: { base: number; steps: number[]; cp?: number }) {
   const spd = useContext(SpeedCtx);
   const [v, setV] = useState(base);
   const [pop, setPop] = useState(0);
@@ -219,8 +232,8 @@ function PowerBadge({ base, steps }: { base: number; steps: number[] }) {
     });
     return () => ts.forEach(clearTimeout);
   }, [base, steps, spd]);
-  const cp = steps.find((x, i) => x !== (i === 0 ? base : steps[i - 1]));
-  const delta = cp !== undefined ? cp - base : 0;
+  const first = steps.find((x, i) => x !== (i === 0 ? base : steps[i - 1]));
+  const delta = cpIn !== undefined ? cpIn : first !== undefined ? first - base : 0; // +Coin Power toujours affiché, même si toutes les pièces sont Tails
   const finalV = steps.length ? steps[steps.length - 1] : base;
   return (
     <div className="badge-wrap">
@@ -233,7 +246,7 @@ function PowerBadge({ base, steps }: { base: number; steps: number[] }) {
 // ---------- Scène de combat (style Limbus) ----------
 interface ArenaFighter {
   u: Unit; def: ReturnType<typeof getChar>; skillId?: string; slot?: string; tag?: string; power?: number | string; pips?: number;
-  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number; unb?: boolean[]; dmgKey?: number;
+  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; cp?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number; unb?: boolean[]; dmgKey?: number;
   coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
 }
 function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1 }: { tv?: number; rate?: number; r2?: ArenaFighter | null; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
@@ -243,12 +256,13 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
     return (
       <div className={`fgt ${side} ${extra} ${f.anim ?? ''} ${mine ? 'mine' : 'enemy'}`} style={f.color ? { ['--c' as string]: f.color } : undefined}>
         {f.coins && (
-          <div className="f-coins">
+          <div className="f-coins" style={{ ['--cs' as string]: `${f.coins.length <= 5 ? 30 : Math.max(18, Math.floor(290 / f.coins.length) - 4)}px` }}>
             {f.coins.map((c, i) => <div key={i + (c.cur ? 'c' : c.done ? 'd' : 'p')} className={`coin-slot ${c.cur ? 'cur' : ''}`}><Coin head={c.head} done={c.done} unbreakable={c.unb} delay={f.anim?.startsWith('rd-') ? CLASH_T0 + i * CLASH_GAP : 0} /></div>)}
           </div>
         )}
         {f.tag && <div className="tag"><span>{f.tag}</span></div>}
-        {f.power !== undefined && (f.steps ? <PowerBadge base={f.base ?? 0} steps={f.steps} /> : <div className={`badge ${f.reveal ? 'reveal' : ''}`}><b>{String(f.power)}</b></div>)}
+        {f.power !== undefined && (f.steps ? <PowerBadge base={f.base ?? 0} steps={f.steps} cp={f.cp} /> : <div className={`badge ${f.reveal ? 'reveal' : ''}`}><b>{String(f.power)}</b></div>)}
+        {shieldOf(f.u) > 0 && <div className="shield-fx" title="Shield"><b>🛡 {shieldOf(f.u)}</b></div>}
         <Portrait def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
         {(
           <div className="foot">
@@ -337,8 +351,8 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const ah = (d.aHeads as boolean[]) ?? [], bh = (d.bHeads as boolean[]) ?? [];
     const ua = U(d.a), ub = U(d.b);
     const res = (mine: 'a' | 'b') => (d.tie ? 'tie' : d.loser === mine ? 'lost' : 'won');
-    const A = mk(ua, { unb: d.aU as boolean[] | undefined, color: colorOf(ua, d.aSkill), power: d.aPower as number, base: d.aBase as number, steps: d.aSteps as number[], pips: Number(d.aPre ?? d.aCoins), losePips: Number(d.aPre ?? d.aCoins) - Number(d.aCoins), coins: ah.map((h, i) => ({ head: h, unb: (d.aU as boolean[] | undefined)?.[i] })), coinDelay: 430, anim: 'rd-' + res('a'), reveal: true });
-    const B = mk(ub, { unb: d.bU as boolean[] | undefined, color: colorOf(ub, d.bSkill), power: d.bPower as number, base: d.bBase as number, steps: d.bSteps as number[], pips: Number(d.bPre ?? d.bCoins), losePips: Number(d.bPre ?? d.bCoins) - Number(d.bCoins), coins: bh.map((h, i) => ({ head: h, unb: (d.bU as boolean[] | undefined)?.[i] })), coinDelay: 430, anim: 'rd-' + res('b'), reveal: true });
+    const A = mk(ua, { unb: d.aU as boolean[] | undefined, color: colorOf(ua, d.aSkill), power: d.aPower as number, base: d.aBase as number, steps: d.aSteps as number[], cp: d.aCP as number | undefined, pips: Number(d.aPre ?? d.aCoins), losePips: Number(d.aPre ?? d.aCoins) - Number(d.aCoins), coins: ah.map((h, i) => ({ head: h, unb: (d.aU as boolean[] | undefined)?.[i] })), coinDelay: 430, anim: 'rd-' + res('a'), reveal: true });
+    const B = mk(ub, { unb: d.bU as boolean[] | undefined, color: colorOf(ub, d.bSkill), power: d.bPower as number, base: d.bBase as number, steps: d.bSteps as number[], cp: d.bCP as number | undefined, pips: Number(d.bPre ?? d.bCoins), losePips: Number(d.bPre ?? d.bCoins) - Number(d.bCoins), coins: bh.map((h, i) => ({ head: h, unb: (d.bU as boolean[] | undefined)?.[i] })), coinDelay: 430, anim: 'rd-' + res('b'), reveal: true });
     const { l, r } = place(A, B);
     const tv = clashVerdictAt(Math.max(ah.length, bh.length));
     return <Arena key={ev.text + String(d.aPower) + String(d.bPower)} tv={tv} cls="round" l={l} r={r} me={me} note={d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]} spark />;
@@ -401,7 +415,7 @@ export function BattleScreen({ h }: { h: Handle }) {
       const hp: Record<string, number> = {}, sp: Record<string, number> = {}, dead: Record<string, boolean> = {}, stag: Record<string, boolean> = {};
       p.units.forEach((u) => { hp[u.uid] = u.hp; sp[u.uid] = u.sp; dead[u.uid] = !u.alive; stag[u.uid] = u.staggered; });
       setPlan({}); setSelected(null); setPreview(null);
-      setRp({ events: groupAoe(core.lastEvents), i: 0, cur: null, hp, sp, dead, stag, stage: null, focus: null });
+      setRp({ events: groupAoe(core.lastEvents), i: 0, cur: null, hp, sp, dead, stag, shield: {}, stage: null, focus: null });
     }
   });
 
@@ -426,7 +440,15 @@ export function BattleScreen({ h }: { h: Handle }) {
   }, [rp, speed, paused]);
   const stepOnce = () => setRp((r) => (r && r.i < r.events.length ? stepReplay(r) : null));
 
-  const shown: BattleState = rp && core.prevBattle ? core.prevBattle : battle;
+  const shown0: BattleState = rp && core.prevBattle ? core.prevBattle : battle;
+  // pendant le replay, le Shield suit les événements (gain, absorption) au lieu de l'état d'avant-tour
+  const shown: BattleState = rp ? { ...shown0, units: shown0.units.map((u) => {
+    const sh = rp.shield[u.uid] ?? 0;
+    const st = { ...u.statuses };
+    if (sh > 0) st['shield'] = { ...(st['shield'] ?? { count: 0 }), potency: sh } as (typeof st)[string]; else delete st['shield'];
+    return { ...u, statuses: st };
+  }) } : shown0;
+  const upgradesOf = (u: Unit): SkillDef[] => (u.alive ? getChar(u.charId).skills.filter((k) => k.replaces && k.slot !== 'hidden' && (!k.available || k.available(u, shown)) && (!k.cost || (u.res[k.cost.res] ?? 0) >= k.cost.amount)) : []);
   const myUnits = shown.units.filter((u) => u.owner === me);
   const foes = shown.units.filter((u) => u.owner !== me);
   const live = battle.units; // état courant réel (pour la planification)
@@ -520,7 +542,7 @@ export function BattleScreen({ h }: { h: Handle }) {
       </div>
       <div className="arena">
         <div className="col mine">
-          {myUnits.map((u) => <UnitCard me={me} key={u.uid} u={u} view={view(u)} selected={selected === u.uid} targetable={false} acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} floats={floatsFor(u.uid)} role={roleOf(u.uid)} aim={aimOf(live.find((x) => x.uid === u.uid) ?? u)} incoming={incomingOf(u.uid)} />)}
+          {myUnits.map((u) => <UnitCard upgraded={upgradesOf(u)} me={me} key={u.uid} u={u} view={view(u)} selected={selected === u.uid} targetable={false} acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} floats={floatsFor(u.uid)} role={roleOf(u.uid)} aim={aimOf(live.find((x) => x.uid === u.uid) ?? u)} incoming={incomingOf(u.uid)} />)}
         </div>
         <div className="center">
           <SpeedCtx.Provider value={speed >= 8 ? 8 : speed}><Stage ev={rp ? rp.stage : null} battle={shown} me={me} /></SpeedCtx.Provider>
@@ -532,7 +554,7 @@ export function BattleScreen({ h }: { h: Handle }) {
           {foes.map((u) => {
             const needT = !!sel && !rp && !committed && !!plan[sel.uid] && getChar(sel.charId).skills.find((s) => s.id === plan[sel.uid].skillId)?.target === 'single' && u.alive;
             const isT = needT && sel && plan[sel.uid]?.target === u.uid;
-            return <div key={u.uid} className={isT ? 'is-target' : ''}><UnitCard me={me} u={u} view={view(u)} selected={!!isT} targetable={needT} acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} floats={floatsFor(u.uid)} role={roleOf(u.uid)} incoming={incomingOf(u.uid)} /></div>;
+            return <div key={u.uid} className={isT ? 'is-target' : ''}><UnitCard upgraded={upgradesOf(u)} me={me} u={u} view={view(u)} selected={!!isT} targetable={needT} acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} floats={floatsFor(u.uid)} role={roleOf(u.uid)} incoming={incomingOf(u.uid)} /></div>;
           })}
         </div>
       </div>
