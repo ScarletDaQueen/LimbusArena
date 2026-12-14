@@ -10,7 +10,7 @@ export const asset = (p: string) => `${BASE}${p}`.replace(/\/{2,}/g, '/');
 
 /** Poses disponibles par personnage (nom du fichier sans .png). */
 export const SPRITES: Record<string, string[]> = {
-  sonic: ['idle', 'attack', 'special'],
+  sonic: ['idle', 'attack', 'special', 'super_idle.gif', 'super_attack.gif', 'super_special.gif'],
   goku: ['idle', 'attack', 'ssj_idle', 'ssj_attack', 'ssj_hit'],
   megumin: ['idle'],
   ragna: ['idle', 'attack', 'special', 'hit'],
@@ -47,7 +47,8 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       else f = pick('attack');
       break;
     case 'sonic':
-      f = pose === 'idle' ? pick('idle') : u?.flags['super'] || slot === 's3' ? pick('special', 'attack') : pick('attack');
+      if (u?.flags['super']) f = pose === 'idle' ? pick('super_idle', 'idle') : slot === 's3' || slot === 'ex' ? pick('super_special', 'super_attack') : pick('super_attack');
+      else f = pose === 'idle' ? pick('idle') : slot === 's3' ? pick('special', 'attack') : pick('attack');
       break;
     case 'ragna':
       f = pose === 'idle' ? pick('idle') : slot === 'ex' ? pick('special', 'attack') : pick('attack');
