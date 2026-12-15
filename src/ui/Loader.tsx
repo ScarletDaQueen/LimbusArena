@@ -81,7 +81,7 @@ export function Loader({ onEnter }: { onEnter: () => void }) {
       <div className="ldr-lab">{ready ? 'CLIQUE POUR ENTRER' : `CHARGEMENT… ${pct}%`}</div>
       <div className="ldr-run">
         <div className="ldr-track"><i style={{ width: `${pct}%` }} /></div>
-        <div className="ldr-chase" style={{ left: `${100 - pct}%` }}>
+        <div className="ldr-chase" style={{ left: `${pct}%` }}>
           <img className="ldr-yi" src={asset('ui/loading/yisang.png')} alt="" draggable={false} />
           <img className="ldr-ryo" src={asset('ui/loading/ryoshu.png')} alt="" draggable={false} />
         </div>
