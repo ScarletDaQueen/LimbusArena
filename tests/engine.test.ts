@@ -96,6 +96,28 @@ describe('Clash', () => {
     expect(ra.coins.length).toBe(2);
     expect(s.events.filter((e) => e.kind === 'clashRound').length).toBe(1);
   });
+  it('Unbreakable : la pièce normale en dernier est cassée, l’Unbreakable placée avant reste (ordre indifférent)', () => {
+    const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{ unbreakable: true }, {}, {}] }, { basePower: 30, coins: [{}, {}] });
+    resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
+    expect(ra.coins.length).toBe(1);
+    expect(ra.coins[0].unbreakable).toBe(true);
+    expect(rb.coins.length).toBe(2); // le gagnant garde toutes ses pièces
+    expect(rb.coins.every((c) => c.fixedPower === undefined)).toBe(true);
+  });
+  it('Unbreakable du GAGNANT : garde sa vraie puissance, rien n’est figé', () => {
+    const { s, A, B, ra, rb } = setup({ basePower: 30, coins: [{ unbreakable: true }, { unbreakable: true }] }, { basePower: 1, coins: [{}, {}] });
+    const r = resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
+    expect(r.winner).toBe('a');
+    expect(rb.coins.length).toBe(0);
+    expect(ra.coins.every((c) => c.fixedPower === undefined)).toBe(true);
+  });
+  it('un camp 100 % Unbreakable qui gagne continue d’écraser les pièces adverses jusqu’à la dernière', () => {
+    const { s, A, B, ra, rb } = setup({ basePower: 30, coins: [{ unbreakable: true }] }, { basePower: 1, coins: [{}, {}, {}] });
+    const r = resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
+    expect(r.winner).toBe('a');
+    expect(rb.coins.length).toBe(0);
+    expect(s.events.filter((e) => e.kind === 'clashRound').length).toBe(3);
+  });
   it('la dernière pièce cassable est brisée en premier', () => {
     const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{}, {}, {}] }, { basePower: 30, coins: [{}, {}, {}] });
     void rb;

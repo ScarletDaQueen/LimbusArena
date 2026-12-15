@@ -18,6 +18,16 @@ try { muted = localStorage.getItem('sfx-muted') === '1'; } catch { /* stockage i
 export const sfxStats: Record<Sfx, number> = { coin: 0, stagger: 0, index: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __sfx?: typeof sfxStats }).__sfx = sfxStats;
 
+export type VolKind = 'music' | 'sfx';
+const readVol = (k: string): number => { try { const v = parseFloat(localStorage.getItem(k) ?? ''); return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1; } catch { return 1; } };
+let volMusic = readVol('vol-music'), volSfx = readVol('vol-sfx');
+export const getVol = (k: VolKind): number => (k === 'music' ? volMusic : volSfx);
+export function setVol(k: VolKind, v: number): void {
+  v = Math.min(1, Math.max(0, v));
+  if (k === 'music') volMusic = v; else volSfx = v;
+  try { localStorage.setItem(k === 'music' ? 'vol-music' : 'vol-sfx', String(v)); } catch { /* ignore */ }
+  muteListeners.forEach((f) => f());
+}
 export const isMuted = (): boolean => muted;
 export function setMuted(m: boolean): void {
   muted = m;
@@ -68,7 +78,7 @@ export function playSfx(name: Sfx): void {
     if (!buf) return;
     const src = c.createBufferSource();
     const g = c.createGain();
-    g.gain.value = VOL[name];
+    g.gain.value = VOL[name] * volSfx;
     src.buffer = buf;
     src.connect(g).connect(c.destination);
     src.start();

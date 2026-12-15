@@ -1,6 +1,7 @@
 import { CountBadge, Portrait, asset, coinImg } from './sprites';
 import { isMuted, playSfx, setMuted } from './sfx';
 import { setMusic } from './music';
+import { Volume } from './Volume';
 import { FieldUnit, SkillIcon } from './Hud';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
@@ -461,7 +462,11 @@ export function BattleScreen({ h }: { h: Handle }) {
     const ts: ReturnType<typeof setTimeout>[] = [];
     const at = (ms: number, s: Parameters<typeof playSfx>[0]) => ts.push(setTimeout(() => playSfx(s), fast ? 0 : ms / speed));
     if (fast && ev.kind !== 'stagger') return;
-    if (ev.kind === 'coin') { if (!d.follow && (!d.all || d.first)) at(120, 'coin'); }
+    if (ev.kind === 'coin') {
+      if (d.follow) { /* pièce d'une autre cible du même volley : le son est déjà joué */ }
+      else if (d.all) { if (d.first) { const n = Math.min(12, ((d.group as unknown[] | undefined)?.length) ?? 1); for (let i = 0; i < n; i++) at(120 + i * 110, 'coin'); } } // volée : une pièce = un bruit
+      else at(120, 'coin');
+    }
     else if (ev.kind === 'clashRound') {
       const n = Math.max(((d.aHeads as unknown[]) ?? []).length, ((d.bHeads as unknown[]) ?? []).length);
       for (let i = 0; i < n; i++) at(CLASH_T0 + i * CLASH_GAP + 350, 'coin');
@@ -619,7 +624,7 @@ export function BattleScreen({ h }: { h: Handle }) {
         <span className="muted small">{h.mode === 'training' ? 'Entraînement vs IA' : `Salon ${h.code} — ${h.peerPresent ? 'adversaire connecté' : 'adversaire déconnecté ⚠'}`}</span>
         <span className="grow" />
         <label className="chip" title="Afficher aussi les lancers de pièces, Speed, Sanity, statuts dans le journal"><input type="checkbox" checked={detail} onChange={(e) => setDetail(e.target.checked)} /> journal détaillé</label>
-        <button className="chip" title="Effets sonores" onClick={() => { setMuted(!muted); setMutedState(!muted); }}>{muted ? '🔇 Son coupé' : '🔊 Son'}</button>
+        <Volume className="in-bar" />
         <button className={`chip ${logOpen ? 'on' : ''}`} onClick={() => setLogOpen((v) => !v)}>📜 Journal</button>
         {rp && <button className={`chip ${paused ? 'on' : ''}`} onClick={() => setPaused((p) => !p)}>{paused ? '▶ Reprendre' : '⏸ Pause'}</button>}
         {rp && paused && <button className="chip" onClick={stepOnce}>⏭ Suivant</button>}

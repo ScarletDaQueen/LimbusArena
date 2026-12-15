@@ -1,5 +1,5 @@
 import { asset } from './sprites';
-import { isMuted, onMuteChange } from './sfx';
+import { getVol, isMuted, onMuteChange } from './sfx';
 
 /**
  * Musique de fond des écrans hors combat (menu, index, draft). Un seul <audio> en boucle, avec fondu.
@@ -30,7 +30,7 @@ function fadeTo(t: Track, target: number, then?: () => void) {
 export function syncMusic(): void {
   (Object.keys(FILES) as Track[]).forEach((t) => {
     const a = audio(t); if (!a) return;
-    if (wanted === t && !isMuted()) void a.play().then(() => fadeTo(t, VOL)).catch(() => undefined);
+    if (wanted === t && !isMuted()) void a.play().then(() => fadeTo(t, VOL * getVol('music'))).catch(() => undefined);
     else fadeTo(t, 0, () => a.pause());
   });
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CharIndex } from './Index';
-import { isMuted, setMuted } from './sfx';
+import { Volume } from './Volume';
 import './music';
 import { BattleScreen } from './Battle';
 import { DraftScreen, TeamsReveal } from './Draft';
@@ -38,10 +38,7 @@ function useVersionCheck(): string | null {
   return newer;
 }
 
-function SoundToggle() {
-  const [m, setM] = useState(isMuted());
-  return <button className="snd-toggle" title="Musique et effets sonores" onClick={() => { setMuted(!m); setM(!m); }}>{m ? '🔇' : '🔊'}</button>;
-}
+const SoundToggle = () => <Volume className="snd-toggle" />;
 
 export function App() {
   const newer = useVersionCheck();
