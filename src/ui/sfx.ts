@@ -22,7 +22,10 @@ export const isMuted = (): boolean => muted;
 export function setMuted(m: boolean): void {
   muted = m;
   try { localStorage.setItem('sfx-muted', m ? '1' : '0'); } catch { /* ignore */ }
+  muteListeners.forEach((f) => f());
 }
+const muteListeners: (() => void)[] = [];
+export const onMuteChange = (f: () => void): void => { muteListeners.push(f); };
 
 function context(): AudioContext | null {
   if (ctx) return ctx;

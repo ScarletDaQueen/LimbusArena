@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CharIndex } from './Index';
+import { isMuted, setMuted } from './sfx';
+import './music';
 import { BattleScreen } from './Battle';
 import { DraftScreen, TeamsReveal } from './Draft';
 import { clearSaved, clientId, startOnline, startTraining, useGame } from './handle';
@@ -34,6 +36,11 @@ function useVersionCheck(): string | null {
     return () => { off = true; };
   }, []);
   return newer;
+}
+
+function SoundToggle() {
+  const [m, setM] = useState(isMuted());
+  return <button className="snd-toggle" title="Musique et effets sonores" onClick={() => { setMuted(!m); setM(!m); }}>{m ? '🔇' : '🔊'}</button>;
 }
 
 export function App() {
@@ -71,11 +78,12 @@ export function App() {
   const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ } };
 
   // ---------- Menu ----------
-  if (!h && view === 'index') return <CharIndex onBack={() => setView('menu')} />;
+  if (!h && view === 'index') return <><CharIndex onBack={() => setView('menu')} /><SoundToggle /></>;
   if (!h) {
     const cfg = supabaseConfigured();
     return (
       <div className="menu">
+        <SoundToggle />
         {newer && <div className="update-banner">Nouvelle version disponible — <a href={`${location.pathname}?v=${newer}`}>recharger</a></div>}
         <div className="logo"><small>MULTIVERSAL</small><span>CLASHING</span><small>ARENA</small></div>
         <div className="muted small" style={{ textAlign: 'center' }}>build {typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}</div>
@@ -129,6 +137,7 @@ export function App() {
     <div className="app">
       {newer && <div className="update-banner">Nouvelle version disponible — <a href={`${location.pathname}?v=${newer}`}>recharger</a></div>}
       {top}
+      {!(core.battle && !(core.draft && core.draft.phase !== 'done' && core.phase === 'draft') && ready) && <SoundToggle />}
       <button className="leave" onClick={() => { if (core.phase === 'over' || confirm('Quitter la partie ?')) leave(); }}>⌂ Menu</button>
       {body}
     </div>

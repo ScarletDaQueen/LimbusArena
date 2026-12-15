@@ -1,5 +1,6 @@
 import { CountBadge, Portrait, asset, coinImg } from './sprites';
 import { isMuted, playSfx, setMuted } from './sfx';
+import { setMusic } from './music';
 import { FieldUnit, SkillIcon } from './Hud';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
@@ -475,6 +476,7 @@ export function BattleScreen({ h }: { h: Handle }) {
     if (battle.units.some((u) => u.alive && u.charId === 'yisang' && u.flags['prescriptTarget'])) playSfx('index');
   }, [rp, battle.turn]); // eslint-disable-line react-hooks/exhaustive-deps
   const [muted, setMutedState] = useState(isMuted());
+  useEffect(() => { setMusic(false); return () => setMusic(true); }, []);
   const [previewUid, setPreviewUid] = useState<string | null>(null);
   const [chain, setChain] = useState<{ x: number; y: number; mx: number; my: number } | null>(null);
   useEffect(() => {
