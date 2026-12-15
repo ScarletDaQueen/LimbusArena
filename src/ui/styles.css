@@ -569,3 +569,10 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .im-row .skill-detail{margin:0 0 10px;background:#0b0a0e}
 .im-foot{margin-top:14px}
 @media(max-width:820px){.im-cols{grid-template-columns:1fr}.im-head{flex-direction:column}}
+
+/* Cadres d'affinité (PNG) autour des icônes de compétence */
+.sk-ring{display:none}
+.sk-inner{inset:12% 11% 6% 11%;clip-path:polygon(22% 0,78% 0,100% 38%,88% 88%,50% 100%,12% 88%,0 38%)}
+.sk-frame{position:absolute;width:128%;max-width:none;left:-14.1%;top:-18.5%;pointer-events:none;z-index:1;filter:drop-shadow(0 2px 3px #000a)}
+.sk-icon.picked .sk-frame{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 10px var(--c))}
+.sk-icon.picked{filter:none}

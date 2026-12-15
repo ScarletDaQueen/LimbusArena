@@ -26,16 +26,19 @@ function Glyph({ sk }: { sk: SkillDef }) {
 
 const SLOT_LABEL: Record<string, string> = { s1: 'I', s2: 'II', s3: 'III', def: 'DEF', ex: 'EX' };
 
+const TIER: Record<string, number> = { s1: 1, s2: 2, s3: 3, ex: 3 };
+
 export function SkillIcon({ sk, size = 62, picked, locked, count = true }: { sk: SkillDef; size?: number; picked?: boolean; locked?: boolean; count?: boolean }) {
   const [bad, setBad] = useState(false);
   const color = SIN_COLOR[sk.sin];
+  const frame = sk.slot === 'def' || sk.kind === 'evade' ? 'def' : `${sk.sin}${TIER[sk.slot] ?? 1}`;
   return (
     <div className={`sk-icon ${picked ? 'picked' : ''} ${locked ? 'locked' : ''}`} style={{ ['--c' as string]: color, width: size, height: size }}>
-      <div className="sk-ring" />
       <div className="sk-inner">
         {!bad && <img src={asset(`skills/${sk.id}.png`)} alt="" draggable={false} onError={() => setBad(true)} />}
         {bad && <svg viewBox="0 0 100 100"><Glyph sk={sk} /></svg>}
       </div>
+      <img className="sk-frame" src={asset(`ui/frames/${frame}.png`)} alt="" draggable={false} />
       {count && sk.coins.length > 0 && <CountBadge n={sk.coins.length} className="sk-count" />}
       {sk.slot !== 'hidden' && <span className="sk-slot">{SLOT_LABEL[sk.slot] ?? sk.slot.toUpperCase()}</span>}
     </div>
