@@ -340,12 +340,13 @@ export const yisang: CharacterDef = {
           const tgt = foes[c.randInt(0, foes.length - 1)];
           u.flags['prescriptTarget'] = tgt.uid;
           c.addStatus(tgt, 'prescript_target', 1);
-          c.log(`Prescript : ${c.def(tgt).name} est la cible de ${NAME}.`, 'info', { uid: tgt.uid });
+          c.log(`Prescript : ${c.def(tgt).name} est la cible de ${NAME}.`, 'info', { uid: tgt.uid, prescript: 'deliver', from: u.uid });
         }
       } else u.flags['prescriptTarget'] = '';
     },
     onSkillUsed(c, sk) {
       if (c.target && sk.def.kind === 'attack' && c.target.uid === c.self.flags['prescriptTarget'] && BASE_SLOTS.includes(sk.def.slot)) {
+        if (!c.self.flags['prescriptHit']) c.log(`${NAME} exécute le Prescript sur ${c.def(c.target).name} !`, 'info', { uid: c.self.uid, prescript: 'hit', target: c.target.uid });
         c.self.flags['prescriptHit'] = true;
       }
     },

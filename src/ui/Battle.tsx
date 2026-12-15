@@ -1,4 +1,5 @@
-import { CountBadge, Portrait, coinImg } from './sprites';
+import { CountBadge, Portrait, asset, coinImg } from './sprites';
+import { isMuted, playSfx, setMuted } from './sfx';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 const SpeedCtx = createContext(1);
@@ -123,6 +124,7 @@ function stepReplay(r: Replay): Replay {
   const ev = ev0.kind === 'coin' ? annotateCoin(r, ev0) : ev0;
   const n: Replay = { ...r, i: r.i + 1, cur: ev, hp: { ...r.hp }, sp: { ...r.sp }, dead: { ...r.dead }, stag: { ...r.stag }, shield: { ...r.shield } };
   const d = ev.data ?? {};
+  if (ev.kind === 'info' && d.prescript === 'deliver') n.stage = ev;
   if (STAGE_KINDS.has(ev.kind) && !(ev.kind === 'clash' && !(d.a && d.b)) && !(ev.kind === 'coin' && d.follow)) n.stage = ev; // pas d'écran « X remporte le Clash »
   if (ev.kind === 'turn') n.focus = null;
   if (ev.kind === 'skill' && typeof d.uid === 'string') n.focus = { a: d.uid, b: typeof d.target === 'string' ? d.target : null, kind: 'hit' };
@@ -174,6 +176,7 @@ function UnitCard({ upgraded, u, view, selected, targetable, onClick, onInfo, fl
       {role && <div className={`role-tag ${role}`}>{ROLE_LABEL[role]}</div>}
       {targetable && !selected && <div className="aim-prompt">🎯 CLIQUE POUR CIBLER</div>}
       {selected && targetable && <div className="aim-prompt chosen">🎯 CIBLE CHOISIE</div>}
+      {u.statuses['prescript_target'] && <img className="idx-badge" src={asset('ui/index.png')} alt="Prescript" title="Cible du Prescript de Yi Sang ce tour" draggable={false} />}
       <div className="floats">{floats.map((f) => <span key={f.key} className={`float ${f.cls}`}>{f.text}</span>)}</div>
       <div className="unit-top">
         <Portrait def={d} unit={u} pose={acting ? 'attack' : 'idle'} flip={u.owner !== me} size="lg" />
@@ -246,7 +249,7 @@ function PowerBadge({ base, steps, cp: cpIn }: { base: number; steps: number[]; 
 // ---------- Scène de combat (style Limbus) ----------
 interface ArenaFighter {
   u: Unit; def: ReturnType<typeof getChar>; skillId?: string; slot?: string; tag?: string; power?: number | string; pips?: number;
-  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; cp?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number; unb?: boolean[]; dmgKey?: number;
+  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; cp?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number; unb?: boolean[]; dmgKey?: number; idx?: boolean;
   coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
 }
 function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1, tick = 0 }: { tv?: number; tick?: number; rate?: number; r2?: ArenaFighter | null; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
@@ -267,6 +270,7 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
             <div className={`badge ${f.reveal ? 'reveal' : ''}`}><b>{String(f.power)}</b></div>
           </div>
         ))}
+        {f.idx && <img className="idx-icon" src={asset('ui/index.png')} alt="Prescript" title="Prescript exécuté : cible désignée par l'Index" draggable={false} />}
         {shieldOf(f.u) > 0 && <div className="shield-fx" title="Shield"><b>🛡 {shieldOf(f.u)}</b></div>}
         <Portrait key={`pt${f.dmgKey ?? 0}`} def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
         {(
@@ -314,6 +318,10 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
   );
 }
 
+/** Yi Sang frappe la cible du Prescript avec une compétence de base : l'icône de l'Index apparaît sur l'attaque. */
+const prescriptHit = (a: Unit | undefined, t: Unit | undefined, slot?: string): boolean =>
+  !!a && !!t && a.charId === 'yisang' && a.flags['prescriptTarget'] === t.uid && ['s1', 's2', 's3'].includes(slot ?? '');
+
 function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState; me: number }) {
   if (!ev) return <div className="stage idle"><span className="muted">Choisis tes compétences</span></div>;
   const d = ev.data ?? {};
@@ -337,7 +345,7 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const au = U(d.uid), tu = U(d.target);
     const sk = skOf(au, d.skill);
     const sin = (d.sin as keyof typeof SIN_COLOR) ?? 'wrath';
-    const A = mk(au, { skillId: String(d.skill ?? ''), slot: sk?.slot, tag: sk?.name, pips: sk?.coins.length, count: sk?.coins.length, anim: 'ready', unb: Array.isArray(d.unb) ? (d.unb as boolean[]) : sk?.coins.map((c) => !!c.unbreakable), power: sk?.basePower, color: sk ? SIN_COLOR[sk.sin as keyof typeof SIN_COLOR] : undefined });
+    const A = mk(au, { skillId: String(d.skill ?? ''), slot: sk?.slot, tag: sk?.name, pips: sk?.coins.length, count: sk?.coins.length, anim: 'ready', unb: Array.isArray(d.unb) ? (d.unb as boolean[]) : sk?.coins.map((c) => !!c.unbreakable), power: sk?.basePower, color: sk ? SIN_COLOR[sk.sin as keyof typeof SIN_COLOR] : undefined , idx: prescriptHit(au, tu, sk?.slot) });
     const T = tu && tu.uid !== au?.uid ? mk(tu, { anim: 'idle' }) : null;
     const { l, r } = place(A, T);
     return <Arena key={ev.text} cls="intro" sin={SIN_COLOR[sin]} l={l} r={r} me={me} />;
@@ -376,7 +384,7 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
       const pending = !all && gi !== undefined && curI !== undefined && gi > curI;
       return { head: pending ? null : Boolean(g.head), unb: Boolean(g.unbreakable), done, cur: !all && g === cur };
     });
-    const A = mk(au, { pips: group.length, unb: group.map((g) => Boolean(g.unbreakable)), cp: typeof cur.cp === 'number' ? (cur.cp as number) : undefined, color: colorOf(au, d.skill), skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 0, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true, dmgKey: curI });
+    const A = mk(au, { pips: group.length, unb: group.map((g) => Boolean(g.unbreakable)), cp: typeof cur.cp === 'number' ? (cur.cp as number) : undefined, color: colorOf(au, d.skill), skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 0, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true, dmgKey: curI , idx: prescriptHit(au, tu, sk?.slot) });
     const hasT = tu && tu.uid !== au?.uid;
     const T = hasT ? mk(tu, { anim: cur.head ? 'struck-hard' : 'struck-soft', dmg: typeof d.dmg === 'number' && d.dmg > 0 ? (d.dmg as number) : undefined, dmgKey: curI }) : null;
     const aoeT = d.aoeTargets as { uid: string; head: boolean; dmg?: number }[] | undefined;
@@ -390,6 +398,9 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     }
     const { l, r } = place(A, T);
     return <Arena key={'cg' + String(d.groupStart ?? curI)} tick={curI} rate={rate} cls={'hit par' + (Number(curI ?? 0) % 2) + (cur.head ? ' is-head' : ' is-tails')} l={l} r={r} me={me} slash={hasT ? sideOf(tu) : undefined} />;
+  }
+  if (ev.kind === 'info' && d.prescript === 'deliver') {
+    return <div className="stage toast prescript" key={ev.text}><img src={asset('ui/index.png')} alt="" draggable={false} /><span>{ev.text}</span></div>;
   }
   if (ev.kind === 'stagger' || ev.kind === 'death' || ev.kind === 'win' || ev.kind === 'resonance')
     return <div className={`stage toast ${ev.kind}`} key={ev.text}><b>{ev.text}</b></div>;
@@ -437,12 +448,29 @@ export function BattleScreen({ h }: { h: Handle }) {
       : rp.cur.kind === 'clashRound' ? clashVerdictAt(nCoins) + 900
       : rp.cur.kind === 'clash' && !cd.a ? 150
       : cd.quick ? 0
+      : rp.cur.kind === 'info' && cd.prescript === 'deliver' ? 1300
       : rp.cur.kind === 'coin' && cd.all && !cd.first ? 260
       : rp.cur.kind === 'coin' ? DUR.coin! / attackRate(((cd.group as unknown[] | undefined)?.length) ?? 1)
       : (DUR[rp.cur.kind] ?? 300);
     const t = setTimeout(() => setRp((r) => (r ? stepReplay(r) : r)), speed >= 8 ? 0 : delay / speed);
     return () => clearTimeout(t);
   }, [rp, speed, paused]);
+  // Effets sonores synchronisés avec le replay
+  useEffect(() => {
+    const ev = rp?.cur;
+    if (!rp || !ev || speed >= 8) return;
+    const d = (ev.data ?? {}) as Record<string, unknown>;
+    const ts: ReturnType<typeof setTimeout>[] = [];
+    const at = (ms: number, s: Parameters<typeof playSfx>[0]) => ts.push(setTimeout(() => playSfx(s), ms / speed));
+    if (ev.kind === 'coin') { if (!d.follow && (!d.all || d.first)) at(120, 'coin'); }
+    else if (ev.kind === 'clashRound') {
+      const n = Math.max(((d.aHeads as unknown[]) ?? []).length, ((d.bHeads as unknown[]) ?? []).length);
+      for (let i = 0; i < n; i++) at(CLASH_T0 + i * CLASH_GAP + 350, 'coin');
+    } else if (ev.kind === 'stagger' && !d.recover) at(0, 'stagger');
+    else if (ev.kind === 'info' && d.prescript) at(0, 'index');
+    return () => ts.forEach(clearTimeout);
+  }, [rp?.i]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [muted, setMutedState] = useState(isMuted());
   const stepOnce = () => setRp((r) => (r && r.i < r.events.length ? stepReplay(r) : null));
 
   const shown0: BattleState = rp && core.prevBattle ? core.prevBattle : battle;
@@ -540,6 +568,7 @@ export function BattleScreen({ h }: { h: Handle }) {
         <span className="grow" />
         <label className="chip" title="Afficher aussi les lancers de pièces, Speed, Sanity, statuts dans le journal"><input type="checkbox" checked={detail} onChange={(e) => setDetail(e.target.checked)} /> journal détaillé</label>
         <span className="muted small">Animation</span>
+        <button className="chip" title="Effets sonores" onClick={() => { setMuted(!muted); setMutedState(!muted); }}>{muted ? '🔇 Son coupé' : '🔊 Son'}</button>
         {rp && <button className={`chip ${paused ? 'on' : ''}`} onClick={() => setPaused((p) => !p)}>{paused ? '▶ Reprendre' : '⏸ Pause'}</button>}
         {rp && paused && <button className="chip" onClick={stepOnce}>⏭ Suivant</button>}
         {[1, 2, 4, 99].map((s) => <button key={s} className={`chip ${speed === s ? 'on' : ''}`} onClick={() => { setSpeed(s); setPaused(false); }}>{s === 99 ? 'Passer' : `×${s}`}</button>)}
@@ -598,7 +627,7 @@ export function BattleScreen({ h }: { h: Handle }) {
                       return (
                         <button key={s.id} className={`skill-btn ${plan[sel.uid]?.skillId === s.id ? 'picked' : ''} ${ok ? '' : 'locked'}`} style={{ borderLeftColor: SIN_COLOR[s.sin] }}
                           onMouseEnter={() => setPreview(s.id)} onClick={() => (ok ? pickSkill(sel, s) : setPreview(s.id))}>
-                          <b>{s.name}</b>
+                          <b>{sel.charId === 'yisang' && ['s1', 's2', 's3'].includes(s.slot) && <img className="idx-mini" src={asset('ui/index.png')} alt="Prescript" title="Compétence marquée : exécute le Prescript (Grace of the Prescript) si elle frappe la cible désignée" />}{s.name}</b>
                           <span>{s.coins.length}× · BP {s.basePower} · {s.coinPower >= 0 ? '+' : ''}{s.coinPower}{s.unclashable ? ' · Unclashable' : ''}</span>
                           {!ok && <em>{offTier ? `pas dans ta main ce tour (main : ${sel.hand.map((x) => x.toUpperCase()).join(' + ')})` : `indisponible${s.conditionText ? ` — ${s.conditionText}` : ''}`}</em>}
                         </button>
