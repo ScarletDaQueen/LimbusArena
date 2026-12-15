@@ -535,7 +535,7 @@ export function BattleScreen({ h }: { h: Handle }) {
       if (d.uid !== uid) continue;
       if (e.kind === 'damage' && typeof d.amount === 'number' && d.amount > 0) out.push({ key: `${k}`, text: `-${d.amount}`, cls: d.crit ? 'crit' : 'dmg' });
       if (e.kind === 'heal' && typeof d.amount === 'number') out.push({ key: `${k}`, text: `+${d.amount}`, cls: 'heal' });
-      if (e.kind === 'sanity' && typeof d.delta === 'number') out.push({ key: `${k}`, text: `${d.delta > 0 ? '+' : ''}${d.delta} SP`, cls: 'sp' });
+      if (e.kind === 'sanity' && typeof d.delta === 'number') out.push({ key: `${k}`, text: `${d.delta > 0 ? '+' : ''}${d.delta}`, cls: d.delta > 0 ? 'sp up' : 'sp dn' });
       if (e.kind === 'status') out.push({ key: `${k}`, text: String(e.text.split('reçoit ')[1] ?? '').replace(/\.$/, ''), cls: 'st' });
     }
     return out;
@@ -635,7 +635,7 @@ export function BattleScreen({ h }: { h: Handle }) {
         <div className="hud-bg" />
         <div className="hud-side l">
           {myUnits.map((u) => <FieldUnit key={u.uid} u={u} me={me} side="l" view={view(u)} selected={selected === u.uid} targetable={false} isTarget={false}
-            acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} planColor={planColorOf(u)} upgraded={upgradesOf(u)} floats={floatsFor(u.uid)} shield={shieldOf(u)} prescriptTarget={!!u.statuses['prescript_target']}
+            acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} planColor={planColorOf(u)} plan={!rp && !committed && u.alive && canAct(u) ? { skill: plan[u.uid] ? getChar(u.charId).skills.find((x) => x.id === plan[u.uid].skillId) ?? null : null } : undefined} upgraded={upgradesOf(u)} floats={floatsFor(u.uid)} shield={shieldOf(u)} prescriptTarget={!!u.statuses['prescript_target']}
             dieRef={(el) => { dieRefs.current[u.uid] = el; }} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} />)}
         </div>
         <div className="hud-side r">

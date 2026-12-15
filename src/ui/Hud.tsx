@@ -50,7 +50,7 @@ export interface FieldUnitProps {
   view: { hp: number; sp: number; dead: boolean; stag: boolean };
   selected: boolean; targetable: boolean; aim?: boolean; isTarget: boolean; acting: boolean;
   planColor?: string; upgraded?: SkillDef[]; floats: { key: string; text: string; cls: string }[];
-  shield: number; prescriptTarget: boolean;
+  shield: number; prescriptTarget: boolean; plan?: { skill: SkillDef | null };
   dieRef: (el: HTMLElement | null) => void;
   onClick: () => void; onInfo: () => void;
   onDropSkill?: (e: DragEvent) => void;
@@ -73,12 +73,13 @@ export function FieldUnit(p: FieldUnitProps) {
       onDragLeave={() => setOver(false)}
       onDrop={p.onDropSkill ? (e) => { setOver(false); p.onDropSkill?.(e); } : undefined}
     >
-      <div className="floats">{p.floats.map((f) => <span key={f.key} className={`float ${f.cls}`}>{f.text}</span>)}</div>
+      <div className="floats">{p.floats.map((f) => <span key={f.key} className={`float ${f.cls}`}>{f.cls.startsWith('sp ') && <img src={asset(f.cls.includes('up') ? 'ui/sp_up.png' : 'ui/sp_down.png')} alt="" draggable={false} />}{f.text}</span>)}</div>
       <div className="die-row">
         <div className="die" ref={p.dieRef} style={{ ['--dc' as string]: p.planColor ?? (mine ? '#caa84a' : '#8e5bd6') }} title={`Speed ${u.speed}`}>
           <div className="die-in"><Portrait def={d} unit={u} size="sm" bare className="die-face" /></div>
-          <b className="die-spd">{u.speed}</b>
         </div>
+        {p.plan && <div className={`plan-ico ${p.plan.skill ? 'set' : 'empty'}`} title={p.plan.skill ? p.plan.skill.name : 'Aucune compétence choisie'}>{p.plan.skill ? <SkillIcon sk={p.plan.skill} size={44} count={false} /> : <img src={asset('ui/empty.png')} alt="Aucune compétence" draggable={false} />}</div>}
+          <b className="die-spd"><img src={asset('ui/speed.png')} alt="Speed" draggable={false} />{u.speed}</b>
       </div>
       {(p.aim || p.isTarget) && <div className="aim-tag">{p.isTarget ? '🎯 CIBLE' : 'CLIQUE POUR CIBLER'}</div>}
       <div className="sprite-wrap">
@@ -94,7 +95,7 @@ export function FieldUnit(p: FieldUnitProps) {
           {d.staggerThresholds.map((t, k) => (u.staggerBroken.includes(k) ? null : <b key={k} className="thr" style={{ left: `${Math.min(100, t + u.thresholdBonus)}%` }} title={`Seuil de Stagger : ${t + u.thresholdBonus} % PV`} />))}
           <span>{view.hp}/{u.maxHp} HP</span>
         </div>
-        <div className={`sp-box ${view.sp < 0 ? 'neg' : ''}`} title="Sanity">{view.sp}</div>
+        <div className={`sp-box ${view.sp < 0 ? 'neg' : ''}`} title="Sanity"><img src={asset('ui/sanity.png')} alt="" draggable={false} />{view.sp}</div>
         <button className="hud-info" onClick={(e) => { e.stopPropagation(); p.onInfo(); }} title="Stats, résistances et compétences">ⓘ</button>
       </div>
       <div className="hud-name">{d.name}{u.flags['super'] ? ' ✦SUPER' : ''}</div>
