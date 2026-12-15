@@ -11,6 +11,7 @@ const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 export const supabaseConfigured = (): boolean => !!URL && !!KEY && !URL.includes('xxxxxxxx');
 
 let client: SupabaseClient | null = null;
+export function getSupabase(): SupabaseClient { return getClient(); }
 function getClient(): SupabaseClient {
   if (!client) client = createClient(URL!, KEY!, { realtime: { params: { eventsPerSecond: 20 } } });
   return client;

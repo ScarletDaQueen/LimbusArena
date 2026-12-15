@@ -1,0 +1,111 @@
+import { useEffect, useState } from 'react';
+import { getSupabase, supabaseConfigured } from './supabaseTransport';
+import { USERNAME_RE } from '../data/profile';
+
+export interface Profile {
+  id: string; username: string; avatar: string; phrase_id: string | null; phrase_word: string | null;
+  favorites: string[]; pick_counts: Record<string, number>; games_played: number; online_games: number; created_at: string;
+}
+type State = { status: 'loading' | 'out' | 'in'; profile: Profile | null };
+let state: State = { status: supabaseConfigured() ? 'loading' : 'out', profile: null };
+const subs = new Set<() => void>();
+const set = (s: State) => { state = s; subs.forEach((f) => f()); };
+
+const COLS = 'id,username,avatar,phrase_id,phrase_word,favorites,pick_counts,games_played,online_games,created_at';
+const email = (u: string) => `${u.toLowerCase()}@mca-players.app`;
+
+async function loadProfile(): Promise<void> {
+  const sb = getSupabase();
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { set({ status: 'out', profile: null }); return; }
+  const { data } = await sb.from('profiles').select(COLS).eq('id', session.user.id).maybeSingle();
+  set(data ? { status: 'in', profile: data as Profile } : { status: 'out', profile: null });
+}
+if (supabaseConfigured()) {
+  void loadProfile().catch(() => set({ status: 'out', profile: null }));
+  getSupabase().auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'USER_UPDATED') setTimeout(() => void loadProfile(), 0); });
+}
+
+export function useAccount(): State {
+  const [, force] = useState(0);
+  useEffect(() => { const f = () => force((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);
+  return state;
+}
+
+const fr = (m: string): string => {
+  if (/invalid login/i.test(m)) return 'Pseudo ou mot de passe incorrect.';
+  if (/already|registered|duplicate/i.test(m)) return 'Ce pseudo est déjà pris.';
+  if (/password/i.test(m) && /6|short|weak/i.test(m)) return 'Mot de passe trop court (6 caractères minimum).';
+  if (/rate|too many/i.test(m)) return 'Trop de tentatives, réessaie dans un instant.';
+  return m;
+};
+
+export async function register(username: string, password: string): Promise<string | null> {
+  if (!USERNAME_RE.test(username)) return 'Pseudo : 3 à 16 caractères (lettres, chiffres, _ ou -).';
+  if (password.length < 6) return 'Mot de passe trop court (6 caractères minimum).';
+  const sb = getSupabase();
+  const { data: free } = await sb.rpc('username_available', { p_username: username });
+  if (free === false) return 'Ce pseudo est déjà pris.';
+  const { data, error } = await sb.auth.signUp({ email: email(username), password, options: { data: { username } } });
+  if (error) return fr(error.message);
+  if (!data.session) return 'Compte créé, mais la confirmation par e-mail est activée sur le projet Supabase : désactive « Confirm email » (Authentication → Providers → Email).';
+  await loadProfile();
+  return null;
+}
+export async function login(username: string, password: string): Promise<string | null> {
+  const { error } = await getSupabase().auth.signInWithPassword({ email: email(username.trim()), password });
+  if (error) return fr(error.message);
+  await loadProfile();
+  return null;
+}
+export async function logout(): Promise<void> { await getSupabase().auth.signOut(); set({ status: 'out', profile: null }); }
+
+export async function saveProfile(patch: Partial<Pick<Profile, 'avatar' | 'phrase_id' | 'phrase_word' | 'favorites'>>): Promise<string | null> {
+  if (!state.profile) return 'Non connecté.';
+  const { error } = await getSupabase().from('profiles').update(patch).eq('id', state.profile.id);
+  if (error) return error.message;
+  set({ ...state, profile: { ...state.profile, ...patch } });
+  return null;
+}
+
+/** +1 partie et +1 pick par personnage joué (sans effet si non connecté). */
+export async function recordGame(picks: string[], online: boolean): Promise<void> {
+  if (!state.profile) return;
+  try { await getSupabase().rpc('record_game', { p_picks: picks, p_online: online }); await loadProfile(); } catch { /* stats non essentielles */ }
+}
+
+export interface Friends { friends: Profile[]; incoming: Profile[]; outgoing: Profile[] }
+export async function loadFriends(): Promise<Friends> {
+  const me = state.profile?.id;
+  const out: Friends = { friends: [], incoming: [], outgoing: [] };
+  if (!me) return out;
+  const sb = getSupabase();
+  const { data: rows } = await sb.from('friendships').select('requester,addressee,status');
+  if (!rows?.length) return out;
+  const ids = [...new Set(rows.flatMap((r) => [r.requester as string, r.addressee as string]))].filter((i) => i !== me);
+  const { data: ps } = await sb.from('profiles').select(COLS).in('id', ids);
+  const byId = new Map((ps ?? []).map((p) => [p.id as string, p as Profile]));
+  for (const r of rows) {
+    const other = byId.get((r.requester === me ? r.addressee : r.requester) as string);
+    if (!other) continue;
+    if (r.status === 'accepted') out.friends.push(other);
+    else if (r.requester === me) out.outgoing.push(other);
+    else out.incoming.push(other);
+  }
+  return out;
+}
+const SEND_MSG: Record<string, string> = {
+  sent: 'Demande envoyée.', accepted: 'Vous êtes maintenant amis !', already: 'Vous êtes déjà amis.', pending: 'Demande déjà envoyée.',
+  unknown: 'Aucun joueur avec ce pseudo.', self: 'Tu ne peux pas t’ajouter toi-même.', auth: 'Connecte-toi d’abord.',
+};
+export async function sendRequest(username: string): Promise<string> {
+  const { data, error } = await getSupabase().rpc('send_friend_request', { p_username: username.trim() });
+  return error ? error.message : SEND_MSG[String(data)] ?? String(data);
+}
+export async function acceptRequest(fromId: string): Promise<void> {
+  if (state.profile) await getSupabase().from('friendships').update({ status: 'accepted' }).eq('requester', fromId).eq('addressee', state.profile.id);
+}
+export async function removeFriend(otherId: string): Promise<void> {
+  const me = state.profile?.id; if (!me) return;
+  await getSupabase().from('friendships').delete().or(`and(requester.eq.${me},addressee.eq.${otherId}),and(requester.eq.${otherId},addressee.eq.${me})`);
+}

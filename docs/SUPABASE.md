@@ -24,3 +24,9 @@ Le serveur ne reçoit ni ne stocke d'état de jeu : il ne fait que relayer des m
 ## 4. Durcissement optionnel
 `Realtime → Settings` : désactive « Allow public access » et utilise des canaux privés avec des politiques RLS sur `realtime.messages`
 (nécessite alors Supabase Auth anonyme). Non requis pour jouer.
+
+## Comptes, profils et amis
+
+Migration appliquée : tables `profiles` et `friendships` (RLS activée), fonctions `username_available`, `record_game` et `send_friend_request`.
+Les comptes utilisent Supabase Auth avec un e-mail interne dérivé du pseudo (`pseudo@mca-players.app`) : **désactive « Confirm email »** dans *Authentication → Providers → Email*, sinon l'inscription ne renvoie pas de session.
+Seule la clé publique est utilisée côté client ; les stats ne peuvent être modifiées que via `record_game` (limité à 1 appel / 15 s).

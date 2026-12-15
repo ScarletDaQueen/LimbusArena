@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { CharIndex } from './Index';
 import { Volume } from './Volume';
 import { Loader } from './Loader';
+import { AccountChip, ProfileScreen } from './Profile';
+import { recordGame } from '../net/account';
 import './music';
 import { BattleScreen } from './Battle';
 import { DraftScreen, TeamsReveal } from './Draft';
@@ -49,11 +51,19 @@ function AppInner() {
   const [code, setCode] = useState(hashCode());
   const [ready, setReady] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [view, setView] = useState<'menu' | 'index'>('menu');
+  const [view, setView] = useState<'menu' | 'index' | 'profile'>('menu');
   const last = useRef(readLast());
   useGame(h);
   const phase = h?.core.phase;
   useEffect(() => { if (phase === 'over') writeLast(null); }, [phase]);
+  // Statistiques de compte : une partie + les personnages joués, enregistrés une seule fois par partie dès que le combat est lancé.
+  const recorded = useRef<Handle | null>(null);
+  const battle = h?.core.battle;
+  useEffect(() => {
+    if (!h || !battle || recorded.current === h) return;
+    recorded.current = h;
+    void recordGame(battle.units.filter((u) => u.owner === h.me).map((u) => u.charId), h.mode === 'online');
+  }, [h, battle]);
 
   const connect = async (c: string, role: 0 | 1) => {
     setBusy(true); setErr(null);
@@ -76,12 +86,14 @@ function AppInner() {
   const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ } };
 
   // ---------- Menu ----------
+  if (!h && view === 'profile') return <><ProfileScreen onBack={() => setView('menu')} /><SoundToggle /></>;
   if (!h && view === 'index') return <><CharIndex onBack={() => setView('menu')} /><SoundToggle /></>;
   if (!h) {
     const cfg = supabaseConfigured();
     return (
       <div className="menu">
         <SoundToggle />
+        <AccountChip onClick={() => setView('profile')} />
         {newer && <div className="update-banner">Nouvelle version disponible — <a href={`${location.pathname}?v=${newer}`}>recharger</a></div>}
         <div className="logo"><small>MULTIVERSAL</small><span>CLASHING</span><small>ARENA</small></div>
         <div className="muted small" style={{ textAlign: 'center' }}>build {typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}</div>
