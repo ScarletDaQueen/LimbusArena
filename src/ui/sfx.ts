@@ -1,12 +1,22 @@
 import { asset } from './sprites';
 
-/** Effets sonores (coin, stagger, message de l'Index). Mutable, volume réglé, sans effet si l'audio est bloqué. */
+/**
+ * Effets sonores (coin, stagger, message de l'Index) via Web Audio : chargement unique, lectures superposables
+ * (plusieurs pièces à la suite) et déblocage de l'audio au premier clic (règle d'autoplay des navigateurs).
+ */
 export type Sfx = 'coin' | 'stagger' | 'index';
 const FILES: Record<Sfx, string> = { coin: 'sounds/coin.mp3', stagger: 'sounds/stagger.mp3', index: 'sounds/index.mp3' };
-const VOL: Record<Sfx, number> = { coin: 0.45, stagger: 0.7, index: 0.8 };
-const cache: Partial<Record<Sfx, HTMLAudioElement>> = {};
+const VOL: Record<Sfx, number> = { coin: 0.6, stagger: 0.9, index: 0.9 };
+
+let ctx: AudioContext | null = null;
+const buffers: Partial<Record<Sfx, AudioBuffer>> = {};
+const loading: Partial<Record<Sfx, Promise<void>>> = {};
 let muted = false;
 try { muted = localStorage.getItem('sfx-muted') === '1'; } catch { /* stockage indisponible */ }
+
+/** Compteur de lectures (diagnostic / tests). */
+export const sfxStats: Record<Sfx, number> = { coin: 0, stagger: 0, index: 0 };
+if (typeof window !== 'undefined') (window as unknown as { __sfx?: typeof sfxStats }).__sfx = sfxStats;
 
 export const isMuted = (): boolean => muted;
 export function setMuted(m: boolean): void {
@@ -14,12 +24,52 @@ export function setMuted(m: boolean): void {
   try { localStorage.setItem('sfx-muted', m ? '1' : '0'); } catch { /* ignore */ }
 }
 
+function context(): AudioContext | null {
+  if (ctx) return ctx;
+  const C = typeof window !== 'undefined' ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) : undefined;
+  if (!C) return null;
+  try { ctx = new C(); } catch { ctx = null; }
+  return ctx;
+}
+
+function load(name: Sfx): Promise<void> {
+  const c = context();
+  if (!c) return Promise.resolve();
+  return (loading[name] ??= fetch(asset(FILES[name]))
+    .then((r) => r.arrayBuffer())
+    .then((b) => c.decodeAudioData(b))
+    .then((buf) => { buffers[name] = buf; })
+    .catch(() => { delete loading[name]; }));
+}
+
+/** Précharge les sons et débloque l'audio : à appeler après un geste de l'utilisateur. */
+export function unlockSfx(): void {
+  const c = context();
+  if (!c) return;
+  if (c.state === 'suspended') void c.resume().catch(() => undefined);
+  (Object.keys(FILES) as Sfx[]).forEach((n) => void load(n));
+}
+if (typeof window !== 'undefined') {
+  const once = () => { unlockSfx(); };
+  window.addEventListener('pointerdown', once, { passive: true });
+  window.addEventListener('keydown', once);
+}
+
 export function playSfx(name: Sfx): void {
-  if (muted || typeof Audio === 'undefined') return;
-  try {
-    const base = (cache[name] ??= new Audio(asset(FILES[name])));
-    const a = base.cloneNode(true) as HTMLAudioElement; // permet de superposer plusieurs pièces
-    a.volume = VOL[name];
-    void a.play().catch(() => undefined);
-  } catch { /* audio non disponible */ }
+  if (muted) return;
+  const c = context();
+  if (!c) return;
+  if (c.state === 'suspended') void c.resume().catch(() => undefined);
+  const go = () => {
+    const buf = buffers[name];
+    if (!buf) return;
+    const src = c.createBufferSource();
+    const g = c.createGain();
+    g.gain.value = VOL[name];
+    src.buffer = buf;
+    src.connect(g).connect(c.destination);
+    src.start();
+    sfxStats[name]++;
+  };
+  if (buffers[name]) go(); else void load(name).then(go);
 }

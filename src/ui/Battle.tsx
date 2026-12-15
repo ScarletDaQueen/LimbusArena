@@ -124,7 +124,6 @@ function stepReplay(r: Replay): Replay {
   const ev = ev0.kind === 'coin' ? annotateCoin(r, ev0) : ev0;
   const n: Replay = { ...r, i: r.i + 1, cur: ev, hp: { ...r.hp }, sp: { ...r.sp }, dead: { ...r.dead }, stag: { ...r.stag }, shield: { ...r.shield } };
   const d = ev.data ?? {};
-  if (ev.kind === 'info' && d.prescript === 'deliver') n.stage = ev;
   if (STAGE_KINDS.has(ev.kind) && !(ev.kind === 'clash' && !(d.a && d.b)) && !(ev.kind === 'coin' && d.follow)) n.stage = ev; // pas d'écran « X remporte le Clash »
   if (ev.kind === 'turn') n.focus = null;
   if (ev.kind === 'skill' && typeof d.uid === 'string') n.focus = { a: d.uid, b: typeof d.target === 'string' ? d.target : null, kind: 'hit' };
@@ -399,9 +398,6 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const { l, r } = place(A, T);
     return <Arena key={'cg' + String(d.groupStart ?? curI)} tick={curI} rate={rate} cls={'hit par' + (Number(curI ?? 0) % 2) + (cur.head ? ' is-head' : ' is-tails')} l={l} r={r} me={me} slash={hasT ? sideOf(tu) : undefined} />;
   }
-  if (ev.kind === 'info' && d.prescript === 'deliver') {
-    return <div className="stage toast prescript" key={ev.text}><img src={asset('ui/index.png')} alt="" draggable={false} /><span>{ev.text}</span></div>;
-  }
   if (ev.kind === 'stagger' || ev.kind === 'death' || ev.kind === 'win' || ev.kind === 'resonance')
     return <div className={`stage toast ${ev.kind}`} key={ev.text}><b>{ev.text}</b></div>;
   return <div className={`stage toast ${ev.kind}`} key={ev.text}><span>{ev.text}</span></div>;
@@ -448,7 +444,6 @@ export function BattleScreen({ h }: { h: Handle }) {
       : rp.cur.kind === 'clashRound' ? clashVerdictAt(nCoins) + 900
       : rp.cur.kind === 'clash' && !cd.a ? 150
       : cd.quick ? 0
-      : rp.cur.kind === 'info' && cd.prescript === 'deliver' ? 1300
       : rp.cur.kind === 'coin' && cd.all && !cd.first ? 260
       : rp.cur.kind === 'coin' ? DUR.coin! / attackRate(((cd.group as unknown[] | undefined)?.length) ?? 1)
       : (DUR[rp.cur.kind] ?? 300);
@@ -458,18 +453,26 @@ export function BattleScreen({ h }: { h: Handle }) {
   // Effets sonores synchronisés avec le replay
   useEffect(() => {
     const ev = rp?.cur;
-    if (!rp || !ev || speed >= 8) return;
+    if (!rp || !ev) return;
+    const fast = speed >= 8; // « Passer » : pas de bruit de pièces, mais les Stagger restent audibles
     const d = (ev.data ?? {}) as Record<string, unknown>;
     const ts: ReturnType<typeof setTimeout>[] = [];
-    const at = (ms: number, s: Parameters<typeof playSfx>[0]) => ts.push(setTimeout(() => playSfx(s), ms / speed));
+    const at = (ms: number, s: Parameters<typeof playSfx>[0]) => ts.push(setTimeout(() => playSfx(s), fast ? 0 : ms / speed));
+    if (fast && ev.kind !== 'stagger') return;
     if (ev.kind === 'coin') { if (!d.follow && (!d.all || d.first)) at(120, 'coin'); }
     else if (ev.kind === 'clashRound') {
       const n = Math.max(((d.aHeads as unknown[]) ?? []).length, ((d.bHeads as unknown[]) ?? []).length);
       for (let i = 0; i < n; i++) at(CLASH_T0 + i * CLASH_GAP + 350, 'coin');
     } else if (ev.kind === 'stagger' && !d.recover) at(0, 'stagger');
-    else if (ev.kind === 'info' && d.prescript) at(0, 'index');
     return () => ts.forEach(clearTimeout);
   }, [rp?.i]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Message de l'Index : joué au début de la phase de choix, avant de lancer le tour
+  const indexTurn = useRef(-1);
+  useEffect(() => {
+    if (rp || battle.winner !== null || indexTurn.current === battle.turn) return;
+    indexTurn.current = battle.turn;
+    if (battle.units.some((u) => u.alive && u.charId === 'yisang' && u.flags['prescriptTarget'])) playSfx('index');
+  }, [rp, battle.turn]); // eslint-disable-line react-hooks/exhaustive-deps
   const [muted, setMutedState] = useState(isMuted());
   const stepOnce = () => setRp((r) => (r && r.i < r.events.length ? stepReplay(r) : null));
 

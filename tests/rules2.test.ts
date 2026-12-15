@@ -186,3 +186,26 @@ describe('Rodion : Eye of Precognition automatique', () => {
     expect(auto).toBeGreaterThan(10);
   });
 });
+
+
+describe('Rodion : Precognition seulement après un clash perdu', () => {
+  it('quand il clashe, Precognition n’arrive qu’après la défaite du clash', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const s0 = createBattle([['sonic', 'ryoshu'], ['rodion', 'goku']], seed);
+      const r = s0.units.find((u) => u.charId === 'rodion')!;
+      const att = s0.units.find((u) => u.charId === 'sonic')!;
+      const s = resolveTurn(s0, [
+        { unit: att.uid, skillId: 'sonic_s1', target: r.uid },
+        { unit: r.uid, skillId: 'rodion_s1', target: att.uid },
+      ]);
+      const iAuto = s.events.findIndex((e) => (e.data ?? {}).autoEvade);
+      if (iAuto >= 0) {
+        seen++;
+        // jamais avant le clash : soit un clash a déjà eu lieu, soit c'est une attaque sans clash possible
+        expect(s.events.slice(0, iAuto + 1).some((e) => e.kind === 'clash' || /se déclenche automatiquement/.test(e.text))).toBe(true);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+});

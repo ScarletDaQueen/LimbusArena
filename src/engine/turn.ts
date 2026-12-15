@@ -247,9 +247,11 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
       let ev = evades.get(main.uid);
       const dplan = plans.get(main.uid);
       if (!ev && main.alive && !main.staggered) {
-        // Esquive passive (ex. Eye of Precognition de Rodion) : s'active toujours, même si l'unité aurait pu clasher avec une attaque.
+        // Esquive passive (ex. Eye of Precognition de Rodion) : sans clash possible, elle s'active d'office ; si l'unité clashe, elle ne s'active qu'APRÈS avoir perdu le clash (voir plus bas).
         const autoId = defOf(main).hooks?.autoEvade?.(s, main);
-        if (autoId) {
+        const dd = dplan && canAct(main) && !done.has(main.uid) ? getSkillDef(main, dplan.skillId) : null;
+        const canClashBack = !!dd && dd.kind === 'attack' && !dd.unclashable && dd.target !== 'self';
+        if (autoId && !canClashBack) {
           ev = buildRuntime(s, main, getSkillDef(main, autoId), null);
           evades.set(main.uid, ev);
           pushEvent(s, 'info', `${defOf(main).name} : Precognition se déclenche automatiquement !`, { uid: main.uid, autoEvade: true });
@@ -281,6 +283,16 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
             if (rt.coins.length > 0 && rt.def.kind === 'attack') followUp = () => { if (A.alive && !A.staggered && main.alive) executeAttack(s, A, rt, main, rt.coins.slice()); };
           } else if (r.winner === 'a') {
             attackCoins = rt.coins.slice();
+            // Clash perdu : l'esquive passive (Precognition) se déclenche alors contre les pièces restantes.
+            const autoId = main.alive && !main.staggered ? defOf(main).hooks?.autoEvade?.(s, main) : undefined;
+            if (autoId && rt.coins.length > 0) {
+              const ev2 = buildRuntime(s, main, getSkillDef(main, autoId), null);
+              pushEvent(s, 'info', `${defOf(main).name} perd le clash : Precognition se déclenche !`, { uid: main.uid, autoEvade: true });
+              const r2 = resolveClash(s, { u: A, rt }, { u: main, rt: ev2 });
+              if (r2.winner === 'b') { pushEvent(s, 'info', `${defOf(main).name} ESQUIVE ${rt.def.name} !`, { uid: main.uid, evade: true }); attackMain = false; }
+              else if (r2.winner === 'a') attackCoins = rt.coins.slice();
+              else attackMain = false;
+            }
             if (drt.coins.length > 0 && drt.def.kind === 'attack') followUp = () => { if (main.alive && !main.staggered && A.alive) executeAttack(s, main, drt, A, drt.coins.slice()); };
           } else attackMain = false;
         }
