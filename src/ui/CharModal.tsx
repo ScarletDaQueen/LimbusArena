@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { SINS, DAMAGE_TYPES, getChar } from '../engine';
+import { SkillIcon } from './Hud';
 import { Portrait } from './sprites';
 import type { CharacterDef, SkillDef, Unit } from '../engine';
 import { DMG_FR, SIN_COLOR, SIN_FR, headPct, resLabel, statusList } from './format';
@@ -38,43 +40,95 @@ export function SkillDetail({ sk, sp }: { sk: SkillDef; sp?: number }) {
   );
 }
 
+const FLAG_EFFECTS: { flag: string; name: string; desc: string; kind: string }[] = [
+  { flag: 'overheat', name: 'Overheat', desc: "L'Eye of Precognition est éteint : +3 Offense, −3 Defense, plus de Precognition.", kind: 'debuff' },
+  { flag: 'super', name: 'Super', desc: 'Forme transformée active (stats et compétences améliorées).', kind: 'buff' },
+  { flag: 'disgrace', name: 'Shin - Disgrace', desc: 'État de disgrâce : bonus de Haste et de dégâts.', kind: 'buff' },
+];
+
+/** Fiche de personnage façon Limbus : stats, résistances, buffs/debuffs, compétences et passifs dépliables. */
 export function CharModal({ def, unit, onClose }: { def: CharacterDef; unit?: Unit; onClose: () => void }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const toggle = (k: string) => setOpen((o) => (o === k ? null : k));
+  const sts = unit ? statusList(unit) : [];
+  const flagFx = unit ? FLAG_EFFECTS.filter((f) => unit.flags[f.flag]) : [];
+  const shield = Math.max(0, Math.round(unit?.statuses['shield']?.potency ?? 0));
+  const maxHp = unit?.maxHp ?? def.hp;
+  const nextThr = unit ? def.staggerThresholds.filter((_, k) => !unit.staggerBroken.includes(k)).map((t) => t + unit.thresholdBonus)[0] : def.staggerThresholds[0];
+  const staggerAt = nextThr !== undefined ? Math.floor((maxHp * nextThr) / 100) : null;
+  const skills = def.skills.filter((s) => s.slot !== 'hidden');
   return (
     <div className="modal-back" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} style={{ ['--accent' as string]: def.color }}>
-        <button className="close" onClick={onClose}>✕</button>
-        <div className="modal-head">
-          <Portrait def={def} size="xl" />
-          <div>
-            <h2>{def.name}</h2>
-            <p className="muted">{def.title} — {def.franchise}</p>
-            <p className="muted small">{def.official ? 'Identité officielle Limbus Company' : 'Création originale'} · source : {def.source.startsWith('http') ? <a href={def.source} target="_blank" rel="noreferrer">Prydwen</a> : def.source}</p>
+      <div className="im" onClick={(e) => e.stopPropagation()} style={{ ['--accent' as string]: def.color }}>
+        <button className="im-close" onClick={onClose}>✕</button>
+        <div className="im-head">
+          <Portrait def={def} unit={unit} size="xl" className="im-portrait" />
+          <div className="im-id">
+            <h2>{def.title}</h2>
+            <div className="im-sub">{def.name} · {def.franchise}{unit ? ` · ${unit.owner === 0 ? 'J1' : 'J2'}` : ''}</div>
+            <div className="im-stats">
+              <div><span>HP</span><b>{unit ? `${unit.hp} / ${unit.maxHp}` : def.hp}</b></div>
+              <div><span>Sanity</span><b>{unit ? unit.sp : 0}</b></div>
+              <div><span>Shield</span><b>{shield}</b></div>
+              <div><span>Speed</span><b>{unit ? unit.speed : `${def.speed[0]}–${def.speed[1]}`}</b></div>
+              <div><span>Defense Lv</span><b>{def.defense}</b></div>
+              <div><span>Stagger at</span><b>{staggerAt !== null ? `${staggerAt} HP` : '—'}</b></div>
+            </div>
           </div>
         </div>
-        <p>{def.description}</p>
-        <div className="stat-grid">
-          <div><span>PV</span><b>{unit ? `${unit.hp}/${unit.maxHp}` : def.hp}</b></div>
-          <div><span>Speed</span><b>{def.speed[0]}–{def.speed[1]}</b></div>
-          <div><span>Défense</span><b>{def.defense}</b></div>
-          <div><span>Offense</span><b>{def.offense}</b></div>
-          <div><span>Stagger</span><b>{def.staggerThresholds.length ? def.staggerThresholds.map((t) => `${t}%`).join(' / ') : '—'}</b></div>
-          {unit && <div><span>Sanity</span><b>{unit.sp}</b></div>}
-        </div>
-        <h3>Résistances</h3>
-        <div className="res-row">
-          {DAMAGE_TYPES.map((t) => { const r = resLabel(def.res[t]); return <span key={t} className={`res ${r.cls}`}>{DMG_FR[t]} : {r.label}</span>; })}
+        <h3 className="im-h">Résistances</h3>
+        <div className="im-res">
+          {DAMAGE_TYPES.map((t) => { const r = resLabel(def.res[t]); return <div key={t} className={`im-r ${r.cls}`}><span>{DMG_FR[t]}</span><b>{r.label}</b></div>; })}
         </div>
         <div className="res-row">
           {SINS.map((s) => { const r = resLabel(def.sinRes[s]); return <span key={s} className={`res ${r.cls}`} style={{ borderColor: SIN_COLOR[s] }}>{SIN_FR[s]} : {r.label}</span>; })}
         </div>
-        {unit && statusList(unit).length > 0 && (<><h3>Statuts actifs</h3><div className="status-row">{statusList(unit).map((s) => <span key={s.id + s.next} className={`badge ${s.kind}`} title={s.desc}>{s.name} {s.text}{s.next ? ' ⏭' : ''}</span>)}</div></>)}
-        {def.resources.length > 0 && (<><h3>Jauges uniques</h3>{def.resources.map((r) => <p key={r.key} className="small"><b style={{ color: r.color }}>{r.label}</b> (max {r.max}){unit ? ` — actuel : ${unit.res[r.key] ?? 0}` : ''} — {r.desc}</p>)}</>)}
-        <h3>Passifs</h3>
-        {def.passives.map((p) => <p key={p.id} className="small"><b>{p.name}</b> — {p.description}</p>)}
-        <h3>Compétences</h3>
-        {def.skills.filter((s) => s.slot !== 'hidden').map((s) => <SkillDetail key={s.id} sk={s} sp={unit?.sp} />)}
-        {def.notes && def.notes.length > 0 && (<><h3>Notes d’adaptation</h3><ul className="small">{def.notes.map((n, i) => <li key={i}>{n}</li>)}</ul></>)}
-        {def.statuses && def.statuses.length > 0 && (<><h3>Statuts uniques</h3>{def.statuses.map((s) => <p key={s.id} className="small"><b>{s.name}</b> — {s.desc}</p>)}</>)}
+        <div className="im-cols">
+          <div className="im-col">
+            <h3 className="im-h">Buffs &amp; debuffs</h3>
+            {sts.length === 0 && flagFx.length === 0 && <p className="muted small">Aucun buff ni debuff.</p>}
+            {flagFx.map((f) => <div key={f.flag} className={`im-st ${f.kind}`}><b>{f.name}</b><small>{f.desc}</small></div>)}
+            {sts.map((s) => <div key={s.id + s.next} className={`im-st ${s.kind}`}><b>{s.name} <em>{s.text}{s.next ? ' · prochain tour' : ''}</em></b><small>{s.desc}</small></div>)}
+            {def.resources.length > 0 && (<>
+              <h3 className="im-h">Jauges uniques</h3>
+              {def.resources.map((r) => <div key={r.key} className="im-st"><b style={{ color: r.color }}>{r.label} <em>{unit ? `${unit.res[r.key] ?? 0}/${r.max}` : `max ${r.max}`}</em></b><small>{r.desc}</small></div>)}
+            </>)}
+            {def.statuses && def.statuses.length > 0 && (<>
+              <h3 className="im-h">Statuts uniques</h3>
+              {def.statuses.map((s) => <div key={s.id} className="im-st"><b>{s.name}</b><small>{s.desc}</small></div>)}
+            </>)}
+          </div>
+          <div className="im-col">
+            <h3 className="im-h">Compétences</h3>
+            {skills.map((s) => (
+              <div key={s.id} className={`im-row ${open === s.id ? 'open' : ''}`}>
+                <button className="im-rowbtn" onClick={() => toggle(s.id)}>
+                  <SkillIcon sk={s} size={46} count={false} />
+                  <span className="im-rt"><b>{s.name}</b>
+                    <small>{s.kind === 'evade' ? 'ESQUIVE' : DMG_FR[s.damageType].toUpperCase()} · {s.coins.length} PIÈCE{s.coins.length > 1 ? 'S' : ''} · {s.basePower} {s.coinPower >= 0 ? '+' : ''}{s.coinPower}{s.replaces ? ' · AMÉLIORÉE' : ''}</small></span>
+                  <span className="im-chev">{open === s.id ? '⌄' : '›'}</span>
+                </button>
+                {open === s.id && <SkillDetail sk={s} sp={unit?.sp} />}
+              </div>
+            ))}
+            <h3 className="im-h">Passifs</h3>
+            {def.passives.map((p) => (
+              <div key={p.id} className={`im-row ${open === 'p:' + p.id ? 'open' : ''}`}>
+                <button className="im-rowbtn" onClick={() => toggle('p:' + p.id)}>
+                  <span className="im-pico">P</span>
+                  <span className="im-rt"><b>{p.name}</b><small>PASSIF</small></span>
+                  <span className="im-chev">{open === 'p:' + p.id ? '⌄' : '›'}</span>
+                </button>
+                {open === 'p:' + p.id && <div className="skill-detail"><p className="sd-desc">{p.description}</p></div>}
+              </div>
+            ))}
+            {def.notes && def.notes.length > 0 && (<>
+              <h3 className="im-h">Notes d’adaptation</h3>
+              <ul className="small">{def.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
+            </>)}
+          </div>
+        </div>
+        <p className="muted small im-foot">{def.official ? 'Identité officielle Limbus Company' : 'Création originale'} · {def.source.startsWith('http') ? <a href={def.source} target="_blank" rel="noreferrer">Prydwen</a> : def.source}</p>
       </div>
     </div>
   );

@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
           const c = await sk.count(); if (!c) continue;
           await sk.nth(Math.floor(Math.random() * c)).click();
           const foes = p.locator('.hud-side.r .hud-unit:not(.dead)'); if (await foes.count()) await foes.first().click();
-          if (await p.locator('.modal-back:not(.result)').count()) await p.locator('.modal .close').click();
+          if (await p.locator('.im-close').count()) { if (!global.ms) { global.ms = 1; await p.waitForTimeout(300); await p.screenshot({ path: '/tmp/shots/8info.png' }); } await p.locator('.im-close').click(); }
         }
         if (!global.bs) { global.bs = 1; await p.screenshot({ path: '/tmp/shots/5battle.png' }); }
         const v = p.locator('.ready-btn'); if (await v.isEnabled()) { await v.click(); if (!global.rs) { global.rs = 1; await p.waitForTimeout(1700); await p.screenshot({ path: '/tmp/shots/7replay.png' }); } }
