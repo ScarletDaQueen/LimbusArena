@@ -12,19 +12,20 @@ const { chromium } = require('playwright');
     if (await p.locator('.team-col.enemy .char-card.clickable').count()) { await p.screenshot({ path: '/tmp/shots/3ban.png' }); await p.locator('.team-col.enemy .char-card.clickable').first().click(); continue; }
     if (await p.locator('text=COMMENCER LE COMBAT').count()) { await p.screenshot({ path: '/tmp/shots/4teams.png' }); await p.click('text=COMMENCER LE COMBAT'); continue; }
     if (await p.locator('.topbar').count()) {
-      await p.locator('.chip:has-text("Passer")').click().catch(()=>{});
-      if (await p.locator('.panel .plan-row').count()) {
-        const plans = p.locator('.plan');
-        const n = await plans.count();
+      if (global.rs) await p.locator('.chip:has-text("Passer")').click().catch(()=>{});
+      if (await p.locator('.hud-panel').count() && await p.locator('.ready-btn').count()) {
+        const panels = p.locator('.hud-panel:not(.off)');
+        const n = await panels.count();
         for (let k = 0; k < n; k++) {
-          await plans.nth(k).click();
-          const sk = p.locator('.skill-btn:not(.locked)');
-          const c = await sk.count(); await sk.nth(Math.floor(Math.random() * c)).click();
-          const foes = p.locator('.col.enemy .unit:not(.dead)'); if (await foes.count()) await foes.first().click();
+          await panels.nth(k).click();
+          const sk = panels.nth(k).locator('.sk-btn');
+          const c = await sk.count(); if (!c) continue;
+          await sk.nth(Math.floor(Math.random() * c)).click();
+          const foes = p.locator('.hud-side.r .hud-unit:not(.dead)'); if (await foes.count()) await foes.first().click();
           if (await p.locator('.modal-back:not(.result)').count()) await p.locator('.modal .close').click();
         }
         if (!global.bs) { global.bs = 1; await p.screenshot({ path: '/tmp/shots/5battle.png' }); }
-        const v = p.locator('text=VALIDER LE TOUR'); if (await v.isEnabled()) await v.click();
+        const v = p.locator('.ready-btn'); if (await v.isEnabled()) { await v.click(); if (!global.rs) { global.rs = 1; await p.waitForTimeout(1700); await p.screenshot({ path: '/tmp/shots/7replay.png' }); } }
       }
     }
   }

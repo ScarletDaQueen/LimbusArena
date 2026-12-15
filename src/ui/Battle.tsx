@@ -1,5 +1,6 @@
 import { CountBadge, Portrait, asset, coinImg } from './sprites';
 import { isMuted, playSfx, setMuted } from './sfx';
+import { FieldUnit, SkillIcon } from './Hud';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 const SpeedCtx = createContext(1);
@@ -474,6 +475,11 @@ export function BattleScreen({ h }: { h: Handle }) {
     if (battle.units.some((u) => u.alive && u.charId === 'yisang' && u.flags['prescriptTarget'])) playSfx('index');
   }, [rp, battle.turn]); // eslint-disable-line react-hooks/exhaustive-deps
   const [muted, setMutedState] = useState(isMuted());
+  const [previewUid, setPreviewUid] = useState<string | null>(null);
+  const [logOpen, setLogOpen] = useState(false);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const dieRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [arrows, setArrows] = useState<{ x1: number; y1: number; x2: number; y2: number }[]>([]);
   const stepOnce = () => setRp((r) => (r && r.i < r.events.length ? stepReplay(r) : null));
 
   const shown0: BattleState = rp && core.prevBattle ? core.prevBattle : battle;
@@ -561,7 +567,38 @@ export function BattleScreen({ h }: { h: Handle }) {
 
   const baseHist = (rp && core.prevBattle ? core.prevBattle.history : battle.history);
   const logLines = (rp ? baseHist.concat(rp.events.slice(0, rp.i)) : baseHist).filter((e) => detail || !DETAIL_KINDS.has(e.kind)).slice(-180);
-  const previewSkill = sel ? allSkills.find((s) => s.id === (preview ?? plan[sel.uid]?.skillId)) : null;
+  const _previewSkill = sel ? allSkills.find((s) => s.id === (preview ?? plan[sel.uid]?.skillId)) : null;
+  const previewSkill2 = previewUid && preview ? (() => { const pu = live.find((x) => x.uid === previewUid); return pu ? getChar(pu.charId).skills.find((k) => k.id === preview) ?? null : null; })() : null;
+  const planColorOf = (u: Unit): string | undefined => {
+    const sk = plan[u.uid] ? getChar(u.charId).skills.find((k) => k.id === plan[u.uid].skillId) : null;
+    return sk ? SIN_COLOR[sk.sin] : undefined;
+  };
+  const dropSkill = (a: Unit, sk: SkillDef, targetUid: string) => {
+    setSelected(a.uid);
+    setPreview(sk.id);
+    setPlan((p) => ({ ...p, [a.uid]: { skillId: sk.id, target: sk.target === 'single' ? targetUid : null } }));
+  };
+  // Flèches de ciblage : du dé de Speed de mon unité vers le dé de sa cible
+  useLayoutEffect(() => {
+    const compute = () => {
+      const f = fieldRef.current;
+      if (!f || rp || committed) { setArrows([]); return; }
+      const fb = f.getBoundingClientRect();
+      const ctr = (uid: string) => { const el = dieRefs.current[uid]; if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left - fb.left + r.width / 2, y: r.top - fb.top + r.height / 2 }; };
+      const out: { x1: number; y1: number; x2: number; y2: number }[] = [];
+      for (const a of actors) {
+        const pl = plan[a.uid]; if (!pl) continue;
+        const sk = getChar(a.charId).skills.find((k) => k.id === pl.skillId); if (!sk) continue;
+        const from = ctr(a.uid); if (!from) continue;
+        const tgts = sk.target === 'all' ? live.filter((x) => x.owner !== me && x.alive).map((x) => x.uid) : sk.target === 'single' && pl.target ? [pl.target] : [];
+        for (const t of tgts) { const to = ctr(t); if (to) out.push({ x1: from.x, y1: from.y, x2: to.x - 16 * Math.sign(to.x - from.x), y2: to.y }); }
+      }
+      setArrows(out);
+    };
+    compute();
+    window.addEventListener('resize', compute);
+    return () => window.removeEventListener('resize', compute);
+  }, [plan, rp, committed, battle.turn, live.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="battle">
@@ -570,78 +607,86 @@ export function BattleScreen({ h }: { h: Handle }) {
         <span className="muted small">{h.mode === 'training' ? 'Entraînement vs IA' : `Salon ${h.code} — ${h.peerPresent ? 'adversaire connecté' : 'adversaire déconnecté ⚠'}`}</span>
         <span className="grow" />
         <label className="chip" title="Afficher aussi les lancers de pièces, Speed, Sanity, statuts dans le journal"><input type="checkbox" checked={detail} onChange={(e) => setDetail(e.target.checked)} /> journal détaillé</label>
-        <span className="muted small">Animation</span>
         <button className="chip" title="Effets sonores" onClick={() => { setMuted(!muted); setMutedState(!muted); }}>{muted ? '🔇 Son coupé' : '🔊 Son'}</button>
+        <button className={`chip ${logOpen ? 'on' : ''}`} onClick={() => setLogOpen((v) => !v)}>📜 Journal</button>
         {rp && <button className={`chip ${paused ? 'on' : ''}`} onClick={() => setPaused((p) => !p)}>{paused ? '▶ Reprendre' : '⏸ Pause'}</button>}
         {rp && paused && <button className="chip" onClick={stepOnce}>⏭ Suivant</button>}
         {[1, 2, 4, 99].map((s) => <button key={s} className={`chip ${speed === s ? 'on' : ''}`} onClick={() => { setSpeed(s); setPaused(false); }}>{s === 99 ? 'Passer' : `×${s}`}</button>)}
         <button className="chip" onClick={() => { if (confirm('Abandonner la partie ?')) { core.forfeit(); h.session.flush(); } }}>Abandonner</button>
       </div>
-      <div className="arena">
-        <div className="col mine">
-          {myUnits.map((u) => <UnitCard upgraded={upgradesOf(u)} me={me} key={u.uid} u={u} view={view(u)} selected={selected === u.uid} targetable={false} acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} floats={floatsFor(u.uid)} role={roleOf(u.uid)} aim={aimOf(live.find((x) => x.uid === u.uid) ?? u)} incoming={incomingOf(u.uid)} />)}
+      <div className={`hud-field ${rp ? 'replay' : ''}`} ref={fieldRef}>
+        <div className="hud-bg" />
+        <div className="hud-side l">
+          {myUnits.map((u) => <FieldUnit key={u.uid} u={u} me={me} side="l" view={view(u)} selected={selected === u.uid} targetable={false} isTarget={false}
+            acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} planColor={planColorOf(u)} upgraded={upgradesOf(u)} floats={floatsFor(u.uid)} shield={shieldOf(u)} prescriptTarget={!!u.statuses['prescript_target']}
+            dieRef={(el) => { dieRefs.current[u.uid] = el; }} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} />)}
         </div>
-        <div className="center">
-          <SpeedCtx.Provider value={speed >= 8 ? 8 : speed}><Stage ev={rp ? rp.stage : null} battle={shown} me={me} /></SpeedCtx.Provider>
-          <div className="log" ref={logRef}>
-            {logLines.map((e, i) => <div key={i} className={`ll ${e.kind}`}>{e.text}</div>)}
-          </div>
-        </div>
-        <div className="col enemy">
+        <div className="hud-side r">
           {foes.map((u) => {
             const needT = !!sel && !rp && !committed && !!plan[sel.uid] && getChar(sel.charId).skills.find((s) => s.id === plan[sel.uid].skillId)?.target === 'single' && u.alive;
-            const isT = needT && sel && plan[sel.uid]?.target === u.uid;
-            return <div key={u.uid} className={isT ? 'is-target' : ''}><UnitCard upgraded={upgradesOf(u)} me={me} u={u} view={view(u)} selected={!!isT} targetable={needT} acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} floats={floatsFor(u.uid)} role={roleOf(u.uid)} incoming={incomingOf(u.uid)} /></div>;
+            const isT = !!(needT && sel && plan[sel.uid]?.target === u.uid);
+            const dragOK = !rp && !committed && u.alive;
+            return <FieldUnit key={u.uid} u={u} me={me} side="r" view={view(u)} selected={isT} targetable={needT || dragOK} aim={needT} isTarget={isT}
+              acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} upgraded={upgradesOf(u)} floats={floatsFor(u.uid)} shield={shieldOf(u)} prescriptTarget={!!u.statuses['prescript_target']}
+              dieRef={(el) => { dieRefs.current[u.uid] = el; }} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)}
+              onDropSkill={(e) => { const [au, sid] = e.dataTransfer.getData('text/plain').split('|'); const a = live.find((x) => x.uid === au); const sk = a && getChar(a.charId).skills.find((x) => x.id === sid); if (a && sk && dragOK) { dropSkill(a, sk, u.uid); } }} />;
           })}
         </div>
+        {!rp && arrows.length > 0 && (
+          <svg className="hud-arrows" width="100%" height="100%">
+            <defs><marker id="arrowhead" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ffd24d" /></marker></defs>
+            {arrows.map((a, i) => <path key={i} d={`M${a.x1} ${a.y1} Q${(a.x1 + a.x2) / 2} ${Math.min(a.y1, a.y2) - 70} ${a.x2} ${a.y2}`} fill="none" stroke="#ffd24d" strokeWidth="4" strokeLinecap="round" markerEnd="url(#arrowhead)" />)}
+          </svg>
+        )}
+        {rp && <div className="hud-stage"><SpeedCtx.Provider value={speed >= 8 ? 8 : speed}><Stage ev={rp.stage} battle={shown} me={me} /></SpeedCtx.Provider></div>}
+        {logOpen && <div className="hud-log log" ref={logRef}>{logLines.map((e, i) => <div key={i} className={`ll ${e.kind}`}>{e.text}</div>)}</div>}
       </div>
-      <div className="panel">
-        {rp ? <div className="muted">Résolution du tour… (clique sur « Passer » pour accélérer)</div>
-          : core.phase === 'over' ? null
-          : committed ? <div className="waiting">✔ Actions engagées (verrouillées par hash). {core.opponentCommitted() ? 'Résolution…' : 'En attente de l’adversaire…'}</div>
-          : (
-            <>
-              <div className="steps">
-                {(() => {
-                  const need = actors.find((u) => !plan[u.uid]);
-                  const needTarget = actors.find((u) => plan[u.uid] && getChar(u.charId).skills.find((x) => x.id === plan[u.uid].skillId)?.target === 'single' && !plan[u.uid].target);
-                  const step = !sel ? 1 : need && !plan[sel.uid] ? 2 : needTarget ? 3 : ready ? 4 : 2;
-                  const lab = ['Choisis un de tes personnages', 'Choisis sa compétence', 'Clique sur l’ENNEMI à cibler', 'Valide le tour'];
-                  return lab.map((l, i) => <span key={i} className={`step ${step === i + 1 ? 'now' : step > i + 1 ? 'done' : ''}`}>{i + 1}. {l}</span>);
-                })()}
-              </div>
-              <div className="plan-row">
-                {actors.map((u) => {
-                  const p = plan[u.uid];
-                  const sk = p ? getChar(u.charId).skills.find((s) => s.id === p.skillId) : null;
-                  const tg = p?.target ? live.find((x) => x.uid === p.target) : null;
-                  return <div key={u.uid} className={`plan ${selected === u.uid ? 'on' : ''}`} onClick={() => setSelected(u.uid)}><b>{getChar(u.charId).name}</b> {u.hand.map((x, i) => <span key={i} className={`tier t-${x}`} title="Carte de ta main ce tour">{x.toUpperCase()}</span>)} → {sk ? <>{sk.name}{tg ? <> sur <b>{getChar(tg.charId).name}</b></> : sk.target === 'all' ? ' (tous)' : ''}</> : <i>choisis une compétence</i>}</div>;
-                })}
-                <button className="btn" disabled={!ready} onClick={submit}>VALIDER LE TOUR</button>
-              </div>
-              {err && <div className="error">{err}</div>}
-              {sel && sel.owner === me ? (
-                <div className="skills-area">
-                  <div className="deck-line">Ta main : {sel.hand.map((x, i) => <b key={i} className={`tier t-${x}`}>{x.toUpperCase()}</b>)} <span className="muted small">— 2 choix par tour (+ garde/esquive toujours disponible). Deck de 8 cartes : 4 S1, 2 S2, 2 S3 ; il en reste {sel.deck.length}.</span></div>
-                  <div className="skill-list">
-                    {allSkills.map((s) => {
-                      const ok = skills.some((x) => x.id === s.id);
-                      const offTier = sel.hand.length > 0 && ['s1', 's2', 's3'].includes(s.slot) && !sel.hand.includes(s.slot) && !ok;
-                      return (
-                        <button key={s.id} className={`skill-btn ${plan[sel.uid]?.skillId === s.id ? 'picked' : ''} ${ok ? '' : 'locked'}`} style={{ borderLeftColor: SIN_COLOR[s.sin] }}
-                          onMouseEnter={() => setPreview(s.id)} onClick={() => (ok ? pickSkill(sel, s) : setPreview(s.id))}>
-                          <b>{sel.charId === 'yisang' && ['s1', 's2', 's3'].includes(s.slot) && <img className="idx-mini" src={asset('ui/index.png')} alt="Prescript" title="Compétence marquée : exécute le Prescript (Grace of the Prescript) si elle frappe la cible désignée" />}{s.name}</b>
-                          <span>{s.coins.length}× · BP {s.basePower} · {s.coinPower >= 0 ? '+' : ''}{s.coinPower}{s.unclashable ? ' · Unclashable' : ''}</span>
-                          {!ok && <em>{offTier ? `pas dans ta main ce tour (main : ${sel.hand.map((x) => x.toUpperCase()).join(' + ')})` : `indisponible${s.conditionText ? ` — ${s.conditionText}` : ''}`}</em>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {previewSkill && <SkillDetail sk={previewSkill} sp={sel.sp} />}
+      <div className="hud-bottom">
+        {myUnits.map((u) => {
+          const lu = live.find((x) => x.uid === u.uid) ?? u;
+          const can = !rp && !committed && lu.alive && canAct(lu);
+          const av = can ? getAvailableSkills(battle, lu) : [];
+          const list = getChar(lu.charId).skills.filter((s) => s.slot !== 'hidden' && av.some((x) => x.id === s.id));
+          const atk = list.filter((s) => s.kind !== 'evade');
+          const dfn = list.filter((s) => s.kind === 'evade');
+          const pk = plan[lu.uid]?.skillId;
+          const icon = (s: SkillDef) => (
+            <button key={s.id} className={`sk-btn ${pk === s.id ? 'picked' : ''}`} draggable={can} title={s.name}
+              onDragStart={(e) => { e.dataTransfer.setData('text/plain', `${lu.uid}|${s.id}`); setSelected(lu.uid); pickSkill(lu, s); }}
+              onMouseEnter={() => { setPreview(s.id); setPreviewUid(lu.uid); }} onMouseLeave={() => setPreviewUid(null)}
+              onClick={() => { setSelected(lu.uid); pickSkill(lu, s); }}>
+              <SkillIcon sk={s} picked={pk === s.id} />
+              <span className="sk-name">{lu.charId === 'yisang' && ['s1', 's2', 's3'].includes(s.slot) && <img className="idx-mini" src={asset('ui/index.png')} alt="" />}{s.name.split(' — ')[0]}</span>
+            </button>
+          );
+          return (
+            <div key={u.uid} className={`hud-panel ${selected === u.uid ? 'sel' : ''} ${can ? '' : 'off'}`} onClick={() => can && setSelected(u.uid)} style={{ ['--accent' as string]: getChar(u.charId).color }}>
+              <div className="hp-title">{getChar(u.charId).name.toUpperCase()} <small>{getChar(u.charId).title}</small>{!lu.alive ? ' ☠' : lu.staggered ? ' — STAGGER' : ''}
+                {can && lu.hand.length > 0 && <span className="hand">{lu.hand.map((x, i) => <b key={i} className={`tier t-${x}`}>{x.toUpperCase()}</b>)}</span>}</div>
+              {can ? (
+                <div className="sk-row">
+                  {atk.map(icon)}
+                  {dfn.length > 0 && <i className="sk-sep" />}
+                  {dfn.map(icon)}
                 </div>
-              ) : <div className="muted">Sélectionne un de tes personnages, choisis sa compétence puis clique sur un ennemi pour le cibler.</div>}
-            </>
-          )}
+              ) : <div className="muted small sk-off">{rp ? 'Résolution…' : committed ? 'Verrouillé' : lu.alive ? 'Ne peut pas agir' : 'K.O.'}</div>}
+            </div>
+          );
+        })}
+        <div className="hud-turn">
+          <div className="turn-lab">TOUR {shown.turn}</div>
+          {rp ? <div className="muted small">Résolution du tour…<br />« Passer » pour accélérer</div>
+            : core.phase === 'over' ? null
+            : committed ? <div className="waiting small">✔ Verrouillé.<br />{core.opponentCommitted() ? 'Résolution…' : 'En attente de l’adversaire…'}</div>
+            : (
+              <>
+                <button className="btn ready-btn" disabled={!ready} onClick={submit}>PRÊT</button>
+                <div className="hint">{ready ? 'Valide ton tour.' : 'Choisis une compétence par personnage : glisse-la sur un ennemi (ou clique-la puis clique l’ennemi). Les défenses n’ont pas de cible.'}</div>
+                {err && <div className="error">{err}</div>}
+              </>
+            )}
+        </div>
+        {previewUid && previewSkill2 && <div className="hud-detail"><SkillDetail sk={previewSkill2} sp={live.find((x) => x.uid === previewUid)?.sp} /></div>}
       </div>
       {info && (() => { const [cid, uid] = info.split('|'); return <CharModal def={getChar(cid)} unit={uid ? live.find((x) => x.uid === uid) : undefined} onClose={() => setInfo(null)} />; })()}
       {core.phase === 'over' && !rp && <ResultScreen h={h} />}

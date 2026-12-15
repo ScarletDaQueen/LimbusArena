@@ -1,0 +1,121 @@
+import { useState } from 'react';
+import type { DragEvent, ReactNode } from 'react';
+import { CountBadge, Portrait, asset } from './sprites';
+import { SIN_COLOR, statusList } from './format';
+import { getChar } from '../engine';
+import type { SkillDef, Unit } from '../engine';
+
+// =====================================================================
+//  HUD façon Limbus : icônes de compétences, unités sur le champ de bataille
+// =====================================================================
+
+/** Glyphes génériques (utilisés tant qu'aucune image de compétence n'est fournie dans public/skills/<id>.png). */
+function Glyph({ sk }: { sk: SkillDef }) {
+  const c = '#fff';
+  if (sk.kind === 'evade') {
+    return <path d="M50 14 L82 26 V50 C82 68 68 80 50 88 C32 80 18 68 18 50 V26 Z" fill="none" stroke={c} strokeWidth="6" strokeLinejoin="round" />;
+  }
+  if (sk.damageType === 'pierce') {
+    return <g stroke={c} strokeWidth="6" strokeLinecap="round" fill="none"><path d="M24 76 L74 26" /><path d="M56 24 H76 V44" /><path d="M20 80 L30 70" /></g>;
+  }
+  if (sk.damageType === 'blunt') {
+    return <g fill="none" stroke={c} strokeWidth="6" strokeLinejoin="round"><path d="M30 44 H62 V72 H30 Z" /><path d="M36 44 V30 H68 V58 H62" /></g>;
+  }
+  return <g stroke={c} strokeWidth="6" strokeLinecap="round" fill="none"><path d="M22 76 L76 22" /><path d="M32 82 L84 30" opacity=".6" /><path d="M14 66 L66 14" opacity=".6" /></g>;
+}
+
+const SLOT_LABEL: Record<string, string> = { s1: 'I', s2: 'II', s3: 'III', def: 'DEF', ex: 'EX' };
+
+export function SkillIcon({ sk, size = 62, picked, locked, count = true }: { sk: SkillDef; size?: number; picked?: boolean; locked?: boolean; count?: boolean }) {
+  const [bad, setBad] = useState(false);
+  const color = SIN_COLOR[sk.sin];
+  return (
+    <div className={`sk-icon ${picked ? 'picked' : ''} ${locked ? 'locked' : ''}`} style={{ ['--c' as string]: color, width: size, height: size }}>
+      <div className="sk-ring" />
+      <div className="sk-inner">
+        {!bad && <img src={asset(`skills/${sk.id}.png`)} alt="" draggable={false} onError={() => setBad(true)} />}
+        {bad && <svg viewBox="0 0 100 100"><Glyph sk={sk} /></svg>}
+      </div>
+      {count && sk.coins.length > 0 && <CountBadge n={sk.coins.length} className="sk-count" />}
+      {sk.slot !== 'hidden' && <span className="sk-slot">{SLOT_LABEL[sk.slot] ?? sk.slot.toUpperCase()}</span>}
+    </div>
+  );
+}
+
+export interface FieldUnitProps {
+  u: Unit; me: number; side: 'l' | 'r';
+  view: { hp: number; sp: number; dead: boolean; stag: boolean };
+  selected: boolean; targetable: boolean; aim?: boolean; isTarget: boolean; acting: boolean;
+  planColor?: string; upgraded?: SkillDef[]; floats: { key: string; text: string; cls: string }[];
+  shield: number; prescriptTarget: boolean;
+  dieRef: (el: HTMLElement | null) => void;
+  onClick: () => void; onInfo: () => void;
+  onDropSkill?: (e: DragEvent) => void;
+  children?: ReactNode;
+}
+
+export function FieldUnit(p: FieldUnitProps) {
+  const { u, view, side } = p;
+  const d = getChar(u.charId);
+  const hpPct = Math.max(0, (view.hp / u.maxHp) * 100);
+  const sts = statusList(u);
+  const mine = u.owner === p.me;
+  const [over, setOver] = useState(false);
+  return (
+    <div
+      className={`hud-unit ${side} ${mine ? 'mine' : 'enemy'} ${view.dead ? 'dead' : ''} ${view.stag ? 'stagger' : ''} ${p.selected ? 'selected' : ''} ${p.targetable ? 'targetable' : ''} ${p.isTarget ? 'is-target' : ''} ${p.acting ? 'acting' : ''} ${over ? 'drop-over' : ''}`}
+      style={{ ['--accent' as string]: d.color }}
+      onClick={p.onClick}
+      onDragOver={p.onDropSkill && p.targetable ? (e) => { e.preventDefault(); setOver(true); } : undefined}
+      onDragLeave={() => setOver(false)}
+      onDrop={p.onDropSkill ? (e) => { setOver(false); p.onDropSkill?.(e); } : undefined}
+    >
+      <div className="floats">{p.floats.map((f) => <span key={f.key} className={`float ${f.cls}`}>{f.text}</span>)}</div>
+      <div className="die-row">
+        <div className="die" ref={p.dieRef} style={{ ['--dc' as string]: p.planColor ?? (mine ? '#caa84a' : '#8e5bd6') }} title={`Speed ${u.speed}`}>
+          <div className="die-in"><Portrait def={d} unit={u} size="sm" bare className="die-face" /></div>
+          <b className="die-spd">{u.speed}</b>
+        </div>
+      </div>
+      {(p.aim || p.isTarget) && <div className="aim-tag">{p.isTarget ? '🎯 CIBLE' : 'CLIQUE POUR CIBLER'}</div>}
+      <div className="sprite-wrap">
+        {p.prescriptTarget && <img className="idx-badge" src={asset('ui/index.png')} alt="Prescript" title="Cible du Prescript de Yi Sang ce tour" draggable={false} />}
+        {p.shield > 0 && <div className="hud-shield" title="Shield"><b>🛡 {p.shield}</b></div>}
+        <Portrait def={d} unit={u} pose={p.acting ? 'attack' : 'idle'} flip={u.owner !== p.me} size="xl" bare className="hud-sprite" />
+        <div className="hud-shadow" />
+      </div>
+      <div className="hud-bars">
+        <div className="hp-pill" title="Barre blanche = seuil de Stagger : en dessous, l'unité est sonnée.">
+          <i style={{ width: `${hpPct}%` }} />
+          {p.shield > 0 && <em className="shield-seg" style={{ width: `${Math.min(100, (p.shield / u.maxHp) * 100)}%` }} />}
+          {d.staggerThresholds.map((t, k) => (u.staggerBroken.includes(k) ? null : <b key={k} className="thr" style={{ left: `${Math.min(100, t + u.thresholdBonus)}%` }} title={`Seuil de Stagger : ${t + u.thresholdBonus} % PV`} />))}
+          <span>{view.hp}/{u.maxHp} HP</span>
+        </div>
+        <div className={`sp-box ${view.sp < 0 ? 'neg' : ''}`} title="Sanity">{view.sp}</div>
+        <button className="hud-info" onClick={(e) => { e.stopPropagation(); p.onInfo(); }} title="Stats, résistances et compétences">ⓘ</button>
+      </div>
+      <div className="hud-name">{d.name}{u.flags['super'] ? ' ✦SUPER' : ''}</div>
+      {d.resources.length > 0 && (
+        <div className="hud-res">
+          {d.resources.map((r) => {
+            const v = u.res[r.key] ?? 0;
+            return r.max <= 9
+              ? <div key={r.key} className="gauge pips" title={`${r.label} — ${r.desc}`}><span>{r.label}</span>{Array.from({ length: r.max }, (_, i) => <em key={i} className={i < v ? 'on' : ''} style={i < v ? { background: r.color } : undefined} />)}</div>
+              : <div key={r.key} className="gauge" title={`${r.label} — ${r.desc}`}><span>{r.label} {v}/{r.max}</span><div className="mini"><i style={{ width: `${(v / r.max) * 100}%`, background: r.color }} /></div></div>;
+          })}
+        </div>
+      )}
+      <div className="hud-status">
+        {view.stag && <span className="badge debuff">STAGGER</span>}
+        {u.invulnerable && <span className="badge buff">INVULNÉRABLE</span>}
+        {sts.map((s) => <span key={s.id + s.next} className={`badge ${s.kind} ${s.next ? 'next' : ''}`} title={`${s.desc}${s.next ? ' — au prochain tour' : ''}`}>{s.name} {s.text}{s.next ? ' ⏭' : ''}</span>)}
+      </div>
+      {p.upgraded && p.upgraded.length > 0 && !view.dead && (
+        <div className="upgraded-line" title="Version améliorée de la S3 : disponible ce tour">
+          {p.upgraded.map((k) => <span key={k.id} className="upg" style={{ borderColor: SIN_COLOR[k.sin] }} title={k.description}>★ {k.slot.toUpperCase()} améliorée : <b>{k.name.split(' — ')[0]}</b> · {k.coins.length}×</span>)}
+        </div>
+      )}
+      {p.children}
+    </div>
+  );
+}
