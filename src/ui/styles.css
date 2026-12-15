@@ -610,3 +610,35 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .die-in svg.die-sk{padding:6px;background:#15110f}
 .die:has(.die-empty){background:none;clip-path:none;filter:drop-shadow(0 2px 6px #000)}
 .die-empty{width:58px;height:58px;object-fit:contain}
+
+/* =====================================================================
+   Écran de chargement
+   ===================================================================== */
+.ldr{position:fixed;inset:0;z-index:1000;background:#150805;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .7s ease;cursor:default}
+.ldr.ready{cursor:pointer}
+.ldr.out{opacity:0;pointer-events:none}
+.ldr-bg{position:absolute;inset:0;background-size:cover;background-position:center bottom;animation:ldrbg 20s ease-in-out infinite alternate}
+@keyframes ldrbg{from{transform:scale(1.03)}to{transform:scale(1.12) translateX(-1.5%)}}
+.ldr-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0000 25%,#000b 100%)}
+.ldr-title{position:absolute;top:6vh;margin:0;font:900 clamp(20px,4vw,44px) Georgia,serif;letter-spacing:.14em;color:#fff3df;text-shadow:0 0 18px #ff6a1a,0 3px 0 #000;text-align:center}
+.ldr-title span{color:#ffb347}
+.ldr-spin{position:relative;width:clamp(110px,22vh,200px);height:clamp(110px,22vh,200px);margin-bottom:2vh;filter:drop-shadow(0 6px 14px #000)}
+.ldr-spin img{width:100%;height:100%;object-fit:contain;animation:ldrspin 2.4s linear infinite}
+@keyframes ldrspin{to{transform:rotate(360deg)}}
+.ldr-lab{position:relative;font:800 clamp(13px,1.8vw,18px) Inter,sans-serif;letter-spacing:.3em;color:#ffe2b5;text-shadow:0 2px 6px #000;margin-bottom:calc(16vh + 20px)}
+.ldr.ready .ldr-lab{animation:ldrpulse 1.2s ease-in-out infinite}
+@keyframes ldrpulse{50%{opacity:.45}}
+.ldr-run{position:absolute;left:12%;right:12%;bottom:9vh;height:14px}
+.ldr-track{position:absolute;inset:0;background:#0009;border:2px solid #d8b25a;border-radius:8px;overflow:hidden;box-shadow:0 0 16px #000}
+/* la barre se remplit de DROITE à GAUCHE */
+.ldr-track i{position:absolute;right:0;top:0;bottom:0;background:linear-gradient(270deg,#ff7a1a,#ffd24d);box-shadow:0 0 12px #ff8a2a}
+.ldr-chase{position:absolute;bottom:6px;width:0;height:0}
+.ldr-chase img{position:absolute;bottom:0;transform-origin:50% 100%;image-rendering:auto;filter:drop-shadow(0 4px 6px #000a)}
+/* les deux sprites regardent à droite : on les retourne pour courir vers la gauche */
+.ldr-yi{height:clamp(90px,17vh,150px);left:-6vh;animation:ldrrunA .42s ease-in-out infinite}
+.ldr-ryo{height:clamp(85px,16vh,140px);left:clamp(70px,13vw,200px);animation:ldrrunB .42s ease-in-out infinite;animation-delay:-.14s}
+@keyframes ldrrunA{0%,100%{transform:scaleX(-1) translateY(0) rotate(-2deg)}50%{transform:scaleX(-1) translateY(-14px) rotate(2deg)}}
+@keyframes ldrrunB{0%,100%{transform:scaleX(-1) translateY(0) rotate(-3deg)}50%{transform:scaleX(-1) translateY(-18px) rotate(3deg)}}
+.ldr-enter{position:absolute;bottom:3vh;font:800 14px Inter,sans-serif;letter-spacing:.3em;color:#ffd24d;text-shadow:0 0 8px #000}
+@media(prefers-reduced-motion:reduce){.ldr-bg,.ldr-spin img,.ldr-yi,.ldr-ryo{animation:none}}
+.ldr-vol{position:absolute;top:12px;right:12px;z-index:2}

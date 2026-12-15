@@ -55,6 +55,11 @@ function load(name: Sfx): Promise<void> {
     .catch(() => { delete loading[name]; }));
 }
 
+/** Décode tous les effets (sans geste de l'utilisateur) : sert à l'écran de chargement. */
+export function preloadSfx(): Promise<void> {
+  return Promise.all((Object.keys(FILES) as Sfx[]).map(load)).then(() => undefined);
+}
+
 /** Précharge les sons et débloque l'audio : à appeler après un geste de l'utilisateur. */
 export function unlockSfx(): void {
   const c = context();

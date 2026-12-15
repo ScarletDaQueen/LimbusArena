@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
   const errs = []; p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto('http://localhost:4173/'); await p.screenshot({ path: '/tmp/shots/1menu.png' });
+  await p.goto('http://localhost:4173/'); await p.waitForTimeout(1200); await p.screenshot({ path: '/tmp/shots/0loading.png' }); await p.waitForSelector('.ldr.ready', { timeout: 30000 }); await p.click('.ldr'); await p.waitForSelector('.ldr', { state: 'detached', timeout: 5000 }); await p.screenshot({ path: '/tmp/shots/1menu.png' });
   await p.click('text=Entraînement hors ligne');
   let shot = 0;
   for (let i = 0; i < 400; i++) {

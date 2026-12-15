@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CharIndex } from './Index';
 import { Volume } from './Volume';
+import { Loader } from './Loader';
 import './music';
 import { BattleScreen } from './Battle';
 import { DraftScreen, TeamsReveal } from './Draft';
@@ -40,7 +41,7 @@ function useVersionCheck(): string | null {
 
 const SoundToggle = () => <Volume className="snd-toggle" />;
 
-export function App() {
+function AppInner() {
   const newer = useVersionCheck();
   const [h, setH] = useState<Handle | null>(null);
   const [busy, setBusy] = useState(false);
@@ -139,4 +140,9 @@ export function App() {
       {body}
     </div>
   );
+}
+
+export function App() {
+  const [booting, setBooting] = useState(true);
+  return <><AppInner />{booting && <Loader onEnter={() => setBooting(false)} />}</>;
 }
