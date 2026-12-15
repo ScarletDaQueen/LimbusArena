@@ -476,6 +476,14 @@ export function BattleScreen({ h }: { h: Handle }) {
   }, [rp, battle.turn]); // eslint-disable-line react-hooks/exhaustive-deps
   const [muted, setMutedState] = useState(isMuted());
   const [previewUid, setPreviewUid] = useState<string | null>(null);
+  const [chain, setChain] = useState<{ x: number; y: number; mx: number; my: number } | null>(null);
+  useEffect(() => {
+    if (!chain) return;
+    const mv = (e: globalThis.DragEvent) => { if (e.clientX || e.clientY) setChain((c) => (c ? { ...c, mx: e.clientX, my: e.clientY } : c)); };
+    const end = () => setChain(null);
+    document.addEventListener('dragover', mv); document.addEventListener('dragend', end); document.addEventListener('drop', end);
+    return () => { document.removeEventListener('dragover', mv); document.removeEventListener('dragend', end); document.removeEventListener('drop', end); };
+  }, [chain !== null]);
   const [logOpen, setLogOpen] = useState(false);
   const fieldRef = useRef<HTMLDivElement>(null);
   const dieRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -654,7 +662,7 @@ export function BattleScreen({ h }: { h: Handle }) {
           const pk = plan[lu.uid]?.skillId;
           const icon = (s: SkillDef) => (
             <button key={s.id} className={`sk-btn ${pk === s.id ? 'picked' : ''}`} draggable={can} title={s.name}
-              onDragStart={(e) => { e.dataTransfer.setData('text/plain', `${lu.uid}|${s.id}`); setSelected(lu.uid); pickSkill(lu, s); }}
+              onDragStart={(e) => { e.dataTransfer.setData('text/plain', `${lu.uid}|${s.id}`); const gh = document.createElement('canvas'); gh.width = gh.height = 1; e.dataTransfer.setDragImage(gh, 0, 0); const rc = (e.currentTarget.querySelector('.sk-icon') ?? e.currentTarget).getBoundingClientRect(); setChain({ x: rc.left + rc.width / 2, y: rc.top + rc.height / 2, mx: e.clientX, my: e.clientY }); setSelected(lu.uid); pickSkill(lu, s); }}
               onMouseEnter={() => { setPreview(s.id); setPreviewUid(lu.uid); }} onMouseLeave={() => setPreviewUid(null)}
               onClick={() => { setSelected(lu.uid); pickSkill(lu, s); }}>
               <SkillIcon sk={s} picked={pk === s.id} />
@@ -690,6 +698,13 @@ export function BattleScreen({ h }: { h: Handle }) {
         </div>
         {previewUid && previewSkill2 && <div className="hud-detail"><SkillDetail sk={previewSkill2} sp={live.find((x) => x.uid === previewUid)?.sp} /></div>}
       </div>
+      {chain && (() => {
+        const dx = chain.mx - chain.x, dy = chain.my - chain.y; const len = Math.hypot(dx, dy);
+        if (len < 12) return null;
+        const ang = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
+        return <img className="drag-chain" src={asset('ui/chain.png')} alt="" draggable={false}
+          style={{ left: chain.x, top: chain.y, height: len, transform: `translateX(-50%) rotate(${ang}deg)` }} />;
+      })()}
       {info && (() => { const [cid, uid] = info.split('|'); return <CharModal def={getChar(cid)} unit={uid ? live.find((x) => x.uid === uid) : undefined} onClose={() => setInfo(null)} />; })()}
       {core.phase === 'over' && !rp && <ResultScreen h={h} />}
     </div>
