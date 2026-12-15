@@ -320,7 +320,7 @@ export function executeAttack(s: BattleState, attacker: Unit, rt: SkillRuntime, 
     if (head) headsPower += cp;
     const power = Math.max(0, skillBasePower(attacker, rt, false) + headsPower);
     pushEvent(s, 'coin', `${nameOf(attacker)} — Coin ${coin.index + 1}${coin.unbreakable ? ' (Unbreakable)' : ''} : ${head ? 'HEAD' : 'TAILS'} (puissance ${power})`, {
-      uid: attacker.uid, coin: coin.index, head, power, unbreakable: coin.unbreakable, target: target.uid, sp: attacker.sp, skill: rt.def.id, all: !!rt.def.allAtOnce, aoe: rt.hitsAll,
+      uid: attacker.uid, coin: coin.index, head, power, unbreakable: coin.unbreakable, target: target.uid, sp: attacker.sp, skill: rt.def.id, all: !!rt.def.allAtOnce, aoe: rt.hitsAll, cp,
     });
     const cx = makeCtx(s, attacker, { target, sk: rt, coin, head, attacking: true });
     if (head) coin.def.onHead?.(cx);

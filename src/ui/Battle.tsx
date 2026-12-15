@@ -261,7 +261,12 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
           </div>
         )}
         {f.tag && <div className="tag"><span>{f.tag}</span></div>}
-        {f.power !== undefined && (f.steps ? <PowerBadge base={f.base ?? 0} steps={f.steps} cp={f.cp} /> : <div className={`badge ${f.reveal ? 'reveal' : ''}`}><b>{String(f.power)}</b></div>)}
+        {f.power !== undefined && (f.steps ? <PowerBadge base={f.base ?? 0} steps={f.steps} cp={f.cp} /> : (
+          <div className="badge-wrap">
+            {f.cp !== undefined && f.cp > 0 && <small className="cp">+{f.cp}</small>}
+            <div className={`badge ${f.reveal ? 'reveal' : ''}`}><b>{String(f.power)}</b></div>
+          </div>
+        ))}
         {shieldOf(f.u) > 0 && <div className="shield-fx" title="Shield"><b>🛡 {shieldOf(f.u)}</b></div>}
         <Portrait def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
         {(
@@ -371,7 +376,7 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
       const pending = !all && gi !== undefined && curI !== undefined && gi > curI;
       return { head: pending ? null : Boolean(g.head), unb: Boolean(g.unbreakable), done, cur: !all && g === cur };
     });
-    const A = mk(au, { count: group.length, color: colorOf(au, d.skill), skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 0, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true });
+    const A = mk(au, { pips: group.length, unb: group.map((g) => Boolean(g.unbreakable)), cp: typeof cur.cp === 'number' ? (cur.cp as number) : undefined, color: colorOf(au, d.skill), skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 0, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true });
     const hasT = tu && tu.uid !== au?.uid;
     const T = hasT ? mk(tu, { anim: cur.head ? 'struck-hard' : 'struck-soft', dmg: typeof d.dmg === 'number' && d.dmg > 0 ? (d.dmg as number) : undefined, dmgKey: curI }) : null;
     const aoeT = d.aoeTargets as { uid: string; head: boolean; dmg?: number }[] | undefined;
