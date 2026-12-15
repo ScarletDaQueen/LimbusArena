@@ -26,7 +26,7 @@ interface Replay {
 
 // Durées (ms) à vitesse ×1 : volontairement lentes pour pouvoir lire. Les événements mineurs ne retardent presque pas.
 const DUR: Partial<Record<BattleEvent['kind'], number>> = {
-  turn: 700, speed: 0, skill: 1000, clash: 1500, clashRound: 2200, coin: 800, damage: 700, status: 450, sanity: 0, heal: 700, stagger: 2000,
+  turn: 700, speed: 0, skill: 1000, clash: 1500, clashRound: 2200, coin: 1000, damage: 700, status: 450, sanity: 0, heal: 700, stagger: 2000,
   death: 2400, transform: 3600, ultimate: 3000, resonance: 1400, info: 0, revive: 3000, win: 2000,
 };
 const STAGE_KINDS = new Set<BattleEvent['kind']>(['skill', 'clash', 'clashRound', 'coin', 'ultimate', 'transform', 'revive', 'stagger', 'death', 'win', 'resonance']);
@@ -249,7 +249,7 @@ interface ArenaFighter {
   anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; cp?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number; unb?: boolean[]; dmgKey?: number;
   coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
 }
-function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1 }: { tv?: number; rate?: number; r2?: ArenaFighter | null; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
+function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1, tick = 0 }: { tv?: number; tick?: number; rate?: number; r2?: ArenaFighter | null; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
   const one = (f: ArenaFighter | null, side: 'l' | 'r', extra = '') => {
     if (!f) return null;
     const mine = f.u.owner === me;
@@ -262,13 +262,13 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
         )}
         {f.tag && <div className="tag"><span>{f.tag}</span></div>}
         {f.power !== undefined && (f.steps ? <PowerBadge base={f.base ?? 0} steps={f.steps} cp={f.cp} /> : (
-          <div className="badge-wrap">
+          <div className="badge-wrap" key={`bw${f.dmgKey ?? 0}`}>
             {f.cp !== undefined && f.cp > 0 && <small className="cp">+{f.cp}</small>}
             <div className={`badge ${f.reveal ? 'reveal' : ''}`}><b>{String(f.power)}</b></div>
           </div>
         ))}
         {shieldOf(f.u) > 0 && <div className="shield-fx" title="Shield"><b>🛡 {shieldOf(f.u)}</b></div>}
-        <Portrait def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
+        <Portrait key={`pt${f.dmgKey ?? 0}`} def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
         {(
           <div className="foot">
             {f.count !== undefined && f.count > 0 && <CountBadge n={f.count} className="cb" />}
@@ -299,7 +299,7 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
     el.getAnimations({ subtree: true }).forEach((a) => { a.playbackRate = spd * rate; });
     const an = el.getAnimations();
     an.forEach((a) => { a.playbackRate = spd * rate; });
-  }, [spd, rate]);
+  }); // à chaque rendu : la scène reste montée pendant toute l'attaque et de nouvelles animations démarrent à chaque pièce
   return (
     <div ref={root} className={`stage fightx ${cls}`} style={{ ...(sin ? { ['--sin' as string]: sin } : {}), ...(tv !== undefined ? { ['--tv' as string]: `${tv}ms` } : {}) }}>
       <div className="ground" />
@@ -308,7 +308,7 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
       {one(r2 ?? null, r2 && r2.u.owner !== me ? 'r' : 'l', 'b2')}
       {one(r, 'r')}
       {spark && <i className="spark big" />}
-      {slash && <i className={`slash on-${slash}`} />}
+      {slash && <i key={`sl${tick}`} className={`slash on-${slash}`} />}
       {note && <div className="clash-note reveal">{note}</div>}
     </div>
   );
@@ -376,7 +376,7 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
       const pending = !all && gi !== undefined && curI !== undefined && gi > curI;
       return { head: pending ? null : Boolean(g.head), unb: Boolean(g.unbreakable), done, cur: !all && g === cur };
     });
-    const A = mk(au, { pips: group.length, unb: group.map((g) => Boolean(g.unbreakable)), cp: typeof cur.cp === 'number' ? (cur.cp as number) : undefined, color: colorOf(au, d.skill), skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 0, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true });
+    const A = mk(au, { pips: group.length, unb: group.map((g) => Boolean(g.unbreakable)), cp: typeof cur.cp === 'number' ? (cur.cp as number) : undefined, color: colorOf(au, d.skill), skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 0, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true, dmgKey: curI });
     const hasT = tu && tu.uid !== au?.uid;
     const T = hasT ? mk(tu, { anim: cur.head ? 'struck-hard' : 'struck-soft', dmg: typeof d.dmg === 'number' && d.dmg > 0 ? (d.dmg as number) : undefined, dmgKey: curI }) : null;
     const aoeT = d.aoeTargets as { uid: string; head: boolean; dmg?: number }[] | undefined;
@@ -386,10 +386,10 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
       const A2 = { ...A!, anim: 'strike aoe' };
       const first = tf[0], second = tf[1];
       const { l, r } = place(A2, first);
-      return <Arena key={'cg' + String(curI)} rate={rate} cls={'hit ' + (cur.head ? 'is-head' : 'is-tails')} l={l} r={r} r2={second} me={me} slash={first ? sideOf(first.u) : undefined} />;
+      return <Arena key={'cg' + String(d.groupStart ?? curI)} tick={curI} rate={rate} cls={'hit par' + (Number(curI ?? 0) % 2) + (cur.head ? ' is-head' : ' is-tails')} l={l} r={r} r2={second} me={me} slash={first ? sideOf(first.u) : undefined} />;
     }
     const { l, r } = place(A, T);
-    return <Arena key={'cg' + String(curI)} rate={rate} cls={'hit ' + (cur.head ? 'is-head' : 'is-tails')} l={l} r={r} me={me} slash={hasT ? sideOf(tu) : undefined} />;
+    return <Arena key={'cg' + String(d.groupStart ?? curI)} tick={curI} rate={rate} cls={'hit par' + (Number(curI ?? 0) % 2) + (cur.head ? ' is-head' : ' is-tails')} l={l} r={r} me={me} slash={hasT ? sideOf(tu) : undefined} />;
   }
   if (ev.kind === 'stagger' || ev.kind === 'death' || ev.kind === 'win' || ev.kind === 'resonance')
     return <div className={`stage toast ${ev.kind}`} key={ev.text}><b>{ev.text}</b></div>;

@@ -261,8 +261,8 @@ button.info:hover{color:var(--gold);border-color:var(--gold)}
 .clash .side.lost.clash-r .portrait.clash-fighter{animation:clashR 1s ease-in-out both,lostFlash .8s ease-out .45s both}
 @keyframes lostFlash{0%{filter:none}20%{filter:brightness(2.4) saturate(.3)}100%{filter:brightness(.7) saturate(.7)}}
 .mini-coins .coin.flip-head{animation-name:fhs}.mini-coins .coin.flip-tails{animation-name:fts}
-@keyframes fhs{from{transform:translateY(0) rotateY(0)}50%{transform:translateY(-16px) rotateY(900deg)}to{transform:translateY(0) rotateY(1440deg)}}
-@keyframes fts{from{transform:translateY(0) rotateY(0)}50%{transform:translateY(-16px) rotateY(900deg)}to{transform:translateY(0) rotateY(1620deg)}}
+@keyframes fhs{from{transform:translateY(0) rotateY(0);filter:grayscale(1) brightness(.4)}25%{filter:grayscale(1) brightness(.4)}50%{transform:translateY(-16px) rotateY(900deg)}70%{filter:none}to{transform:translateY(0) rotateY(1440deg);filter:none}}
+@keyframes fts{from{transform:translateY(0) rotateY(0);filter:grayscale(1) brightness(.4)}25%{filter:grayscale(1) brightness(.4)}50%{transform:translateY(-16px) rotateY(900deg)}70%{filter:none}to{transform:translateY(0) rotateY(1620deg);filter:none}}
 .mini-coins{margin:4px 0 2px}
 
 /* =====================  SCÈNE DE COMBAT (style Limbus)  ===================== */
@@ -427,3 +427,11 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 
 .upgraded-line{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .upgraded-line .upg{font-size:11px;padding:2px 7px;border:1px solid #ffd24d;border-radius:10px;background:#ffd24d18;color:#ffe9a6}
+
+/* Pièce pas encore lancée : neutre et sombre (ne ressemble plus à un Head) ; résultat net dès l'atterrissage */
+.coin.pending{filter:grayscale(1) brightness(.4)!important;opacity:.8}
+.fgt .f-coins .coin-slot.cur .coin{transform-origin:center}
+
+/* la scène d'attaque reste montée : le choc redémarre à chaque pièce (animation alternée) */
+@keyframes shake2{0%,100%{transform:none}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,1px)}80%{transform:translate(2px,-1px)}}
+.fightx.hit.is-head.par1{animation-name:shake2}
