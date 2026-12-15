@@ -702,7 +702,7 @@ export function BattleScreen({ h }: { h: Handle }) {
         const dx = chain.mx - chain.x, dy = chain.my - chain.y; const len = Math.hypot(dx, dy);
         if (len < 12) return null;
         const ang = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
-        const TIP = 40;
+        const TIP = 58;
         return <div className="drag-chain" style={{ left: chain.x, top: chain.y, height: len, transform: `translateX(-50%) rotate(${ang}deg)` }}>
           <img className="dc-body" src={asset('ui/chain.png')} alt="" draggable={false} style={{ height: Math.max(0, len - TIP * 0.5) }} />
           <img className="dc-tip" src={asset('ui/chain-tip.png')} alt="" draggable={false} style={{ top: len - TIP }} />

@@ -580,4 +580,4 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 /* Chaîne qui relie la compétence saisie à la souris */
 .drag-chain{position:fixed;width:34px;transform-origin:50% 0;pointer-events:none;z-index:200;filter:drop-shadow(0 0 6px #ff5a1f99)}
 .drag-chain .dc-body{position:absolute;left:0;top:0;width:34px;object-fit:fill}
-.drag-chain .dc-tip{position:absolute;left:50%;width:auto;height:40px;transform:translateX(-50%);image-rendering:pixelated}
+.drag-chain .dc-tip{position:absolute;left:50%;width:auto;height:58px;transform:translateX(-50%);image-rendering:pixelated}
