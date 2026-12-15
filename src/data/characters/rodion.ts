@@ -348,7 +348,7 @@ export const rodion: CharacterDef = {
     { id: 'spada', name: 'La Spada di Palermo', description: "≥ 1 AR : S3 gagne Coin Power +1 et +25 % dégâts. Compétences de base +1 % dégâts par 2 Burn sur la cible (max 15 %) ; contre un Shield : +3 % par 2 Burn (max 45 %)." },
   ],
   notes: [
-    'Precognition se déclenche automatiquement (Eye actif, hors Overheat) quand Rodion est attaqué sans pouvoir contrer avec une attaque choisie.',
+    'Precognition se déclenche automatiquement (Eye actif, hors Overheat) quand Rodion est attaqué, même s'il clashe avec une attaque choisie.',
     "Accelerating Future est appliqué à la compétence suivante (les stacks gagnés pendant le Clash comptent au tour d'après).",
     "Les passifs dépendant d'alliés (Heathcliff, Ryoshu) sont omis (2 contre 2 sans ces identités).",
   ],

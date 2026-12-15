@@ -247,11 +247,9 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
       let ev = evades.get(main.uid);
       const dplan = plans.get(main.uid);
       if (!ev && main.alive && !main.staggered) {
-        // Esquive passive (ex. Eye of Precognition de Rodion) : sauf s'il peut contrer l'attaquant avec une attaque choisie (clash classique).
+        // Esquive passive (ex. Eye of Precognition de Rodion) : s'active toujours, même si l'unité aurait pu clasher avec une attaque.
         const autoId = defOf(main).hooks?.autoEvade?.(s, main);
-        const dd = dplan && canAct(main) && !done.has(main.uid) ? getSkillDef(main, dplan.skillId) : null;
-        const canClashBack = !!dd && dd.kind === 'attack' && !dd.unclashable && dd.target !== 'self';
-        if (autoId && !canClashBack) {
+        if (autoId) {
           ev = buildRuntime(s, main, getSkillDef(main, autoId), null);
           evades.set(main.uid, ev);
           pushEvent(s, 'info', `${defOf(main).name} : Precognition se déclenche automatiquement !`, { uid: main.uid, autoEvade: true });
