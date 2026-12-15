@@ -28,6 +28,14 @@ const SLOT_LABEL: Record<string, string> = { s1: 'I', s2: 'II', s3: 'III', def: 
 
 const TIER: Record<string, number> = { s1: 1, s2: 2, s3: 3, ex: 3 };
 
+/** Contenu du dé de vitesse quand une compétence est choisie : son image (ou son glyphe) directement dedans. */
+function DieSkill({ sk }: { sk: SkillDef }) {
+  const [bad, setBad] = useState(false);
+  return bad
+    ? <svg viewBox="0 0 100 100" className="die-sk"><Glyph sk={sk} /></svg>
+    : <img className="die-sk" src={asset(`skills/${sk.id}.png`)} alt={sk.name} title={sk.name} draggable={false} onError={() => setBad(true)} />;
+}
+
 export function SkillIcon({ sk, size = 62, picked, locked, count = true }: { sk: SkillDef; size?: number; picked?: boolean; locked?: boolean; count?: boolean }) {
   const [bad, setBad] = useState(false);
   const color = SIN_COLOR[sk.sin];
@@ -76,9 +84,10 @@ export function FieldUnit(p: FieldUnitProps) {
       <div className="floats">{p.floats.map((f) => <span key={f.key} className={`float ${f.cls}`}>{f.cls.startsWith('sp ') && <img src={asset(f.cls.includes('up') ? 'ui/sp_up.png' : 'ui/sp_down.png')} alt="" draggable={false} />}{f.text}</span>)}</div>
       <div className="die-row">
         <div className="die" ref={p.dieRef} style={{ ['--dc' as string]: p.planColor ?? (mine ? '#caa84a' : '#8e5bd6') }} title={`Speed ${u.speed}`}>
-          <div className="die-in"><Portrait def={d} unit={u} size="sm" bare className="die-face" /></div>
+          {p.plan && !p.plan.skill
+          ? <img className="die-empty" src={asset('ui/empty.png')} alt="Aucune compétence choisie" title="Aucune compétence choisie" draggable={false} />
+          : <div className="die-in">{p.plan?.skill ? <DieSkill sk={p.plan.skill} /> : <Portrait def={d} unit={u} size="sm" bare className="die-face" />}</div>}
         </div>
-        {p.plan && <div className={`plan-ico ${p.plan.skill ? 'set' : 'empty'}`} title={p.plan.skill ? p.plan.skill.name : 'Aucune compétence choisie'}>{p.plan.skill ? <SkillIcon sk={p.plan.skill} size={44} count={false} /> : <img src={asset('ui/empty.png')} alt="Aucune compétence" draggable={false} />}</div>}
           <b className="die-spd"><img src={asset('ui/speed.png')} alt="Speed" draggable={false} />{u.speed}</b>
       </div>
       {(p.aim || p.isTarget) && <div className="aim-tag">{p.isTarget ? '🎯 CIBLE' : 'CLIQUE POUR CIBLER'}</div>}
