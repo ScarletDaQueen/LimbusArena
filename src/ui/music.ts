@@ -6,32 +6,36 @@ import { isMuted, onMuteChange } from './sfx';
  * Le navigateur bloque l'autoplay : la lecture démarre au premier clic ou à la première touche.
  */
 const VOL = 0.35;
-let el: HTMLAudioElement | null = null;
-let wanted = true;
-let fade: number | undefined;
+export type Track = 'menu' | 'battle';
+const FILES: Record<Track, string> = { menu: 'sounds/menu.mp3', battle: 'sounds/battle.mp3' };
+const els: Partial<Record<Track, HTMLAudioElement>> = {};
+const fades: Partial<Record<Track, number>> = {};
+let wanted: Track | null = 'menu';
 
-function audio(): HTMLAudioElement | null {
+function audio(t: Track): HTMLAudioElement | null {
   if (typeof Audio === 'undefined') return null;
-  if (!el) { el = new Audio(asset('sounds/menu.mp3')); el.loop = true; el.preload = 'auto'; el.volume = 0; }
-  return el;
+  if (!els[t]) { const a = new Audio(asset(FILES[t])); a.loop = true; a.preload = 'auto'; a.volume = 0; els[t] = a; }
+  return els[t]!;
 }
-function fadeTo(target: number, then?: () => void) {
-  const a = audio(); if (!a) return;
-  window.clearInterval(fade);
-  fade = window.setInterval(() => {
+function fadeTo(t: Track, target: number, then?: () => void) {
+  const a = audio(t); if (!a) return;
+  window.clearInterval(fades[t]);
+  fades[t] = window.setInterval(() => {
     const d = target - a.volume;
-    if (Math.abs(d) < 0.03) { a.volume = target; window.clearInterval(fade); then?.(); return; }
+    if (Math.abs(d) < 0.03) { a.volume = target; window.clearInterval(fades[t]); then?.(); return; }
     a.volume = Math.min(1, Math.max(0, a.volume + Math.sign(d) * 0.03));
   }, 40);
 }
-/** Applique l'état voulu (musique demandée et son non coupé). */
+/** Applique l'état voulu : la piste demandée monte, l'autre descend (et se met en pause). */
 export function syncMusic(): void {
-  const a = audio(); if (!a) return;
-  if (wanted && !isMuted()) { void a.play().then(() => fadeTo(VOL)).catch(() => undefined); }
-  else fadeTo(0, () => a.pause());
+  (Object.keys(FILES) as Track[]).forEach((t) => {
+    const a = audio(t); if (!a) return;
+    if (wanted === t && !isMuted()) void a.play().then(() => fadeTo(t, VOL)).catch(() => undefined);
+    else fadeTo(t, 0, () => a.pause());
+  });
 }
-/** true : musique du menu ; false : combat (silence). */
-export function setMusic(on: boolean): void { wanted = on; syncMusic(); }
+/** Choisit la piste de fond ; null = silence. */
+export function setMusic(t: Track | null): void { wanted = t; syncMusic(); }
 
 if (typeof window !== 'undefined') {
   const start = () => { syncMusic(); };
