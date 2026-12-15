@@ -28,5 +28,5 @@ Le serveur ne reçoit ni ne stocke d'état de jeu : il ne fait que relayer des m
 ## Comptes, profils et amis
 
 Migration appliquée : tables `profiles` et `friendships` (RLS activée), fonctions `username_available`, `record_game` et `send_friend_request`.
-Les comptes utilisent Supabase Auth avec un e-mail interne dérivé du pseudo (`pseudo@mca-players.app`) : **désactive « Confirm email »** dans *Authentication → Providers → Email*, sinon l'inscription ne renvoie pas de session.
+Les comptes utilisent Supabase Auth avec un e-mail interne dérivé du pseudo (`scarletdaqueen2+pseudo@gmail.com`, boîte du créateur) : **désactive « Confirm email »** dans *Authentication → Providers → Email*, sinon l'inscription ne renvoie pas de session.
 Seule la clé publique est utilisée côté client ; les stats ne peuvent être modifiées que via `record_game` (limité à 1 appel / 15 s).

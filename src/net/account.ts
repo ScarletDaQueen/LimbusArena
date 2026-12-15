@@ -12,7 +12,9 @@ const subs = new Set<() => void>();
 const set = (s: State) => { state = s; subs.forEach((f) => f()); };
 
 const COLS = 'id,username,avatar,phrase_id,phrase_word,favorites,pick_counts,games_played,online_games,created_at';
-const email = (u: string) => `${u.toLowerCase()}@mca-players.app`;
+// E-mail interne (jamais affiché) : adresse du créateur avec « +pseudo » ; Gmail la traite comme sa boîte, Supabase l'accepte.
+const [MAIL_USER, MAIL_DOMAIN] = 'scarletdaqueen2@gmail.com'.split('@');
+const email = (u: string) => `${MAIL_USER}+${u.toLowerCase()}@${MAIL_DOMAIN}`;
 
 async function loadProfile(): Promise<void> {
   const sb = getSupabase();
