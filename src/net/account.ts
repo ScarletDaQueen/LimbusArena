@@ -5,14 +5,14 @@ import { USERNAME_RE } from '../data/profile';
 export interface Profile {
   id: string; username: string; avatar: string; phrase_id: string | null; phrase_word: string | null;
   favorites: string[]; pick_counts: Record<string, number>; games_played: number; online_games: number; created_at: string;
-  exp: number; enk: number; enk_at: string; enk_modules: number; radio: Record<string, string>; skins: Record<string, string>;
+  exp: number; enk: number; enk_at: string; enk_modules: number; radio: Record<string, string>; skins: Record<string, string>; deco: string | null;
 }
 type State = { status: 'loading' | 'out' | 'in'; profile: Profile | null };
 let state: State = { status: supabaseConfigured() ? 'loading' : 'out', profile: null };
 const subs = new Set<() => void>();
 const set = (s: State) => { state = s; subs.forEach((f) => f()); };
 
-const COLS = 'id,username,avatar,phrase_id,phrase_word,favorites,pick_counts,games_played,online_games,created_at,exp,enk,enk_at,enk_modules,radio,skins';
+const COLS = 'id,username,avatar,phrase_id,phrase_word,favorites,pick_counts,games_played,online_games,created_at,exp,enk,enk_at,enk_modules,radio,skins,deco';
 // E-mail interne (jamais affiché) : adresse du créateur avec « +pseudo » ; Gmail la traite comme sa boîte, Supabase l'accepte.
 const [MAIL_USER, MAIL_DOMAIN] = 'scarletdaqueen2@gmail.com'.split('@');
 const email = (u: string) => `${MAIL_USER}+${u.toLowerCase()}@${MAIL_DOMAIN}`;
@@ -99,10 +99,10 @@ export async function craftModules(n = 1): Promise<string | null> {
   return data === 'ok' ? null : CRAFT_MSG[String(data)] ?? 'Erreur inattendue, réessaie.';
 }
 
-export interface ShopItem { id: string; kind: 'pfp' | 'skin'; name: string; price: number; char_id: string | null; file: string | null; active: boolean }
+export interface ShopItem { id: string; kind: 'pfp' | 'skin' | 'deco'; name: string; price: number; char_id: string | null; file: string | null; active: boolean; rarity: number; gacha: boolean }
 let catalog: ShopItem[] = [];
 export async function loadCatalog(): Promise<ShopItem[]> {
-  const { data } = await getSupabase().from('shop_items').select('id,kind,name,price,char_id,file,active').eq('active', true);
+  const { data } = await getSupabase().from('shop_items').select('id,kind,name,price,char_id,file,active,rarity,gacha').eq('active', true);
   catalog = (data ?? []) as ShopItem[]; subs.forEach((f) => f());
   return catalog;
 }
@@ -184,4 +184,24 @@ export async function acceptRequest(fromId: string): Promise<void> {
 export async function removeFriend(otherId: string): Promise<void> {
   const me = state.profile?.id; if (!me) return;
   await getSupabase().from('friendships').delete().or(`and(requester.eq.${me},addressee.eq.${otherId}),and(requester.eq.${otherId},addressee.eq.${me})`);
+}
+
+export async function equipDeco(itemId: string | null): Promise<string | null> {
+  const { data, error } = await getSupabase().rpc('equip_deco', { p_item: itemId });
+  if (error) return error.message;
+  await loadProfile();
+  return data === 'ok' ? null : 'Décoration non possédée.';
+}
+
+export interface Drop { id: string; dup: boolean }
+export interface ExtractResult { items: Drop[]; refund: number }
+const EXTRACT_MSG: Record<string, string> = { poor: 'Pas assez de ressources.', auth: 'Connecte-toi d’abord.', bad: 'Demande invalide.' };
+/** Extraction (gacha) : tout est tiré et débité côté serveur. n = 1 (2 Enkephalin) ou 10 (1 Module). */
+export async function extractItems(n: 1 | 10): Promise<ExtractResult | string> {
+  const { data, error } = await getSupabase().rpc('extract_items', { p_n: n });
+  await loadProfile();
+  if (error) return error.message;
+  const d = data as { status?: string; items?: Drop[]; refund?: number } | null;
+  if (d?.status === 'ok' && Array.isArray(d.items)) return { items: d.items, refund: d.refund ?? 0 };
+  return EXTRACT_MSG[String(d?.status)] ?? 'Erreur inattendue, réessaie.';
 }

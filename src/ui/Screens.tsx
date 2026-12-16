@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ALL_CHARACTERS } from '../data';
-import { CUSTOM_AVATARS } from '../data/profile';
 import { CATEGORIES, NO_TRACK, TRACKS } from '../data/tracks';
-import { buyItem, claimMail, craftModules, equipSkin, loadInventory, loadMails, logout, readMail, saveProfile, syncEnk, useAccount, useCatalog } from '../net/account';
+import { buyItem, claimMail, craftModules, equipDeco, equipSkin, loadInventory, loadMails, logout, readMail, saveProfile, syncEnk, useAccount, useCatalog } from '../net/account';
 import type { Mail } from '../net/account';
 import { supabaseConfigured } from '../net/supabaseTransport';
 import { Avatar } from './Profile';
+import { ItemArt } from './Extraction';
 import { previewTrack } from './music';
 import { setRadioChoice, useRadio } from './radio';
 import { getVol, isMuted, setMuted, setVol } from './sfx';
@@ -14,7 +14,7 @@ import { fmtClock, useEnk, useEnkInfo } from './Menu';
 import { asset } from './sprites';
 import { MODULE_COST } from '../data/levels';
 
-export type View = 'menu' | 'sinners' | 'profile' | 'inventory' | 'mail' | 'radio' | 'settings' | 'enkephalin';
+export type View = 'menu' | 'sinners' | 'profile' | 'inventory' | 'mail' | 'radio' | 'settings' | 'enkephalin' | 'extraction';
 
 /** Cadre commun des sections (titre, retour, fond Limbus). */
 export function Screen({ title, sub, onBack, children, wide }: { title: string; sub?: string; onBack: () => void; children: React.ReactNode; wide?: boolean }) {
@@ -105,7 +105,7 @@ export function InventoryScreen({ onBack }: { onBack: () => void }) {
   const { profile: p, status } = useAccount();
   const cat = useCatalog();
   const enk = useEnk();
-  const [tab, setTab] = useState<'pfp' | 'skin' | 'shop'>('pfp');
+  const [tab, setTab] = useState<'pfp' | 'skin' | 'deco' | 'shop'>('pfp');
   const [owned, setOwned] = useState<string[]>([]);
   const [msg, setMsg] = useState('');
   const refresh = useCallback(() => { void loadInventory().then(setOwned).catch(() => undefined); }, []);
@@ -114,30 +114,44 @@ export function InventoryScreen({ onBack }: { onBack: () => void }) {
   const equipPfp = (id: string) => { if (!p) { flash('Connecte-toi pour équiper.'); return; } void saveProfile({ avatar: id }).then(flash); };
   const ownedPfps = cat.filter((i) => i.kind === 'pfp' && owned.includes(i.id));
   const skins = cat.filter((i) => i.kind === 'skin');
-  const shop = cat.filter((i) => !owned.includes(i.id));
+  const decos = cat.filter((i) => i.kind === 'deco' && owned.includes(i.id));
+  const shop = cat.filter((i) => !i.gacha && !owned.includes(i.id));
+  const legacy = p?.avatar.startsWith('img:') ? p.avatar : null;
   return (
     <Screen title="Inventaire" sub={p ? `${enk} Enkephalin` : undefined} onBack={onBack}>
       {status === 'out' && supabaseConfigured() && <div className="notice">Connecte-toi (Profil) pour garder et équiper tes objets. Les images de base restent visibles ici.</div>}
       <div className="lb-tabs">
         <button className={tab === 'pfp' ? 'on' : ''} onClick={() => setTab('pfp')}>Images de profil</button>
         <button className={tab === 'skin' ? 'on' : ''} onClick={() => setTab('skin')}>Skins</button>
+        <button className={tab === 'deco' ? 'on' : ''} onClick={() => setTab('deco')}>Bannières</button>
         <button className={tab === 'shop' ? 'on' : ''} onClick={() => setTab('shop')}>Boutique</button>
         {msg && <span className="pf-msg">{msg}</span>}
       </div>
       {tab === 'pfp' && (
         <div className="lb-card">
-          <h3>Images de profil<small>{ALL_CHARACTERS.length + CUSTOM_AVATARS.length + ownedPfps.length} débloquées</small></h3>
+          <h3>Images de profil<small>{ALL_CHARACTERS.length + ownedPfps.length + (legacy ? 1 : 0)} débloquées</small></h3>
           <div className="inv-grid">
             {ALL_CHARACTERS.map((c) => <button key={c.id} className={p?.avatar === `char:${c.id}` ? 'on' : ''} title={c.name} onClick={() => equipPfp(`char:${c.id}`)}><Avatar id={`char:${c.id}`} size={64} /></button>)}
-            {CUSTOM_AVATARS.map((a) => <button key={a.id} className={p?.avatar === `img:${a.id}` ? 'on' : ''} title={a.name} onClick={() => equipPfp(`img:${a.id}`)}><Avatar id={`img:${a.id}`} size={64} /></button>)}
+            {legacy && <button className="on" title="Portrait actuel" onClick={() => equipPfp(legacy)}><Avatar id={legacy} size={64} /></button>}
             {ownedPfps.map((i) => <button key={i.id} className={p?.avatar === `item:${i.id}` ? 'on' : ''} title={i.name} onClick={() => equipPfp(`item:${i.id}`)}><Avatar id={`item:${i.id}`} size={64} /></button>)}
           </div>
+          {!ownedPfps.length && <p className="muted small">Les autres images de profil s’obtiennent dans l’onglet Extraction (Invocation).</p>}
+        </div>
+      )}
+      {tab === 'deco' && (
+        <div className="lb-card">
+          <h3>Décorations de bannière<small>visibles sur ton profil et ta plaque</small></h3>
+          <div className="deco-grid">
+            <button className={!p?.deco ? 'on' : ''} onClick={() => void equipDeco(null).then(flash)}><div className="deco-none">Aucune</div></button>
+            {decos.map((d) => <button key={d.id} className={p?.deco === d.id ? 'on' : ''} title={d.name} onClick={() => void equipDeco(d.id).then(flash)}><ItemArt it={d} /><span>{d.name}</span></button>)}
+          </div>
+          {!decos.length && <p className="muted">Aucune décoration pour l’instant : elles s’obtiennent dans l’onglet Extraction (Invocation).</p>}
         </div>
       )}
       {tab === 'skin' && (
         <div className="lb-card">
           <h3>Skins<small>un skin équipé par Sinner</small></h3>
-          {!skins.length && <div className="muted">Aucun skin n’existe pour l’instant. Ils arriveront plus tard et pourront être achetés avec de l’Enkephalin.</div>}
+          {!skins.length && <div className="muted">Aucun skin n’existe pour l’instant.</div>}
           {ALL_CHARACTERS.filter((c) => skins.some((s) => s.char_id === c.id)).map((c) => {
             const mine = skins.filter((s) => s.char_id === c.id && owned.includes(s.id));
             const eq = p?.skins?.[c.id] ?? null;
@@ -145,7 +159,7 @@ export function InventoryScreen({ onBack }: { onBack: () => void }) {
               <div key={c.id} className="skin-row"><b>{c.name}</b>
                 <button className={`chip ${!eq ? 'on' : ''}`} onClick={() => void equipSkin(c.id, null).then(flash)}>Par défaut</button>
                 {mine.map((s) => <button key={s.id} className={`chip ${eq === s.id ? 'on' : ''}`} onClick={() => void equipSkin(c.id, s.id).then(flash)}>{s.name}</button>)}
-                {!mine.length && <span className="muted small">aucun skin possédé</span>}
+                {!mine.length && <span className="muted small">aucun skin possédé (Extraction)</span>}
               </div>
             );
           })}
@@ -158,7 +172,7 @@ export function InventoryScreen({ onBack }: { onBack: () => void }) {
           <div className="shop-grid">
             {shop.map((i) => (
               <div key={i.id} className="shop-item">
-                {i.kind === 'pfp' ? <Avatar id={`item:${i.id}`} size={64} /> : <div className="shop-skin">{i.kind}</div>}
+                <ItemArt it={i} />
                 <b>{i.name}</b><span className="muted small">{i.kind === 'skin' ? `Skin · ${ALL_CHARACTERS.find((c) => c.id === i.char_id)?.name ?? ''}` : 'Image de profil'}</span>
                 <button className="lb-btn small" disabled={!p || enk < i.price} onClick={() => void buyItem(i.id).then((m) => { flash(m); refresh(); })}>{i.price} ✦</button>
               </div>

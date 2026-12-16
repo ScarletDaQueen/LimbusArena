@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useDecoUrl } from './Extraction';
 import { ALL_CHARACTERS } from '../data';
 import { ENK_INTERVAL_MS, enkInfo, levelInfo } from '../data/levels';
 import type { EnkInfo } from '../data/levels';
@@ -74,10 +75,11 @@ function Announce() {
 function Plate({ onNav }: { onNav: (v: View) => void }) {
   const { profile: p, status } = useAccount();
   const E = useEnkInfo();
+  const deco = useDecoUrl(p?.deco);
   if (!p || !E) return <button className="plate out" onClick={() => onNav('profile')}>{status === 'loading' ? 'Connexion…' : 'Non connecté — touche pour te connecter'}</button>;
   const L = levelInfo(p.exp);
   return (
-    <div className="plate">
+    <div className="plate" style={deco ? { backgroundImage: `linear-gradient(90deg,#150c08cc 18%,#150c0822),url(${deco})`, backgroundSize: 'cover', backgroundPosition: 'right center' } : undefined}>
       <button className="plate-id" onClick={() => onNav('profile')} title="Ouvrir le profil">
         <Avatar id={p.avatar} size={50} />
         <div className="plate-lv"><small>LV</small><b>{String(L.level).padStart(3, '0')}</b></div>
@@ -134,6 +136,7 @@ export function MainMenu(P: MenuProps) {
           <Plate onNav={P.onNav} />
           <nav className="lbm-tabs">
             <button className="on">Fenêtre</button>
+            <button onClick={() => P.onNav('extraction')}>Extraction</button>
             <button onClick={() => P.onNav('sinners')}>Sinners</button>
             <button onClick={() => P.onNav('inventory')}>Inventaire</button>
             <button onClick={() => P.onNav('profile')}>Profil</button>

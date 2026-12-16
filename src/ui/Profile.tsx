@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { ALL_CHARACTERS } from '../data';
 import { getChar } from '../engine';
 import { BLANK, CUSTOM_AVATARS, MAX_FAVORITES, PHRASES, WORDS } from '../data/profile';
-import { acceptRequest, loadFriends, useCatalog, login, logout, register, removeFriend, saveProfile, sendRequest, useAccount } from '../net/account';
+import { acceptRequest, loadFriends, loadInventory, useCatalog, login, logout, register, removeFriend, saveProfile, sendRequest, useAccount } from '../net/account';
 import type { Friends, Profile } from '../net/account';
 import { supabaseConfigured } from '../net/supabaseTransport';
 import { Portrait, asset } from './sprites';
 import { levelInfo } from '../data/levels';
 import { useEnk } from './Menu';
+import { useDecoUrl } from './Extraction';
 
 
 export function Avatar({ id, size = 64 }: { id: string; size?: number }) {
@@ -83,6 +84,9 @@ function AuthForm() {
 
 function Editor({ p }: { p: Profile }) {
   const [msg, setMsg] = useState('');
+  const cat = useCatalog();
+  const [owned, setOwned] = useState<string[]>([]);
+  useEffect(() => { void loadInventory().then(setOwned).catch(() => undefined); }, [p.id]);
   const flash = (m: string | null) => { setMsg(m ?? 'Enregistré ✔'); setTimeout(() => setMsg(''), 1800); };
   const toggleFav = (id: string) => {
     const has = p.favorites.includes(id);
@@ -95,8 +99,10 @@ function Editor({ p }: { p: Profile }) {
       <h4>Image de profil</h4>
       <div className="pf-grid">
         {ALL_CHARACTERS.map((c) => <button key={c.id} className={p.avatar === `char:${c.id}` ? 'on' : ''} onClick={() => void saveProfile({ avatar: `char:${c.id}` }).then(flash)} title={c.name}><Avatar id={`char:${c.id}`} size={52} /></button>)}
-        {CUSTOM_AVATARS.map((a) => <button key={a.id} className={p.avatar === `img:${a.id}` ? 'on' : ''} onClick={() => void saveProfile({ avatar: `img:${a.id}` }).then(flash)} title={a.name}><Avatar id={`img:${a.id}`} size={52} /></button>)}
+        {p.avatar.startsWith('img:') && <button className="on" title="Portrait actuel"><Avatar id={p.avatar} size={52} /></button>}
+        {cat.filter((i) => i.kind === 'pfp' && owned.includes(i.id)).map((i) => <button key={i.id} className={p.avatar === `item:${i.id}` ? 'on' : ''} onClick={() => void saveProfile({ avatar: `item:${i.id}` }).then(flash)} title={i.name}><Avatar id={`item:${i.id}`} size={52} /></button>)}
       </div>
+      <p className="muted small">Plus d’images de profil dans l’onglet Extraction du menu.</p>
       <h4>Phrase de profil</h4>
       <Picker label="une phrase" items={PHRASES.map((x) => ({ key: x.id, text: x.text }))} value={p.phrase_id} onPick={(k) => void saveProfile({ phrase_id: k }).then(flash)} render={(t) => t.split(BLANK).join('___')} />
       <h4>Mot qui remplace le trou</h4>
@@ -159,6 +165,7 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
   const max = rows[0]?.[1] ?? 1;
   const enk = useEnk();
   const L = p ? levelInfo(p.exp) : null;
+  const deco = useDecoUrl(p?.deco);
   return (
     <div className="lb"><div className="pf">
       <div className="pf-top"><button className="btn" onClick={onBack}>← Retour</button><h2>Profil</h2>{p && <button className="btn ghost" onClick={() => void logout()}>Se déconnecter</button>}</div>
@@ -168,7 +175,7 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
       {p && (
         <div className="pf-cols">
           <div className="pf-left">
-            <div className="pf-card pf-head">
+            <div className="pf-card pf-head" style={deco ? { backgroundImage: `linear-gradient(90deg,#150c08d0 22%,#150c0822),url(${deco})`, backgroundSize: 'cover', backgroundPosition: 'right center' } : undefined}>
               <Avatar id={p.avatar} size={96} />
               <div><h1>{p.username}</h1><PhraseText p={p} /><div className="muted small">Membre depuis le {new Date(p.created_at).toLocaleDateString('fr-FR')}</div></div>
             </div>
