@@ -679,3 +679,9 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .pf-fa{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:820px){.pf-cols{grid-template-columns:1fr}.pf-two{grid-template-columns:1fr}}
 .pf{max-height:100vh;overflow-y:auto}
+.pf-pick{display:flex;flex-direction:column;gap:6px}
+.pf-pick input{padding:8px 12px;border-radius:8px;border:1px solid #fff3;background:#0b0a10;color:#fff;font:600 13px Inter,sans-serif}
+.pf-list{max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:4px}
+.pf-list button{background:#0003;border:1px solid #fff2;border-radius:6px;padding:6px 10px;text-align:left;color:#ece7f6;font:600 13px Inter,sans-serif;cursor:pointer}
+.pf-list button:hover{background:#ffffff0d}.pf-list button.on{border-color:#ffd24d;background:#2a2112}
+.pf-preview{padding:8px 12px;background:#0003;border-radius:8px}

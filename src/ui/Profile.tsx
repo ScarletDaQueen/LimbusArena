@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ALL_CHARACTERS } from '../data';
 import { getChar } from '../engine';
-import { CUSTOM_AVATARS, MAX_FAVORITES, MAX_WORD, PHRASES } from '../data/profile';
+import { BLANK, CUSTOM_AVATARS, MAX_FAVORITES, PHRASES, WORDS } from '../data/profile';
 import { acceptRequest, loadFriends, login, logout, register, removeFriend, saveProfile, sendRequest, useAccount } from '../net/account';
 import type { Friends, Profile } from '../net/account';
 import { supabaseConfigured } from '../net/supabaseTransport';
@@ -27,8 +27,24 @@ export const mostPlayed = (counts: Record<string, number>): { id: string; n: num
 export function PhraseText({ p }: { p: Pick<Profile, 'phrase_id' | 'phrase_word'> }) {
   const ph = PHRASES.find((x) => x.id === p.phrase_id);
   if (!ph) return <span className="muted">Aucune phrase.</span>;
-  const [a, b] = ph.text.split('{}');
-  return <span className="pf-phrase">« {a}<b>{p.phrase_word || '…'}</b>{b} »</span>;
+  const parts = ph.text.split(BLANK);
+  return <span className="pf-phrase">« {parts.map((t, i) => <span key={i}>{t}{i < parts.length - 1 && <b>{p.phrase_word || '…'}</b>}</span>)} »</span>;
+}
+
+/** Liste filtrable (recherche) pour choisir une phrase ou un mot. */
+function Picker({ items, value, onPick, label, render }: { items: { key: string; text: string }[]; value: string | null; onPick: (k: string) => void; label: string; render?: (t: string) => string }) {
+  const [q, setQ] = useState('');
+  const f = q.trim().toLowerCase();
+  const shown = f ? items.filter((i) => i.text.toLowerCase().includes(f)) : items;
+  return (
+    <div className="pf-pick">
+      <input placeholder={`Rechercher ${label}…`} value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="pf-list">
+        {shown.length === 0 && <span className="muted small">Aucun résultat.</span>}
+        {shown.map((i) => <button key={i.key} className={value === i.key ? 'on' : ''} onClick={() => onPick(i.key)}>{render ? render(i.text) : i.text}</button>)}
+      </div>
+    </div>
+  );
 }
 
 function CharChip({ id, n }: { id: string; n?: number }) {
@@ -62,7 +78,6 @@ function AuthForm() {
 }
 
 function Editor({ p }: { p: Profile }) {
-  const [word, setWord] = useState(p.phrase_word ?? '');
   const [msg, setMsg] = useState('');
   const flash = (m: string | null) => { setMsg(m ?? 'Enregistré ✔'); setTimeout(() => setMsg(''), 1800); };
   const toggleFav = (id: string) => {
@@ -79,15 +94,10 @@ function Editor({ p }: { p: Profile }) {
         {CUSTOM_AVATARS.map((a) => <button key={a.id} className={p.avatar === `img:${a.id}` ? 'on' : ''} onClick={() => void saveProfile({ avatar: `img:${a.id}` }).then(flash)} title={a.name}><Avatar id={`img:${a.id}`} size={52} /></button>)}
       </div>
       <h4>Phrase de profil</h4>
-      <div className="pf-phrases">
-        {PHRASES.map((ph) => (
-          <button key={ph.id} className={p.phrase_id === ph.id ? 'on' : ''} onClick={() => void saveProfile({ phrase_id: ph.id }).then(flash)}>{ph.text.replace('{}', '___')}</button>
-        ))}
-      </div>
-      <div className="pf-word">
-        <input placeholder="Ton mot" value={word} maxLength={MAX_WORD} onChange={(e) => setWord(e.target.value)} />
-        <button className="btn" disabled={!p.phrase_id} onClick={() => void saveProfile({ phrase_word: word.trim() || null }).then(flash)}>Valider le mot</button>
-      </div>
+      <Picker label="une phrase" items={PHRASES.map((x) => ({ key: x.id, text: x.text }))} value={p.phrase_id} onPick={(k) => void saveProfile({ phrase_id: k }).then(flash)} render={(t) => t.split(BLANK).join('___')} />
+      <h4>Mot qui remplace le trou</h4>
+      <Picker label="un mot" items={WORDS.map((w) => ({ key: w, text: w }))} value={p.phrase_word} onPick={(k) => void saveProfile({ phrase_word: k }).then(flash)} />
+      <div className="pf-preview"><span className="muted small">Aperçu :</span> <PhraseText p={p} /></div>
       <h4>Personnages favoris ({p.favorites.length}/{MAX_FAVORITES})</h4>
       <div className="pf-grid">
         {ALL_CHARACTERS.map((c) => <button key={c.id} className={p.favorites.includes(c.id) ? 'on' : ''} onClick={() => toggleFav(c.id)} title={c.name}><Avatar id={`char:${c.id}`} size={52} /></button>)}
