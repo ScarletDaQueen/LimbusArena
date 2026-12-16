@@ -288,7 +288,7 @@ export const WORDS: string[] = ["Vroom-Vroom", "Rumble-Tumble", "Clockface", "Bu
 export const MAX_WORD = 20;
 
 /** Images de profil personnalisées (fichiers dans public/avatars/), en plus des portraits de personnages. */
-export const CUSTOM_AVATARS: { id: string; file: string; name: string }[] = [];
+export const CUSTOM_AVATARS: { id: string; file: string; name: string }[] = [{"id": "a01", "file": "a01.webp", "name": "Surtr"}, {"id": "a02", "file": "a02.webp", "name": "Sonic"}, {"id": "a03", "file": "a03.webp", "name": "Subaru"}, {"id": "a04", "file": "a04.webp", "name": "Béatrice"}, {"id": "a05", "file": "a05.webp", "name": "Noir et blanc"}, {"id": "a06", "file": "a06.webp", "name": "Yi Sang"}, {"id": "a07", "file": "a07.webp", "name": "Glitch"}, {"id": "a08", "file": "a08.webp", "name": "Ryōshū"}, {"id": "a09", "file": "a09.webp", "name": "Megumin"}, {"id": "a10", "file": "a10.webp", "name": "Megumin 2"}, {"id": "a11", "file": "a11.webp", "name": "Chomusuke"}, {"id": "a12", "file": "a12.webp", "name": "Chibi"}, {"id": "a13", "file": "a13.webp", "name": "Cigare"}, {"id": "a14", "file": "a14.webp", "name": "Sourire"}, {"id": "a15", "file": "a15.webp", "name": "Bandeau"}, {"id": "a16", "file": "a16.webp", "name": "Cheveux roses"}, {"id": "a17", "file": "a17.webp", "name": "Carnet"}, {"id": "a18", "file": "a18.webp", "name": "Capuche"}, {"id": "a19", "file": "a19.webp", "name": "Lunettes"}, {"id": "a20", "file": "a20.webp", "name": "Chaînes"}];
 
 export const MAX_FAVORITES = 3;
 export const USERNAME_RE = /^[A-Za-z0-9_-]{3,16}$/;
