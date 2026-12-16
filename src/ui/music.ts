@@ -6,11 +6,11 @@ import { getVol, isMuted, onMuteChange } from './sfx';
  * Le navigateur bloque l'autoplay : la lecture démarre au premier clic ou à la première touche.
  */
 const VOL = 0.35;
-export type Track = 'loading' | 'menu' | 'battle';
-const FILES: Record<Track, string> = { loading: 'sounds/loading.mp3', menu: 'sounds/menu.mp3', battle: 'sounds/battle.mp3' };
+export type Track = 'menu' | 'battle';
+const FILES: Record<Track, string> = { menu: 'sounds/menu.mp3', battle: 'sounds/battle.mp3' };
 const els: Partial<Record<Track, HTMLAudioElement>> = {};
 const fades: Partial<Record<Track, number>> = {};
-let wanted: Track | null = 'loading';
+let wanted: Track | null = null;
 
 function audio(t: Track): HTMLAudioElement | null {
   if (typeof Audio === 'undefined') return null;
