@@ -1,7 +1,7 @@
 import { asset } from './sprites';
 
-/** Statuts qui ont une icône (public/status/<id>.webp). Les autres gardent l'étiquette texte. */
-const ICONS = new Set<string>(['bleed','burn','rupture','tremor','sinking','poise','charge','ammo','fragile','protection','paralyze','haste','bind','plus_coin_boost','aggro','acceleration_round','accelerating_future','game_target','shin_disgrace','wound_casing_mask','sizzling_wound','prescript_target','corpus_theater','artwork_tibia','avenging','bladetrail','shin_dihui','entangled_life','phantom_trace']);
+/** Statuts qui ont une icône (public/status/<id>.webp). Icônes officielles (Limbus) ou dessinées dans le même style ; sans icône : étiquette texte. */
+const ICONS = new Set<string>(['accelerating_future','acceleration_round','aggro','ammo','artwork_tibia','attack_power_down','attack_power_up','avenging','base_power_down','base_power_up','bind','bladetrail','bleed','burn','chant','charge','clash_power_down','clash_power_up','coin_power_down','coin_power_up','corpus_theater','crit_damage_up','damage_down','damage_up','defense_level_down','defense_level_up','defense_power_down','defense_power_up','entangled_life','exhausted','fragile','game_target','haste','offense_level_down','offense_level_up','paralyze','phantom_trace','plus_coin_boost','plus_coin_drop','poise','power_down','power_up','prescript_target','protection','ridiculous_grit','rl_w_allas','rl_w_atelier','rl_w_mook','rl_w_wheel','rupture','shield','shin_dihui','shin_disgrace','sinking','sizzling_wound','super_saiyan','surtr_twilight','trauma','tremor','wound_casing_mask']);
 export const hasStatusIcon = (id: string): boolean => ICONS.has(id);
 
 export interface StatusLike { id: string; name: string; text: string; desc: string; kind: string; next: boolean }
