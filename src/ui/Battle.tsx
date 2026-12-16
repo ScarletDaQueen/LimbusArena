@@ -10,6 +10,7 @@ import { canAct, getAvailableSkills, getChar } from '../engine';
 import type { Action, BattleEvent, BattleState, SkillDef, Unit } from '../engine';
 import { CharModal, SkillDetail } from './CharModal';
 import { SIN_COLOR, headPct, resLabel, statusList } from './format';
+import { StatusChip } from './StatusIcon';
 import type { Handle } from './handle';
 
 // ---------- Rejeu animé des événements d'un tour ----------
@@ -212,7 +213,7 @@ function UnitCard({ upgraded, u, view, selected, targetable, onClick, onInfo, fl
       <div className="status-row">
         {view.stag && <span className="badge debuff">STAGGER</span>}
         {u.invulnerable && <span className="badge buff">INVULNÉRABLE</span>}
-        {sts.map((s) => <span key={s.id + s.next} className={`badge ${s.kind} ${s.next ? 'next' : ''}`} title={`${s.desc}${s.next ? ' — s’applique au prochain tour' : ''}`}>{s.name} {s.text}{s.next ? ' ⏭' : ''}</span>)}
+        {sts.map((s) => <StatusChip key={s.id + s.next} s={s} />)}
       </div>
     </div>
   );

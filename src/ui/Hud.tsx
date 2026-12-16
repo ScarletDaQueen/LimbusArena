@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { DragEvent, ReactNode } from 'react';
 import { CountBadge, Portrait, asset } from './sprites';
 import { SIN_COLOR, statusList } from './format';
+import { StatusChip } from './StatusIcon';
 import { getChar } from '../engine';
 import type { SkillDef, Unit } from '../engine';
 
@@ -121,7 +122,7 @@ export function FieldUnit(p: FieldUnitProps) {
       <div className="hud-status">
         {view.stag && <span className="badge debuff">STAGGER</span>}
         {u.invulnerable && <span className="badge buff">INVULNÉRABLE</span>}
-        {sts.map((s) => <span key={s.id + s.next} className={`badge ${s.kind} ${s.next ? 'next' : ''}`} title={`${s.desc}${s.next ? ' — au prochain tour' : ''}`}>{s.name} {s.text}{s.next ? ' ⏭' : ''}</span>)}
+        {sts.map((s) => <StatusChip key={s.id + s.next} s={s} />)}
       </div>
       {p.upgraded && p.upgraded.length > 0 && !view.dead && (
         <div className="upgraded-line" title="Version améliorée de la S3 : disponible ce tour">

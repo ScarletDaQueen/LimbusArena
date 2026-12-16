@@ -3,6 +3,8 @@ import { SINS, DAMAGE_TYPES, getChar } from '../engine';
 import { SkillIcon } from './Hud';
 import { Portrait } from './sprites';
 import type { CharacterDef, SkillDef, Unit } from '../engine';
+import { hasStatusIcon } from './StatusIcon';
+import { asset } from './sprites';
 import { DMG_FR, SIN_COLOR, SIN_FR, headPct, resLabel, statusList } from './format';
 
 export function SkillDetail({ sk, sp }: { sk: SkillDef; sp?: number }) {
@@ -88,7 +90,7 @@ export function CharModal({ def, unit, onClose }: { def: CharacterDef; unit?: Un
             <h3 className="im-h">Buffs &amp; debuffs</h3>
             {sts.length === 0 && flagFx.length === 0 && <p className="muted small">Aucun buff ni debuff.</p>}
             {flagFx.map((f) => <div key={f.flag} className={`im-st ${f.kind}`}><b>{f.name}</b><small>{f.desc}</small></div>)}
-            {sts.map((s) => <div key={s.id + s.next} className={`im-st ${s.kind}`}><b>{s.name} <em>{s.text}{s.next ? ' · prochain tour' : ''}</em></b><small>{s.desc}</small></div>)}
+            {sts.map((s) => <div key={s.id + s.next} className={`im-st ${s.kind}`}><b>{hasStatusIcon(s.id) && <img className="im-st-ico" src={asset(`status/${s.id}.webp`)} alt="" draggable={false} />}{s.name} <em>{s.text}{s.next ? ' · prochain tour' : ''}</em></b><small>{s.desc}</small></div>)}
             {def.resources.length > 0 && (<>
               <h3 className="im-h">Jauges uniques</h3>
               {def.resources.map((r) => <div key={r.key} className="im-st"><b style={{ color: r.color }}>{r.label} <em>{unit ? `${unit.res[r.key] ?? 0}/${r.max}` : `max ${r.max}`}</em></b><small>{r.desc}</small></div>)}
