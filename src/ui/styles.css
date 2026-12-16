@@ -857,3 +857,4 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 @media(max-width:760px){.ex-layout{grid-template-columns:1fr}.ex-side{flex-direction:row}.ex-grid{grid-template-columns:repeat(2,1fr)}.ex-bn-title h2{font-size:30px}.ex-res{position:static}}
 .reduce-motion .ex-orb i,.reduce-motion .ex-conn{animation:none}
 .ex-empty{background:#0007;border:1px dashed var(--br3);padding:18px;color:#a99872}
+.rar-ico{height:20px;width:auto;vertical-align:middle;display:inline-block}.ex-rates .rar-ico{height:24px}

@@ -9,7 +9,8 @@ import { useEnkInfo } from './Menu';
 import { getSettings } from './settings';
 import { asset } from './sprites';
 
-const STARS = (r: number) => '★'.repeat(r);
+/** Rareté : icônes d'ID (I, II, III). */
+const Rarity = ({ r }: { r: number }) => <img className="rar-ico" src={asset(`ui/rarity${r}.webp`)} alt={`Rareté ${r}`} draggable={false} />;
 const KIND_LABEL: Record<ShopItem['kind'], string> = { pfp: 'Image de profil', skin: 'Skin', deco: 'Décoration de bannière' };
 
 /** Visuel d'un objet : image de profil, bannière ou skin (placeholder tant qu'il n'y a pas d'image). */
@@ -87,7 +88,7 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
                   <div className="ex-art"><ItemArt it={it} size={n === 1 ? 110 : 76} /></div>
                   <b>{it.name}</b>
                   <small>{KIND_LABEL[it.kind]}</small>
-                  {B.ranked && <span className="ex-star">{STARS(it.rarity)}</span>}
+                  {B.ranked && <span className="ex-star"><Rarity r={it.rarity} /></span>}
                   {d.dup && <span className="ex-dup">Déjà possédé · +1 ✦</span>}
                 </div>
               );
@@ -115,13 +116,13 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
               {empty ? <div className="ex-empty">Cette bannière est vide pour l’instant : les skins arriveront plus tard.</div>
                 : B.ranked ? (
                   <div className="ex-rates">
-                    <div className="r3"><b>★★★</b>5 %<small>{count(3)} objets</small></div>
-                    <div className="r2"><b>★★</b>25 %<small>{count(2)} objets</small></div>
-                    <div className="r1"><b>★</b>70 %<small>{count(1)} objets</small></div>
+                    <div className="r3"><b><Rarity r={3} /></b>5 %<small>{count(3)} objets</small></div>
+                    <div className="r2"><b><Rarity r={2} /></b>25 %<small>{count(2)} objets</small></div>
+                    <div className="r1"><b><Rarity r={1} /></b>70 %<small>{count(1)} objets</small></div>
                   </div>
                 ) : <div className="ex-rates"><div><b>TOUS</b>même taux<small>{pool.length} objets, 1 chance sur {pool.length} chacun</small></div></div>}
               <ul className="ex-notes">
-                <li>Extraire ×10 coûte 1 Enkephalin Module (= 20 Enkephalin). {B.ranked ? ' Au moins un objet ★★ ou mieux est garanti.' : ''}</li>
+                <li>Extraire ×10 coûte 1 Enkephalin Module (= 20 Enkephalin). {B.ranked ? ' Au moins un objet de rareté II ou plus est garanti.' : ''}</li>
                 <li>Extraire ×1 coûte 2 Enkephalin.</li>
                 <li>Un doublon est converti en 1 Enkephalin.</li>
               </ul>

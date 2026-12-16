@@ -44,7 +44,7 @@ Migration `levels_enkephalin_inventory_mail` (colonnes `exp`, `enk`, `enk_at`, `
 Plafond 130 + 1 par niveau (`enk_max`), régénération arrêtée à la jauge pleine, `craft_module(n)` : 20 Enkephalin = 1 module (transaction verrouillée, anti double-clic). Courrier/boutique peuvent dépasser le plafond.
 
 ## Extraction (gacha)
-Migration `extraction_gacha` : colonnes `shop_items.rarity` (1–3) et `shop_items.gacha`, `profiles.deco` ; types d'objet `pfp`, `skin`, `deco` ; fonctions `extract_items(n)` (n = 1 : 2 Enkephalin, n = 10 : 1 Module ; tirage et paiement côté serveur, au moins ★★ garanti sur ×10, doublon = +1 Enkephalin) et `equip_deco`.
+Migration `extraction_gacha` : colonnes `shop_items.rarity` (1–3) et `shop_items.gacha`, `profiles.deco` ; types d'objet `pfp`, `skin`, `deco` ; fonctions `extract_items(n)` (n = 1 : 2 Enkephalin, n = 10 : 1 Module ; tirage et paiement côté serveur, au moins la rareté II garantie sur ×10 (icônes I, II, III à la place des étoiles), doublon = +1 Enkephalin) et `equip_deco`.
 - Taux : ★★★ 5 %, ★★ 25 %, ★ 70 %.
 - Ajouter un objet tirable : `insert into shop_items (id, kind, name, price, char_id, file, rarity, gacha) values (...)` avec `gacha = true` (image dans `public/avatars/` pour un pfp, `public/decos/` pour une bannière ; un skin sans fichier = placeholder).
 - Les anciens portraits `img:` déjà équipés restent affichés ; on ne peut plus en choisir de nouveaux (ils sont tirables sous forme d'objets `pfp_*`).
