@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { CharIndex } from './Index';
+import { MainMenu } from './Menu';
+import { InventoryScreen, MailScreen, RadioScreen, SettingsScreen } from './Screens';
+import type { View } from './Screens';
+import { applyRemoteRadio } from './radio';
+import { getSettings } from './settings';
 import { Volume } from './Volume';
 import { Loader } from './Loader';
-import { AccountChip, ProfileScreen } from './Profile';
-import { recordGame } from '../net/account';
-import './music';
+import { ProfileScreen } from './Profile';
+import { finishGame, recordGame, useAccount } from '../net/account';
+import { setMusic } from './music';
 import { BattleScreen } from './Battle';
 import { DraftScreen, TeamsReveal } from './Draft';
 import { clearSaved, clientId, startOnline, startTraining, useGame } from './handle';
@@ -51,7 +56,9 @@ function AppInner() {
   const [code, setCode] = useState(hashCode());
   const [ready, setReady] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [view, setView] = useState<'menu' | 'index' | 'profile'>('menu');
+  const [view, setView] = useState<View>('menu');
+  const [exp, setExp] = useState(0);
+  const { profile: acct } = useAccount();
   const last = useRef(readLast());
   useGame(h);
   const phase = h?.core.phase;
@@ -64,6 +71,20 @@ function AppInner() {
     recorded.current = h;
     void recordGame(battle.units.filter((u) => u.owner === h.me).map((u) => u.charId), h.mode === 'online');
   }, [h, battle]);
+
+  // +5 EXP quand une partie se termine (une seule fois par partie).
+  const finished = useRef<Handle | null>(null);
+  useEffect(() => {
+    if (!h || phase !== 'over' || !battle || finished.current === h) return;
+    finished.current = h;
+    void finishGame().then((n) => { if (n > 0) { setExp(n); setTimeout(() => setExp(0), 4000); } });
+  }, [h, phase, battle]);
+  // Choix de la Radio enregistrés sur le compte.
+  useEffect(() => { if (acct) applyRemoteRadio(acct.radio); }, [acct?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Musique : menu hors partie, « bans » pendant le draft, le combat la gère lui-même.
+  const drafting = !!h && !!h.core.draft && h.core.draft.phase !== 'done' && h.core.phase === 'draft';
+  const inFight = !!h && !!h.core.battle && !drafting;
+  useEffect(() => { if (!h) setMusic('menu'); else if (!inFight) setMusic(drafting ? 'bans' : 'menu'); }, [h, drafting, inFight]);
 
   const connect = async (c: string, role: 0 | 1) => {
     setBusy(true); setErr(null);
@@ -85,35 +106,17 @@ function AppInner() {
   const url = h?.code ? `${location.origin}${location.pathname}#room=${h.code}` : '';
   const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ } };
 
-  // ---------- Menu ----------
-  if (!h && view === 'profile') return <><ProfileScreen onBack={() => setView('menu')} /><SoundToggle /></>;
-  if (!h && view === 'index') return <><CharIndex onBack={() => setView('menu')} /><SoundToggle /></>;
+  // ---------- Menu et sections ----------
+  const back = () => setView('menu');
+  if (!h && view === 'profile') return <ProfileScreen onBack={back} />;
+  if (!h && view === 'sinners') return <CharIndex onBack={back} />;
+  if (!h && view === 'inventory') return <InventoryScreen onBack={back} />;
+  if (!h && view === 'mail') return <MailScreen onBack={back} />;
+  if (!h && view === 'radio') return <RadioScreen onBack={back} />;
+  if (!h && view === 'settings') return <SettingsScreen onBack={back} onNav={setView} />;
   if (!h) {
-    const cfg = supabaseConfigured();
-    return (
-      <div className="menu">
-        <SoundToggle />
-        <AccountChip onClick={() => setView('profile')} />
-        {newer && <div className="update-banner">Nouvelle version disponible — <a href={`${location.pathname}?v=${newer}`}>recharger</a></div>}
-        <div className="logo"><small>MULTIVERSAL</small><span>CLASHING</span><small>ARENA</small></div>
-        <div className="muted small" style={{ textAlign: 'center' }}>build {typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}</div>
-        <div className="menu-box">
-          <button className="btn big" onClick={training}>⚙ Entraînement hors ligne (vs IA)</button>
-          <button className="btn big" onClick={() => setView('index')}>📖 Index des personnages</button>
-          <div className="sep">MULTIJOUEUR EN LIGNE</div>
-          {!cfg && <div className="notice">Supabase n’est pas configuré : le multijoueur en ligne est désactivé. Voir <code>docs/SUPABASE.md</code>. Le mode entraînement fonctionne sans configuration.</div>}
-          <button className="btn big" disabled={!cfg || busy} onClick={create}>＋ Créer un salon</button>
-          <div className="join-row">
-            <input placeholder="CODE DU SALON" value={code} maxLength={8} onChange={(e) => setCode(e.target.value.toUpperCase())} />
-            <button className="btn" disabled={!cfg || busy || code.length < 4} onClick={() => join(code)}>Rejoindre</button>
-          </div>
-          {last.current && cfg && <button className="btn ghost" disabled={busy} onClick={() => connect(last.current!.code, last.current!.role)}>↻ Reprendre la partie {last.current.code}</button>}
-          {busy && <div className="muted">Connexion…</div>}
-          {err && <div className="error">{err}</div>}
-        </div>
-        <p className="muted small foot">12 personnages · draft 3 picks alternés + bans · combat 2v2 à coins, clashes et Sanity · aucun état de jeu n’est envoyé au serveur</p>
-      </div>
-    );
+    return <MainMenu onNav={setView} training={training} create={create} join={join} code={code} setCode={setCode} cfg={supabaseConfigured()} busy={busy} err={err}
+      last={last.current} resume={() => connect(last.current!.code, last.current!.role)} newer={newer} />;
   }
 
   const { core } = h;
@@ -148,7 +151,8 @@ function AppInner() {
       {newer && <div className="update-banner">Nouvelle version disponible — <a href={`${location.pathname}?v=${newer}`}>recharger</a></div>}
       {top}
       {!(core.battle && !(core.draft && core.draft.phase !== 'done' && core.phase === 'draft') && ready) && <SoundToggle />}
-      <button className="leave" onClick={() => { if (core.phase === 'over' || confirm('Quitter la partie ?')) leave(); }}>⌂ Menu</button>
+      <button className="leave" onClick={() => { if (core.phase === 'over' || !getSettings().confirmLeave || confirm('Quitter la partie ?')) leave(); }}>⌂ Menu</button>
+      {exp > 0 && <div className="exp-toast">+{exp} EXP</div>}
       {body}
     </div>
   );

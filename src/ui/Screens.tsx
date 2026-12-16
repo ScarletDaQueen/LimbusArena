@@ -1,0 +1,219 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ALL_CHARACTERS } from '../data';
+import { CUSTOM_AVATARS } from '../data/profile';
+import { CATEGORIES, NO_TRACK, TRACKS } from '../data/tracks';
+import { buyItem, claimMail, equipSkin, loadInventory, loadMails, logout, readMail, saveProfile, syncEnk, useAccount, useCatalog } from '../net/account';
+import type { Mail } from '../net/account';
+import { supabaseConfigured } from '../net/supabaseTransport';
+import { Avatar } from './Profile';
+import { previewTrack } from './music';
+import { setRadioChoice, useRadio } from './radio';
+import { getVol, isMuted, setMuted, setVol } from './sfx';
+import { resetSettings, setSetting, useSettings } from './settings';
+import { useEnk } from './Menu';
+
+export type View = 'menu' | 'sinners' | 'profile' | 'inventory' | 'mail' | 'radio' | 'settings';
+
+/** Cadre commun des sections (titre, retour, fond Limbus). */
+export function Screen({ title, sub, onBack, children, wide }: { title: string; sub?: string; onBack: () => void; children: React.ReactNode; wide?: boolean }) {
+  return (
+    <div className="lb">
+      <div className={`scr ${wide ? 'wide' : ''}`}>
+        <div className="scr-head"><button className="lb-btn small" onClick={onBack}>◀ Retour</button><h2>{title}</h2>{sub && <span className="scr-sub">{sub}</span>}</div>
+        {children}
+      </div>
+    </div>
+  );
+}
+const Toggle = ({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) => (
+  <div className="set-row"><div><b>{label}</b>{hint && <small>{hint}</small>}</div><button className={`tgl ${on ? 'on' : ''}`} role="switch" aria-checked={on} onClick={() => onChange(!on)}><i /></button></div>
+);
+
+// ---------------- Radio ----------------
+export function RadioScreen({ onBack }: { onBack: () => void }) {
+  const prefs = useRadio();
+  const { profile } = useAccount();
+  const [playing, setPlaying] = useState<string | null>(null);
+  useEffect(() => () => previewTrack(null), []);
+  return (
+    <Screen title="Radio" sub="Choisis la musique de chaque moment. Tes choix sont gardés sur ton compte." onBack={() => { previewTrack(null); onBack(); }}>
+      {CATEGORIES.map((c) => (
+        <div key={c.id} className="lb-card">
+          <h3>{c.label}<small>{c.desc}</small></h3>
+          <div className="radio-list">
+            {TRACKS.map((t) => (
+              <div key={t.id} className={`radio-item ${prefs[c.id] === t.id ? 'on' : ''}`}>
+                <button className="radio-pick" onClick={() => setRadioChoice(c.id, t.id, !!profile)}>{prefs[c.id] === t.id ? '◉' : '○'} {t.name}</button>
+                <button className="lb-btn small" title="Écouter" onClick={() => { const n = playing === t.id ? null : t.id; setPlaying(n); previewTrack(n); }}>{playing === t.id ? '■' : '▶'}</button>
+              </div>
+            ))}
+            <div className={`radio-item ${prefs[c.id] === NO_TRACK ? 'on' : ''}`}><button className="radio-pick" onClick={() => setRadioChoice(c.id, NO_TRACK, !!profile)}>{prefs[c.id] === NO_TRACK ? '◉' : '○'} Silence</button></div>
+          </div>
+        </div>
+      ))}
+      <p className="muted small">D’autres musiques arriveront plus tard : elles apparaîtront automatiquement dans ces listes.</p>
+    </Screen>
+  );
+}
+
+// ---------------- Inventaire / Boutique ----------------
+export function InventoryScreen({ onBack }: { onBack: () => void }) {
+  const { profile: p, status } = useAccount();
+  const cat = useCatalog();
+  const enk = useEnk();
+  const [tab, setTab] = useState<'pfp' | 'skin' | 'shop'>('pfp');
+  const [owned, setOwned] = useState<string[]>([]);
+  const [msg, setMsg] = useState('');
+  const refresh = useCallback(() => { void loadInventory().then(setOwned).catch(() => undefined); }, []);
+  useEffect(() => { if (p) refresh(); }, [p?.id, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  const flash = (m: string | null) => { setMsg(m ?? 'Équipé !'); setTimeout(() => setMsg(''), 2000); };
+  const equipPfp = (id: string) => { if (!p) { flash('Connecte-toi pour équiper.'); return; } void saveProfile({ avatar: id }).then(flash); };
+  const ownedPfps = cat.filter((i) => i.kind === 'pfp' && owned.includes(i.id));
+  const skins = cat.filter((i) => i.kind === 'skin');
+  const shop = cat.filter((i) => !owned.includes(i.id));
+  return (
+    <Screen title="Inventaire" sub={p ? `${enk} Enkephalin` : undefined} onBack={onBack}>
+      {status === 'out' && supabaseConfigured() && <div className="notice">Connecte-toi (Profil) pour garder et équiper tes objets. Les images de base restent visibles ici.</div>}
+      <div className="lb-tabs">
+        <button className={tab === 'pfp' ? 'on' : ''} onClick={() => setTab('pfp')}>Images de profil</button>
+        <button className={tab === 'skin' ? 'on' : ''} onClick={() => setTab('skin')}>Skins</button>
+        <button className={tab === 'shop' ? 'on' : ''} onClick={() => setTab('shop')}>Boutique</button>
+        {msg && <span className="pf-msg">{msg}</span>}
+      </div>
+      {tab === 'pfp' && (
+        <div className="lb-card">
+          <h3>Images de profil<small>{ALL_CHARACTERS.length + CUSTOM_AVATARS.length + ownedPfps.length} débloquées</small></h3>
+          <div className="inv-grid">
+            {ALL_CHARACTERS.map((c) => <button key={c.id} className={p?.avatar === `char:${c.id}` ? 'on' : ''} title={c.name} onClick={() => equipPfp(`char:${c.id}`)}><Avatar id={`char:${c.id}`} size={64} /></button>)}
+            {CUSTOM_AVATARS.map((a) => <button key={a.id} className={p?.avatar === `img:${a.id}` ? 'on' : ''} title={a.name} onClick={() => equipPfp(`img:${a.id}`)}><Avatar id={`img:${a.id}`} size={64} /></button>)}
+            {ownedPfps.map((i) => <button key={i.id} className={p?.avatar === `item:${i.id}` ? 'on' : ''} title={i.name} onClick={() => equipPfp(`item:${i.id}`)}><Avatar id={`item:${i.id}`} size={64} /></button>)}
+          </div>
+        </div>
+      )}
+      {tab === 'skin' && (
+        <div className="lb-card">
+          <h3>Skins<small>un skin équipé par Sinner</small></h3>
+          {!skins.length && <div className="muted">Aucun skin n’existe pour l’instant. Ils arriveront plus tard et pourront être achetés avec de l’Enkephalin.</div>}
+          {ALL_CHARACTERS.filter((c) => skins.some((s) => s.char_id === c.id)).map((c) => {
+            const mine = skins.filter((s) => s.char_id === c.id && owned.includes(s.id));
+            const eq = p?.skins?.[c.id] ?? null;
+            return (
+              <div key={c.id} className="skin-row"><b>{c.name}</b>
+                <button className={`chip ${!eq ? 'on' : ''}`} onClick={() => void equipSkin(c.id, null).then(flash)}>Par défaut</button>
+                {mine.map((s) => <button key={s.id} className={`chip ${eq === s.id ? 'on' : ''}`} onClick={() => void equipSkin(c.id, s.id).then(flash)}>{s.name}</button>)}
+                {!mine.length && <span className="muted small">aucun skin possédé</span>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {tab === 'shop' && (
+        <div className="lb-card">
+          <h3>Boutique<small>{p ? `${enk} Enkephalin` : 'connexion requise'}</small></h3>
+          {!shop.length && <div className="muted">Rien en vente pour l’instant. Les skins et images de profil à débloquer arriveront ici.</div>}
+          <div className="shop-grid">
+            {shop.map((i) => (
+              <div key={i.id} className="shop-item">
+                {i.kind === 'pfp' ? <Avatar id={`item:${i.id}`} size={64} /> : <div className="shop-skin">{i.kind}</div>}
+                <b>{i.name}</b><span className="muted small">{i.kind === 'skin' ? `Skin · ${ALL_CHARACTERS.find((c) => c.id === i.char_id)?.name ?? ''}` : 'Image de profil'}</span>
+                <button className="lb-btn small" disabled={!p || enk < i.price} onClick={() => void buyItem(i.id).then((m) => { flash(m); refresh(); })}>{i.price} ✦</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </Screen>
+  );
+}
+
+// ---------------- Courrier ----------------
+export function MailScreen({ onBack }: { onBack: () => void }) {
+  const { profile: p, status } = useAccount();
+  const [mails, setMails] = useState<Mail[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [msg, setMsg] = useState('');
+  const load = useCallback(() => { void loadMails().then(setMails).catch(() => setMails([])); }, []);
+  useEffect(() => { if (p) load(); else setMails([]); }, [p?.id, load]); // eslint-disable-line react-hooks/exhaustive-deps
+  const m = mails?.find((x) => x.id === open) ?? null;
+  const show = (x: Mail) => { setOpen(x.id); if (!x.read) void readMail(x.id).then(load); };
+  return (
+    <Screen title="Courrier" sub="Annonces, récompenses et cadeaux" onBack={onBack}>
+      {status === 'out' && supabaseConfigured() && <div className="notice">Connecte-toi (Profil) pour recevoir ton courrier.</div>}
+      <div className="mail-cols">
+        <div className="lb-card mail-list">
+          {mails === null && <div className="muted">Chargement…</div>}
+          {mails && !mails.length && <div className="muted">Aucun courrier pour l’instant.</div>}
+          {mails?.map((x) => (
+            <button key={x.id} className={`mail-row ${open === x.id ? 'on' : ''} ${x.read ? '' : 'new'}`} onClick={() => show(x)}>
+              <span>{x.read ? '✉' : '✦'}</span><div><b>{x.title}</b><small>{new Date(x.created_at).toLocaleDateString('fr-FR')}{(x.enk > 0 || x.item_id) && !x.claimed ? ' · 🎁 récompense' : ''}</small></div>
+            </button>
+          ))}
+          <button className="lb-btn small" onClick={load}>↻ Actualiser</button>
+        </div>
+        <div className="lb-card mail-view">
+          {!m && <div className="muted">Sélectionne un courrier.</div>}
+          {m && <>
+            <h3>{m.title}</h3>
+            <p className="mail-body">{m.body}</p>
+            {(m.enk > 0 || m.item_id) && (
+              <div className="mail-reward">
+                <span>🎁 {m.enk > 0 && `${m.enk} Enkephalin`}{m.enk > 0 && m.item_id && ' + '}{m.item_id && 'un objet'}</span>
+                <button className="lb-btn" disabled={m.claimed} onClick={() => void claimMail(m.id).then((r) => { setMsg(r); load(); void syncEnk(); })}>{m.claimed ? 'Récupérée' : 'Récupérer'}</button>
+              </div>
+            )}
+            {msg && <div className="pf-msg">{msg}</div>}
+          </>}
+        </div>
+      </div>
+    </Screen>
+  );
+}
+
+// ---------------- Paramètres ----------------
+type Cat = 'audio' | 'display' | 'game' | 'account' | 'about';
+const CATS: { id: Cat; label: string }[] = [{ id: 'audio', label: 'Audio' }, { id: 'display', label: 'Affichage' }, { id: 'game', label: 'Partie' }, { id: 'account', label: 'Compte' }, { id: 'about', label: 'À propos' }];
+export function SettingsScreen({ onBack, onNav }: { onBack: () => void; onNav: (v: View) => void }) {
+  const [cat, setCat] = useState<Cat>('audio');
+  const s = useSettings();
+  const { profile: p, status } = useAccount();
+  const [, force] = useState(0);
+  const bump = () => force((n) => n + 1);
+  return (
+    <Screen title="Paramètres" onBack={onBack}>
+      <div className="set-cols">
+        <nav className="set-nav">{CATS.map((c) => <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>{c.label}</button>)}</nav>
+        <div className="lb-card set-body">
+          {cat === 'audio' && <>
+            <h3>Audio</h3>
+            <Toggle on={!isMuted()} label="Son activé" hint="Coupe ou rétablit toute la musique et tous les effets." onChange={(v) => { setMuted(!v); bump(); }} />
+            <div className="set-row"><div><b>Musique</b></div><input type="range" min={0} max={100} value={Math.round(getVol('music') * 100)} onChange={(e) => { setVol('music', +e.target.value / 100); bump(); }} /></div>
+            <div className="set-row"><div><b>Effets sonores</b><small>Pièces, clashes, Stagger…</small></div><input type="range" min={0} max={100} value={Math.round(getVol('sfx') * 100)} onChange={(e) => { setVol('sfx', +e.target.value / 100); bump(); }} /></div>
+            <div className="set-row"><div><b>Radio</b><small>Choisir la musique du menu, des bans et du combat.</small></div><button className="lb-btn small" onClick={() => onNav('radio')}>Ouvrir</button></div>
+          </>}
+          {cat === 'display' && <>
+            <h3>Affichage</h3>
+            <Toggle on={s.reduceMotion} label="Animations réduites" hint="Coupe les animations des menus (annonces, transitions). Le combat n’est pas concerné." onChange={(v) => setSetting('reduceMotion', v)} />
+            <Toggle on={s.compact} label="Interface compacte" hint="Réduit les marges et la taille des cadres, pratique sur petit écran." onChange={(v) => setSetting('compact', v)} />
+          </>}
+          {cat === 'game' && <>
+            <h3>Partie</h3>
+            <Toggle on={s.confirmLeave} label="Confirmer avant de quitter une partie" hint="Évite de perdre une partie en cours par un clic malheureux." onChange={(v) => setSetting('confirmLeave', v)} />
+          </>}
+          {cat === 'account' && <>
+            <h3>Compte</h3>
+            {p ? <>
+              <div className="set-row"><div><b>{p.username}</b><small>Connecté</small></div><button className="lb-btn small" onClick={() => onNav('profile')}>Profil</button></div>
+              <div className="set-row"><div><b>Déconnexion</b><small>Tes données restent sur ton compte.</small></div><button className="lb-btn small" onClick={() => void logout()}>Se déconnecter</button></div>
+            </> : <div className="set-row"><div><b>{status === 'loading' ? 'Connexion…' : 'Non connecté'}</b><small>Un compte garde ton niveau, ton Enkephalin et ton inventaire.</small></div>{supabaseConfigured() && <button className="lb-btn small" onClick={() => onNav('profile')}>Se connecter</button>}</div>}
+          </>}
+          {cat === 'about' && <>
+            <h3>À propos</h3>
+            <div className="set-row"><div><b>Version</b><small>build {typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}</small></div></div>
+            <div className="set-row"><div><b>Réglages de cet appareil</b><small>Remet l’audio, l’affichage et la partie à leurs valeurs d’origine. Ne touche ni ton compte ni tes données.</small></div>
+              <button className="lb-btn small" onClick={() => { if (confirm('Remettre les réglages de cet appareil par défaut ?')) { resetSettings(); setVol('music', 1); setVol('sfx', 1); setMuted(false); bump(); } }}>Réinitialiser</button></div>
+          </>}
+        </div>
+      </div>
+    </Screen>
+  );
+}

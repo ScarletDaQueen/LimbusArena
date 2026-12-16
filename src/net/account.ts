@@ -5,13 +5,14 @@ import { USERNAME_RE } from '../data/profile';
 export interface Profile {
   id: string; username: string; avatar: string; phrase_id: string | null; phrase_word: string | null;
   favorites: string[]; pick_counts: Record<string, number>; games_played: number; online_games: number; created_at: string;
+  exp: number; enk: number; enk_at: string; radio: Record<string, string>; skins: Record<string, string>;
 }
 type State = { status: 'loading' | 'out' | 'in'; profile: Profile | null };
 let state: State = { status: supabaseConfigured() ? 'loading' : 'out', profile: null };
 const subs = new Set<() => void>();
 const set = (s: State) => { state = s; subs.forEach((f) => f()); };
 
-const COLS = 'id,username,avatar,phrase_id,phrase_word,favorites,pick_counts,games_played,online_games,created_at';
+const COLS = 'id,username,avatar,phrase_id,phrase_word,favorites,pick_counts,games_played,online_games,created_at,exp,enk,enk_at,radio,skins';
 // E-mail interne (jamais affiché) : adresse du créateur avec « +pseudo » ; Gmail la traite comme sa boîte, Supabase l'accepte.
 const [MAIL_USER, MAIL_DOMAIN] = 'scarletdaqueen2@gmail.com'.split('@');
 const email = (u: string) => `${MAIL_USER}+${u.toLowerCase()}@${MAIL_DOMAIN}`;
@@ -62,7 +63,7 @@ export async function login(username: string, password: string): Promise<string 
 }
 export async function logout(): Promise<void> { await getSupabase().auth.signOut(); set({ status: 'out', profile: null }); }
 
-export async function saveProfile(patch: Partial<Pick<Profile, 'avatar' | 'phrase_id' | 'phrase_word' | 'favorites'>>): Promise<string | null> {
+export async function saveProfile(patch: Partial<Pick<Profile, 'avatar' | 'phrase_id' | 'phrase_word' | 'favorites' | 'radio'>>): Promise<string | null> {
   if (!state.profile) return 'Non connecté.';
   const { error } = await getSupabase().from('profiles').update(patch).eq('id', state.profile.id);
   if (error) return error.message;
@@ -74,6 +75,70 @@ export async function saveProfile(patch: Partial<Pick<Profile, 'avatar' | 'phras
 export async function recordGame(picks: string[], online: boolean): Promise<void> {
   if (!state.profile) return;
   try { await getSupabase().rpc('record_game', { p_picks: picks, p_online: online }); await loadProfile(); } catch { /* stats non essentielles */ }
+}
+
+/** Enkephalin : le serveur crédite +1 / 5 min (même hors ligne) ; on resynchronise le profil. */
+export async function syncEnk(): Promise<void> {
+  if (!state.profile) return;
+  try { await getSupabase().rpc('sync_enk'); await loadProfile(); } catch { /* non essentiel */ }
+}
+/** +5 EXP pour une partie terminée (1 par minute maximum côté serveur). Renvoie l'EXP gagnée. */
+export async function finishGame(): Promise<number> {
+  if (!state.profile) return 0;
+  const before = state.profile.exp;
+  try { await getSupabase().rpc('finish_game'); await loadProfile(); } catch { return 0; }
+  return (state.profile?.exp ?? before) - before;
+}
+
+export interface ShopItem { id: string; kind: 'pfp' | 'skin'; name: string; price: number; char_id: string | null; file: string | null; active: boolean }
+let catalog: ShopItem[] = [];
+export async function loadCatalog(): Promise<ShopItem[]> {
+  const { data } = await getSupabase().from('shop_items').select('id,kind,name,price,char_id,file,active').eq('active', true);
+  catalog = (data ?? []) as ShopItem[]; subs.forEach((f) => f());
+  return catalog;
+}
+/** Catalogue des cosmétiques (chargé une fois la connexion faite). */
+export function useCatalog(): ShopItem[] {
+  const { status } = useAccount();
+  useEffect(() => { if (status === 'in' && !catalog.length) void loadCatalog().catch(() => undefined); }, [status]);
+  return catalog;
+}
+export async function loadInventory(): Promise<string[]> {
+  if (!state.profile) return [];
+  const { data } = await getSupabase().from('inventory').select('item_id');
+  return (data ?? []).map((r) => r.item_id as string);
+}
+const BUY_MSG: Record<string, string> = { ok: 'Acheté !', owned: 'Déjà possédé.', poor: 'Pas assez d’Enkephalin.', unknown: 'Objet introuvable.', auth: 'Connecte-toi d’abord.' };
+export async function buyItem(id: string): Promise<string> {
+  const { data, error } = await getSupabase().rpc('buy_item', { p_id: id });
+  await loadProfile();
+  return error ? error.message : BUY_MSG[String(data)] ?? String(data);
+}
+export async function equipSkin(charId: string, itemId: string | null): Promise<string | null> {
+  const { data, error } = await getSupabase().rpc('equip_skin', { p_char: charId, p_item: itemId });
+  if (error) return error.message;
+  await loadProfile();
+  return data === 'ok' ? null : 'Skin non possédé.';
+}
+
+export interface Mail { id: string; title: string; body: string; enk: number; item_id: string | null; created_at: string; expires_at: string | null; read: boolean; claimed: boolean }
+export async function loadMails(): Promise<Mail[]> {
+  if (!state.profile) return [];
+  const sb = getSupabase();
+  const [{ data: ms }, { data: st }] = await Promise.all([
+    sb.from('mails').select('id,title,body,enk,item_id,created_at,expires_at').order('created_at', { ascending: false }).limit(100),
+    sb.from('mail_state').select('mail_id,read_at,claimed_at'),
+  ]);
+  const by = new Map((st ?? []).map((s) => [s.mail_id as string, s]));
+  const now = Date.now();
+  return (ms ?? []).filter((m) => !m.expires_at || new Date(m.expires_at as string).getTime() > now)
+    .map((m) => ({ ...(m as Omit<Mail, 'read' | 'claimed'>), read: !!by.get(m.id as string)?.read_at, claimed: !!by.get(m.id as string)?.claimed_at }));
+}
+export async function readMail(id: string): Promise<void> { try { await getSupabase().rpc('read_mail', { p_id: id }); } catch { /* ignore */ } }
+export async function claimMail(id: string): Promise<string> {
+  const { data, error } = await getSupabase().rpc('claim_mail', { p_id: id });
+  await loadProfile();
+  return error ? error.message : data === 'ok' ? 'Récompense récupérée !' : data === 'claimed' ? 'Déjà récupérée.' : 'Courrier introuvable.';
 }
 
 export interface Friends { friends: Profile[]; incoming: Profile[]; outgoing: Profile[] }

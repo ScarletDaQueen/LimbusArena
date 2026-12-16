@@ -481,7 +481,7 @@ export function BattleScreen({ h }: { h: Handle }) {
     if (battle.units.some((u) => u.alive && u.charId === 'yisang' && u.flags['prescriptTarget'])) playSfx('index');
   }, [rp, battle.turn]); // eslint-disable-line react-hooks/exhaustive-deps
   const [muted, setMutedState] = useState(isMuted());
-  useEffect(() => { setMusic('battle'); return () => setMusic('menu'); }, []);
+  useEffect(() => { setMusic('battle'); }, []);
   const [previewUid, setPreviewUid] = useState<string | null>(null);
   const [chain, setChain] = useState<{ x: number; y: number; mx: number; my: number } | null>(null);
   useEffect(() => {

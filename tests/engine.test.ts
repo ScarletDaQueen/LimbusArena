@@ -237,3 +237,23 @@ describe('Résolution de tour', () => {
     expect(r.units[0].hp).toBe(1000);
   });
 });
+
+import { enkAccrued, expToNext, levelInfo } from '../src/data/levels';
+describe('niveaux et Enkephalin', () => {
+  it('courbe d’EXP : 10, 20 puis ×1,25', () => {
+    expect([1, 2, 3, 4, 5].map(expToNext)).toEqual([10, 20, 25, 31, 39]);
+  });
+  it('niveau depuis l’EXP total', () => {
+    expect(levelInfo(0)).toMatchObject({ level: 1, into: 0, need: 10 });
+    expect(levelInfo(10)).toMatchObject({ level: 2, into: 0, need: 20 });
+    expect(levelInfo(29)).toMatchObject({ level: 2, into: 19 });
+    expect(levelInfo(30)).toMatchObject({ level: 3, into: 0, need: 25 });
+    expect(levelInfo(5 * 2)).toMatchObject({ level: 2 });
+  });
+  it('Enkephalin : 1 toutes les 5 minutes', () => {
+    const t = Date.UTC(2026, 0, 1);
+    expect(enkAccrued(t, t + 4 * 60000)).toBe(0);
+    expect(enkAccrued(t, t + 5 * 60000)).toBe(1);
+    expect(enkAccrued(t, t + 61 * 60000)).toBe(12);
+  });
+});

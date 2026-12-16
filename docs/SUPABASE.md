@@ -30,3 +30,12 @@ Le serveur ne reçoit ni ne stocke d'état de jeu : il ne fait que relayer des m
 Migration appliquée : tables `profiles` et `friendships` (RLS activée), fonctions `username_available`, `record_game` et `send_friend_request`.
 Les comptes utilisent Supabase Auth avec un e-mail interne dérivé du pseudo (`scarletdaqueen2+pseudo@gmail.com`, boîte du créateur) : **désactive « Confirm email »** dans *Authentication → Providers → Email*, sinon l'inscription ne renvoie pas de session.
 Seule la clé publique est utilisée côté client ; les stats ne peuvent être modifiées que via `record_game` (limité à 1 appel / 15 s).
+
+## Niveaux, Enkephalin, inventaire, courrier
+
+Migration `levels_enkephalin_inventory_mail` (colonnes `exp`, `enk`, `enk_at`, `radio`, `skins` sur `profiles` ; tables `shop_items`, `inventory`, `mails`, `mail_state`).
+
+- Enkephalin : +1 toutes les 5 minutes, calculé à la demande par `sync_enk()` (hors ligne compris).
+- EXP : `finish_game()` donne +5 EXP par partie terminée (1 par minute max). La courbe de niveaux est dans `src/data/levels.ts`.
+- Ajouter un objet : `insert into shop_items (id, kind, name, price, char_id, file)` (kind `pfp` ou `skin` ; le fichier d'un pfp va dans `public/avatars/`).
+- Envoyer un courrier : `insert into mails (to_user, title, body, enk, item_id)` (`to_user` null = tous les joueurs).

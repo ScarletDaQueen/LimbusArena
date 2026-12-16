@@ -1,0 +1,139 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ALL_CHARACTERS } from '../data';
+import { ENK_INTERVAL_MS, enkAccrued, levelInfo } from '../data/levels';
+import { loadMails, syncEnk, useAccount } from '../net/account';
+import { Avatar } from './Profile';
+import { spriteUrl } from './sprites';
+import type { View } from './Screens';
+
+/** Enkephalin affiché : solde du serveur + ce qui s'est écoulé depuis (+1 / 5 min, même hors ligne). */
+export function useEnk(): number {
+  const { profile: p } = useAccount();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 5000); return () => window.clearInterval(t); }, []);
+  return p ? p.enk + enkAccrued(p.enk_at, now) : 0;
+}
+
+function useMailBadge(): number {
+  const { profile: p } = useAccount();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!p) { setN(0); return; }
+    let off = false;
+    const run = () => { void loadMails().then((m) => { if (!off) setN(m.filter((x) => !x.read || ((x.enk > 0 || x.item_id) && !x.claimed)).length); }).catch(() => undefined); };
+    run(); const t = window.setInterval(run, 120000);
+    return () => { off = true; window.clearInterval(t); };
+  }, [p?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return n;
+}
+
+// ---------- Annonces ----------
+/**
+ * SPRITES D'ANNONCE TEMPORAIRES : deux personnages au hasard se « clashent », et le fond change à chaque annonce.
+ * Quand les vrais sprites seront prêts, remplacer `makeSlides()` par une liste { left, right, bg, text } pointant vers leurs fichiers.
+ */
+interface Slide { left: string | null; right: string | null; bg: string; text: string; a: string; b: string }
+function makeSlides(): Slide[] {
+  const withSprite = ALL_CHARACTERS.filter((c) => spriteUrl(c.id, 'attack', null));
+  const pairs: Slide[] = [];
+  for (let i = 0; i < withSprite.length; i++) {
+    const A = withSprite[i], B = withSprite[(i * 5 + 3) % withSprite.length];
+    if (A.id === B.id) continue;
+    pairs.push({
+      left: spriteUrl(A.id, 'attack', null), right: spriteUrl(B.id, 'attack', null), a: A.name, b: B.name,
+      bg: `radial-gradient(ellipse at 50% 70%, ${A.color}66, transparent 55%), radial-gradient(ellipse at 20% 30%, ${B.color}55, transparent 50%), linear-gradient(120deg, #15110d, #0b0a0c 60%, #1a0f0f)`,
+      text: `${A.name} VS ${B.name}`,
+    });
+  }
+  return pairs;
+}
+function Announce() {
+  const slides = useMemo(() => { const s = makeSlides(); for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; } return s; }, []);
+  const [i, setI] = useState(0);
+  useEffect(() => { if (slides.length < 2) return; const t = window.setTimeout(() => setI((n) => (n + 1) % slides.length), 6500); return () => window.clearTimeout(t); }, [i, slides.length]);
+  const s = slides[i];
+  return (
+    <div className="ann" onClick={() => setI((n) => (n + 1) % Math.max(1, slides.length))} title="Annonce suivante">
+      {s && <div className="ann-slide" key={i} style={{ background: s.bg }}>
+        <div className="ann-grid" />
+        {s.left && <img className="ann-sp l" src={s.left} alt="" draggable={false} />}
+        {s.right && <img className="ann-sp r" src={s.right} alt="" draggable={false} />}
+        <div className="ann-clash" />
+        <div className="ann-text">{s.text}<small>annonce temporaire</small></div>
+      </div>}
+      <div className="ann-logo"><small>MULTIVERSAL</small><span>CLASHING</span><small>ARENA</small></div>
+      <div className="ann-dots">{slides.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>
+    </div>
+  );
+}
+
+// ---------- Plaque joueur ----------
+function Plate({ onNav }: { onNav: (v: View) => void }) {
+  const { profile: p, status } = useAccount();
+  const enk = useEnk();
+  if (!p) return <button className="plate out" onClick={() => onNav('profile')}>{status === 'loading' ? 'Connexion…' : 'Non connecté — touche pour te connecter'}</button>;
+  const L = levelInfo(p.exp);
+  return (
+    <button className="plate" onClick={() => onNav('profile')} title="Ouvrir le profil">
+      <Avatar id={p.avatar} size={50} />
+      <div className="plate-lv"><small>LV</small><b>{String(L.level).padStart(3, '0')}</b></div>
+      <div className="plate-mid">
+        <b className="plate-name">{p.username}</b>
+        <div className="plate-bar"><i style={{ width: `${Math.round(L.ratio * 100)}%` }} /><span>{L.into} / {L.need} EXP</span></div>
+      </div>
+      <div className="plate-enk" title="Enkephalin : +1 toutes les 5 minutes, même hors ligne"><span>✦</span><b>{enk}</b></div>
+    </button>
+  );
+}
+
+export interface MenuProps {
+  onNav: (v: View) => void; training: () => void; create: () => void; join: (c: string) => void;
+  code: string; setCode: (c: string) => void; cfg: boolean; busy: boolean; err: string | null;
+  last: { code: string; role: 0 | 1 } | null; resume: () => void; newer: string | null;
+}
+export function MainMenu(P: MenuProps) {
+  const { profile: p } = useAccount();
+  const mails = useMailBadge();
+  useEffect(() => { if (p) void syncEnk(); }, [p?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="lb lbm">
+      {P.newer && <div className="update-banner">Nouvelle version disponible — <a href={`${location.pathname}?v=${P.newer}`}>recharger</a></div>}
+      <div className="lbm-frame">
+        <div className="lbm-top">
+          <Announce />
+          <div className="lbm-side">
+            <div className="lbm-icons">
+              <button className="ico" title="Courrier" onClick={() => P.onNav('mail')}>✉{mails > 0 && <em>{mails}</em>}</button>
+              <button className="ico" title="Radio" onClick={() => P.onNav('radio')}>♫</button>
+              <button className="ico" title="Paramètres" onClick={() => P.onNav('settings')}>⚙</button>
+            </div>
+            <button className="lbm-card hero" onClick={P.training}><small>HORS LIGNE</small><b>Entraînement</b><span>contre l’IA</span></button>
+            <button className="lbm-card" disabled={!P.cfg || P.busy} onClick={P.create}><small>EN LIGNE</small><b>Créer un salon</b></button>
+            <div className="lbm-card join">
+              <small>EN LIGNE</small>
+              <div className="join-row">
+                <input placeholder="CODE DU SALON" value={P.code} maxLength={8} onChange={(e) => P.setCode(e.target.value.toUpperCase())} />
+                <button className="lb-btn" disabled={!P.cfg || P.busy || P.code.length < 4} onClick={() => P.join(P.code)}>Rejoindre</button>
+              </div>
+              {P.last && P.cfg && <button className="lb-btn small" disabled={P.busy} onClick={P.resume}>↻ Reprendre la partie {P.last.code}</button>}
+            </div>
+            {!P.cfg && <div className="notice">Multijoueur désactivé : Supabase n’est pas configuré. L’entraînement fonctionne.</div>}
+            {P.busy && <div className="muted small">Connexion…</div>}
+            {P.err && <div className="error">{P.err}</div>}
+          </div>
+        </div>
+        <div className="lbm-bottom">
+          <Plate onNav={P.onNav} />
+          <nav className="lbm-tabs">
+            <button className="on">Fenêtre</button>
+            <button onClick={() => P.onNav('sinners')}>Sinners</button>
+            <button onClick={() => P.onNav('inventory')}>Inventaire</button>
+            <button onClick={() => P.onNav('profile')}>Profil</button>
+          </nav>
+        </div>
+      </div>
+      <p className="lbm-foot">build {typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'} · 12 personnages · draft + bans · combat 2v2 à coins, clashes et Sanity</p>
+    </div>
+  );
+}
+export { ENK_INTERVAL_MS };

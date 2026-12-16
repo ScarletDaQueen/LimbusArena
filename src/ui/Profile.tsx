@@ -2,14 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { ALL_CHARACTERS } from '../data';
 import { getChar } from '../engine';
 import { BLANK, CUSTOM_AVATARS, MAX_FAVORITES, PHRASES, WORDS } from '../data/profile';
-import { acceptRequest, loadFriends, login, logout, register, removeFriend, saveProfile, sendRequest, useAccount } from '../net/account';
+import { acceptRequest, loadFriends, useCatalog, login, logout, register, removeFriend, saveProfile, sendRequest, useAccount } from '../net/account';
 import type { Friends, Profile } from '../net/account';
 import { supabaseConfigured } from '../net/supabaseTransport';
 import { Portrait, asset } from './sprites';
+import { levelInfo } from '../data/levels';
+import { useEnk } from './Menu';
 
 
 export function Avatar({ id, size = 64 }: { id: string; size?: number }) {
-  const custom = id.startsWith('img:') ? CUSTOM_AVATARS.find((a) => a.id === id.slice(4)) : null;
+  const cat = useCatalog();
+  const custom = id.startsWith('img:') ? CUSTOM_AVATARS.find((a) => a.id === id.slice(4))
+    : id.startsWith('item:') ? (() => { const it = cat.find((x) => x.id === id.slice(5)); return it?.file ? { file: it.file } : null; })() : null;
   const ch = id.startsWith('char:') ? ALL_CHARACTERS.find((c) => c.id === id.slice(5)) : null;
   return (
     <div className="pf-avatar" style={{ width: size, height: size }}>
@@ -153,8 +157,10 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
   const top = p ? mostPlayed(p.pick_counts) : null;
   const rows = p ? Object.entries(p.pick_counts).filter(([id, n]) => n > 0 && ALL_CHARACTERS.some((c) => c.id === id)).sort((a, b) => b[1] - a[1]) : [];
   const max = rows[0]?.[1] ?? 1;
+  const enk = useEnk();
+  const L = p ? levelInfo(p.exp) : null;
   return (
-    <div className="pf">
+    <div className="lb"><div className="pf">
       <div className="pf-top"><button className="btn" onClick={onBack}>← Retour</button><h2>Profil</h2>{p && <button className="btn ghost" onClick={() => void logout()}>Se déconnecter</button>}</div>
       {!supabaseConfigured() && <div className="notice">Le compte nécessite Supabase, qui n’est pas configuré ici.</div>}
       {supabaseConfigured() && status === 'loading' && <div className="center-msg">Connexion…</div>}
@@ -166,6 +172,11 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
               <Avatar id={p.avatar} size={96} />
               <div><h1>{p.username}</h1><PhraseText p={p} /><div className="muted small">Membre depuis le {new Date(p.created_at).toLocaleDateString('fr-FR')}</div></div>
             </div>
+            {L && <div className="pf-card pf-lv">
+              <div className="pf-lvn"><small>NIVEAU</small><b>{L.level}</b></div>
+              <div className="pf-lvb"><div className="plate-bar"><i style={{ width: `${Math.round(L.ratio * 100)}%` }} /><span>{L.into} / {L.need} EXP</span></div><small className="muted">Une partie terminée = 5 EXP · EXP total : {p.exp}</small></div>
+              <div className="plate-enk" title="+1 toutes les 5 minutes, même hors ligne"><span>✦</span><b>{enk}</b></div>
+            </div>}
             <div className="pf-card">
               <h3>Statistiques</h3>
               <div className="pf-stats">
@@ -187,7 +198,7 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
           <div className="pf-right"><FriendsPanel /></div>
         </div>
       )}
-    </div>
+    </div></div>
   );
 }
 
