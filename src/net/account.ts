@@ -195,10 +195,10 @@ export async function equipDeco(itemId: string | null): Promise<string | null> {
 
 export interface Drop { id: string; dup: boolean }
 export interface ExtractResult { items: Drop[]; refund: number }
-const EXTRACT_MSG: Record<string, string> = { poor: 'Pas assez de ressources.', auth: 'Connecte-toi d’abord.', bad: 'Demande invalide.' };
+const EXTRACT_MSG: Record<string, string> = { poor: 'Pas assez de ressources.', auth: 'Connecte-toi d’abord.', bad: 'Demande invalide.', empty: 'Cette bannière est vide pour l’instant.' };
 /** Extraction (gacha) : tout est tiré et débité côté serveur. n = 1 (2 Enkephalin) ou 10 (1 Module). */
-export async function extractItems(n: 1 | 10): Promise<ExtractResult | string> {
-  const { data, error } = await getSupabase().rpc('extract_items', { p_n: n });
+export async function extractItems(n: 1 | 10, kind: 'pfp' | 'deco' | 'skin'): Promise<ExtractResult | string> {
+  const { data, error } = await getSupabase().rpc('extract_items', { p_n: n, p_kind: kind });
   await loadProfile();
   if (error) return error.message;
   const d = data as { status?: string; items?: Drop[]; refund?: number } | null;

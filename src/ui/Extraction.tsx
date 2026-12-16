@@ -21,22 +21,31 @@ export function ItemArt({ it, size = 64 }: { it: ShopItem; size?: number }) {
 }
 
 type Phase = 'idle' | 'confirm' | 'anim' | 'result';
+type Kind = ShopItem['kind'];
+const BANNERS: { kind: Kind; title: string; tag: string; sub: string; ranked: boolean }[] = [
+  { kind: 'pfp', title: 'Images de profil', tag: 'BANNIÈRE 1', sub: 'Tous les portraits, au même taux', ranked: false },
+  { kind: 'deco', title: 'Bannières de profil', tag: 'BANNIÈRE 2', sub: 'Décorations de ta carte de profil', ranked: true },
+  { kind: 'skin', title: 'Skins', tag: 'BANNIÈRE 3', sub: 'Bientôt disponible', ranked: true },
+];
 
 export function ExtractionScreen({ onBack }: { onBack: () => void }) {
   const { profile: p, status } = useAccount();
   const cat = useCatalog();
   const E = useEnkInfo();
+  const [kind, setKind] = useState<Kind>('pfp');
   const [phase, setPhase] = useState<Phase>('idle');
   const [n, setN] = useState<1 | 10>(10);
   const [drops, setDrops] = useState<Drop[]>([]);
   const [refund, setRefund] = useState(0);
   const [err, setErr] = useState('');
   const lock = useRef(false);
-  const pool = cat.filter((i) => i.gacha);
+  const B = BANNERS.find((b) => b.kind === kind) ?? BANNERS[0];
+  const pool = cat.filter((i) => i.gacha && i.kind === kind);
+  const empty = pool.length === 0;
   const byId = (id: string) => cat.find((i) => i.id === id);
   const modules = E?.modules ?? 0;
   const enk = E?.enk ?? 0;
-  const can = (k: 1 | 10) => !!p && (k === 10 ? modules >= 1 : enk >= 2);
+  const can = (k: 1 | 10) => !!p && !empty && (k === 10 ? modules >= 1 : enk >= 2);
 
   const ask = (k: 1 | 10) => { setN(k); setErr(''); setPhase('confirm'); };
   const run = async () => {
@@ -45,7 +54,7 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
     setPhase('anim');
     const t0 = Date.now();
     try {
-      const r = await extractItems(n);
+      const r = await extractItems(n, kind);
       if (typeof r === 'string') { setErr(r); setPhase('idle'); return; }
       const wait = getSettings().reduceMotion ? 0 : Math.max(0, 2600 - (Date.now() - t0));
       await new Promise((ok) => setTimeout(ok, wait));
@@ -58,7 +67,7 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
   const count = (r: number) => pool.filter((i) => i.rarity === r).length;
 
   return (
-    <Screen title="Extraction" sub="Invocation" onBack={onBack} wide>
+    <Screen title="Extraction" sub={`Invocation · ${B.title}`} onBack={onBack} wide>
       {(!supabaseConfigured() || status === 'out') && <div className="notice">Connecte-toi (Profil) pour extraire. Le tirage et le paiement sont gérés côté serveur.</div>}
       {phase === 'anim' && (
         <div className="ex-anim" role="status" aria-label="Extraction en cours">
@@ -78,7 +87,7 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
                   <div className="ex-art"><ItemArt it={it} size={n === 1 ? 110 : 76} /></div>
                   <b>{it.name}</b>
                   <small>{KIND_LABEL[it.kind]}</small>
-                  <span className="ex-star">{STARS(it.rarity)}</span>
+                  {B.ranked && <span className="ex-star">{STARS(it.rarity)}</span>}
                   {d.dup && <span className="ex-dup">Déjà possédé · +1 ✦</span>}
                 </div>
               );
@@ -94,23 +103,25 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
       {(phase === 'idle' || phase === 'confirm') && (
         <div className="ex-layout">
           <div className="ex-side">
-            <div className="ex-tab on"><small>BANNIÈRE</small><b>Invocation</b></div>
-            <div className="ex-tab off"><small>BIENTÔT</small><b>Extraction ciblée</b></div>
+            {BANNERS.map((b) => <button key={b.kind} className={`ex-tab ${kind === b.kind ? 'on' : ''}`} onClick={() => setKind(b.kind)}><small>{b.tag}</small><b>{b.title}</b></button>)}
           </div>
           <div className="ex-main">
             <div className="ex-banner">
-              <div className="ex-bn-title"><small>MULTIVERSAL CLASHING ARENA</small><h2>INVOCATION</h2><span>Images de profil · Skins · Décorations de bannière</span></div>
+              <div className="ex-bn-title"><small>MULTIVERSAL CLASHING ARENA</small><h2>{B.title.toUpperCase()}</h2><span>{B.sub}</span></div>
               <div className="ex-res">
                 <span><img src={asset('ui/enk.png')} alt="Enkephalin" /><b>{enk}</b></span>
                 <span><img src={asset('ui/module.png')} alt="Modules" /><b>{modules}</b></span>
               </div>
-              <div className="ex-rates">
-                <div className="r3"><b>★★★</b>5 %<small>{count(3)} objets</small></div>
-                <div className="r2"><b>★★</b>25 %<small>{count(2)} objets</small></div>
-                <div className="r1"><b>★</b>70 %<small>{count(1)} objets</small></div>
-              </div>
+              {empty ? <div className="ex-empty">Cette bannière est vide pour l’instant : les skins arriveront plus tard.</div>
+                : B.ranked ? (
+                  <div className="ex-rates">
+                    <div className="r3"><b>★★★</b>5 %<small>{count(3)} objets</small></div>
+                    <div className="r2"><b>★★</b>25 %<small>{count(2)} objets</small></div>
+                    <div className="r1"><b>★</b>70 %<small>{count(1)} objets</small></div>
+                  </div>
+                ) : <div className="ex-rates"><div><b>TOUS</b>même taux<small>{pool.length} objets, 1 chance sur {pool.length} chacun</small></div></div>}
               <ul className="ex-notes">
-                <li>Extraire ×10 coûte 1 Enkephalin Module (= 20 Enkephalin). Au moins un objet ★★ ou mieux est garanti.</li>
+                <li>Extraire ×10 coûte 1 Enkephalin Module (= 20 Enkephalin). {B.ranked ? ' Au moins un objet ★★ ou mieux est garanti.' : ''}</li>
                 <li>Extraire ×1 coûte 2 Enkephalin.</li>
                 <li>Un doublon est converti en 1 Enkephalin.</li>
               </ul>

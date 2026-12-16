@@ -137,6 +137,7 @@ export function MainMenu(P: MenuProps) {
           <nav className="lbm-tabs">
             <button className="on">Fenêtre</button>
             <button onClick={() => P.onNav('extraction')}>Extraction</button>
+            <button onClick={() => P.onNav('dispense')}>Dispense</button>
             <button onClick={() => P.onNav('sinners')}>Sinners</button>
             <button onClick={() => P.onNav('inventory')}>Inventaire</button>
             <button onClick={() => P.onNav('profile')}>Profil</button>

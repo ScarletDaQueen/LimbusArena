@@ -14,7 +14,7 @@ import { fmtClock, useEnk, useEnkInfo } from './Menu';
 import { asset } from './sprites';
 import { MODULE_COST } from '../data/levels';
 
-export type View = 'menu' | 'sinners' | 'profile' | 'inventory' | 'mail' | 'radio' | 'settings' | 'enkephalin' | 'extraction';
+export type View = 'menu' | 'sinners' | 'profile' | 'inventory' | 'mail' | 'radio' | 'settings' | 'enkephalin' | 'extraction' | 'dispense';
 
 /** Cadre commun des sections (titre, retour, fond Limbus). */
 export function Screen({ title, sub, onBack, children, wide }: { title: string; sub?: string; onBack: () => void; children: React.ReactNode; wide?: boolean }) {
@@ -100,12 +100,12 @@ export function EnkephalinScreen({ onBack, onNav }: { onBack: () => void; onNav:
   );
 }
 
-// ---------------- Inventaire / Boutique ----------------
+// ---------------- Inventaire ----------------
 export function InventoryScreen({ onBack }: { onBack: () => void }) {
   const { profile: p, status } = useAccount();
   const cat = useCatalog();
   const enk = useEnk();
-  const [tab, setTab] = useState<'pfp' | 'skin' | 'deco' | 'shop'>('pfp');
+  const [tab, setTab] = useState<'pfp' | 'skin' | 'deco'>('pfp');
   const [owned, setOwned] = useState<string[]>([]);
   const [msg, setMsg] = useState('');
   const refresh = useCallback(() => { void loadInventory().then(setOwned).catch(() => undefined); }, []);
@@ -115,7 +115,6 @@ export function InventoryScreen({ onBack }: { onBack: () => void }) {
   const ownedPfps = cat.filter((i) => i.kind === 'pfp' && owned.includes(i.id));
   const skins = cat.filter((i) => i.kind === 'skin');
   const decos = cat.filter((i) => i.kind === 'deco' && owned.includes(i.id));
-  const shop = cat.filter((i) => !i.gacha && !owned.includes(i.id));
   const legacy = p?.avatar.startsWith('img:') ? p.avatar : null;
   return (
     <Screen title="Inventaire" sub={p ? `${enk} Enkephalin` : undefined} onBack={onBack}>
@@ -124,7 +123,6 @@ export function InventoryScreen({ onBack }: { onBack: () => void }) {
         <button className={tab === 'pfp' ? 'on' : ''} onClick={() => setTab('pfp')}>Images de profil</button>
         <button className={tab === 'skin' ? 'on' : ''} onClick={() => setTab('skin')}>Skins</button>
         <button className={tab === 'deco' ? 'on' : ''} onClick={() => setTab('deco')}>Bannières</button>
-        <button className={tab === 'shop' ? 'on' : ''} onClick={() => setTab('shop')}>Boutique</button>
         {msg && <span className="pf-msg">{msg}</span>}
       </div>
       {tab === 'pfp' && (
@@ -165,21 +163,37 @@ export function InventoryScreen({ onBack }: { onBack: () => void }) {
           })}
         </div>
       )}
-      {tab === 'shop' && (
-        <div className="lb-card">
-          <h3>Boutique<small>{p ? `${enk} Enkephalin` : 'connexion requise'}</small></h3>
-          {!shop.length && <div className="muted">Rien en vente pour l’instant. Les skins et images de profil à débloquer arriveront ici.</div>}
-          <div className="shop-grid">
-            {shop.map((i) => (
-              <div key={i.id} className="shop-item">
-                <ItemArt it={i} />
-                <b>{i.name}</b><span className="muted small">{i.kind === 'skin' ? `Skin · ${ALL_CHARACTERS.find((c) => c.id === i.char_id)?.name ?? ''}` : 'Image de profil'}</span>
-                <button className="lb-btn small" disabled={!p || enk < i.price} onClick={() => void buyItem(i.id).then((m) => { flash(m); refresh(); })}>{i.price} ✦</button>
-              </div>
-            ))}
-          </div>
+    </Screen>
+  );
+}
+
+// ---------------- Dispense (boutique) ----------------
+export function DispenseScreen({ onBack }: { onBack: () => void }) {
+  const { profile: p, status } = useAccount();
+  const cat = useCatalog();
+  const enk = useEnk();
+  const [owned, setOwned] = useState<string[]>([]);
+  const [msg, setMsg] = useState('');
+  const refresh = useCallback(() => { void loadInventory().then(setOwned).catch(() => undefined); }, []);
+  useEffect(() => { if (p) refresh(); }, [p?.id, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shop = cat.filter((i) => !i.gacha && !owned.includes(i.id));
+  const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 2000); };
+  return (
+    <Screen title="Dispense" sub={p ? `${enk} Enkephalin` : undefined} onBack={onBack}>
+      {status === 'out' && supabaseConfigured() && <div className="notice">Connecte-toi (Profil) pour acheter.</div>}
+      <div className="lb-card">
+        <h3>Dispense{msg && <small className="pf-msg">{msg}</small>}</h3>
+        {!shop.length && <div className="muted">Rien en vente pour l’instant. Les objets arriveront ici.</div>}
+        <div className="shop-grid">
+          {shop.map((i) => (
+            <div key={i.id} className="shop-item">
+              <ItemArt it={i} />
+              <b>{i.name}</b><span className="muted small">{i.kind === 'skin' ? `Skin · ${ALL_CHARACTERS.find((c) => c.id === i.char_id)?.name ?? ''}` : i.kind === 'deco' ? 'Bannière de profil' : 'Image de profil'}</span>
+              <button className="lb-btn small" disabled={!p || enk < i.price} onClick={() => void buyItem(i.id).then((m) => { flash(m); refresh(); })}>{i.price} ✦</button>
+            </div>
+          ))}
         </div>
-      )}
+      </div>
     </Screen>
   );
 }
