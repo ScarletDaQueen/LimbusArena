@@ -297,10 +297,10 @@ const fuckOff: SkillDef = {
 };
 
 const precognition: SkillDef = {
-  id: 'rodion_precog', name: 'Precognition', slot: 'def', sin: 'gloom', kind: 'evade', damageType: 'slash',
+  id: 'rodion_precog', name: 'Precognition', slot: 'def', sin: 'gloom', kind: 'evade', dodge: true, damageType: 'slash',
   basePower: 3, coinPower: 7, target: 'self',
   coins: [{ headText: 'Esquive', onHit: () => undefined }],
-  description: "Esquive automatique (passif de l'Eye of Precognition). Si elle esquive TOUTES les pièces d'une attaque, Rodion contre gratuitement avec Sezionatura di Coniglio (1×/tour). +3 Poise Count, +2 Poise et +3 SP à l'esquive (2×/tour). Inactive en Overheat.",
+  description: "Esquive automatique (passif de l'Eye of Precognition). Sa pièce est relancée contre chaque pièce adverse : si elle fait mieux, la pièce est effacée (même Unbreakable) sans casser l'esquive ; sinon l'esquive est brisée. Si elle esquive TOUTES les pièces d'une attaque, Rodion contre gratuitement avec Sezionatura di Coniglio (1×/tour). +3 Poise Count, +2 Poise et +3 SP à l'esquive (2×/tour). Inactive en Overheat.",
   conditionText: "Coin Power +1 par 2 Eye (max 4) ; Base Power +1 par 2 Eye au-delà de 10 (max 4).",
   available: () => false, // automatique (passif de l'Eye) : plus choisie par le joueur
   onUse(c, sk) {

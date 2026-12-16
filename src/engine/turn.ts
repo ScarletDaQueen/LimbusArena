@@ -1,7 +1,7 @@
 import { CONFIG } from './config';
 import {
   buildRuntime, canAct, checkDeath, defOf, enemiesOf, executeAttack, getAvailableSkills, getSkillDef, makeCtx,
-  pushEvent, resolveClash, unitById, addStatusRaw,
+  pushEvent, resolveClash, resolveDodge, unitById, addStatusRaw,
 } from './combat';
 import { nextRand, randInt, shuffle } from './rng';
 import { getStatusDef, allStatusDefs } from './registry';
@@ -258,7 +258,7 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
         }
       }
       if (ev) {
-        const r = resolveClash(s, { u: A, rt }, { u: main, rt: ev });
+        const r = (ev.def.dodge ? resolveDodge : resolveClash)(s, { u: A, rt }, { u: main, rt: ev });
         if (ev.coins.length === 0 || r.winner === 'a') {
           evades.delete(main.uid);
           done.add(main.uid);
@@ -288,7 +288,7 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
             if (autoId && rt.coins.length > 0) {
               const ev2 = buildRuntime(s, main, getSkillDef(main, autoId), null);
               pushEvent(s, 'info', `${defOf(main).name} perd le clash : Precognition se déclenche !`, { uid: main.uid, autoEvade: true });
-              const r2 = resolveClash(s, { u: A, rt }, { u: main, rt: ev2 });
+              const r2 = (ev2.def.dodge ? resolveDodge : resolveClash)(s, { u: A, rt }, { u: main, rt: ev2 });
               if (r2.winner === 'b') { pushEvent(s, 'info', `${defOf(main).name} ESQUIVE ${rt.def.name} !`, { uid: main.uid, evade: true }); attackMain = false; }
               else if (r2.winner === 'a') attackCoins = rt.coins.slice();
               else attackMain = false;

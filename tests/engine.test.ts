@@ -274,3 +274,44 @@ describe('Enkephalin : capacité et modules', () => {
   });
   it('modules fabricables', () => { expect(enkInfo(P(0, 85, 0), t0).craftable).toBe(4); expect(enkInfo(P(0, 19, 0), t0).craftable).toBe(0); });
 });
+
+import { resolveDodge } from '../src/engine';
+describe('Esquive « dodge » (Precognition de Rodion)', () => {
+  const mk = (atk: Partial<Parameters<typeof mkSkill>[1]>, ev: Partial<Parameters<typeof mkSkill>[1]>, seed = 7) => {
+    const ia = dummy([mkSkill('a', atk)]);
+    const ib = dummy([mkSkill('b', { kind: 'evade', target: 'self', coins: [{}], ...ev })]);
+    const s = createBattle([[ia], [ib]], seed);
+    const A = s.units[0], B = s.units[1];
+    const ra = buildRuntime(s, A, getSkillDef(A, 'a'), B);
+    const rb = buildRuntime(s, B, getSkillDef(B, 'b'), null);
+    return { s, A, B, ra, rb };
+  };
+  it('esquive plus forte : chaque pièce adverse est effacée, y compris Unbreakable, et l’esquive reste intacte', () => {
+    const { s, A, B, ra, rb } = mk({ basePower: 10, coinPower: 0, coins: [{}, { unbreakable: true }, {}] }, { basePower: 18, coinPower: 0 });
+    const r = resolveDodge(s, { u: A, rt: ra }, { u: B, rt: rb });
+    expect(r.winner).toBe('b');
+    expect(ra.coins.length).toBe(0);
+    expect(rb.coins.length).toBe(1);
+    const rounds = s.events.filter((e) => e.kind === 'clashRound');
+    expect(rounds.length).toBe(3); // une comparaison par pièce, la pièce de l’esquive est relancée à chaque fois
+  });
+  it('esquive plus faible : elle est brisée dès le premier échange et toutes les pièces adverses touchent', () => {
+    const { s, A, B, ra, rb } = mk({ basePower: 10, coinPower: 0, coins: [{}, {}] }, { basePower: 4, coinPower: 0 });
+    const r = resolveDodge(s, { u: A, rt: ra }, { u: B, rt: rb });
+    expect(r.winner).toBe('a');
+    expect(ra.coins.length).toBe(2);
+    expect(rb.coins.length).toBe(0);
+  });
+  it('mélange : des pièces effacées puis, au premier jet raté, l’esquive est brisée (jamais de reprise après)', () => {
+    let broke = 0, all = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const { s, A, B, ra, rb } = mk({ basePower: 10, coinPower: 20, coins: [{}, {}, {}, {}] }, { basePower: 18, coinPower: 0 }, seed);
+      const r = resolveDodge(s, { u: A, rt: ra }, { u: B, rt: rb });
+      const seq = s.events.filter((e) => e.kind === 'clashRound' && !e.data?.tie).map((e) => e.data?.loser);
+      const bi = seq.indexOf('b');
+      if (r.winner === 'a') { broke++; expect(bi).toBe(seq.length - 1); expect(rb.coins.length).toBe(0); expect(ra.coins.length).toBe(4 - (seq.length - 1)); }
+      else { all++; expect(bi).toBe(-1); expect(ra.coins.length).toBe(0); expect(rb.coins.length).toBe(1); }
+    }
+    expect(broke).toBeGreaterThan(0); expect(all).toBeGreaterThan(0);
+  });
+});

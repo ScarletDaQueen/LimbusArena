@@ -69,6 +69,8 @@ export interface SkillDef {
   sin: Sin;
   /** 'attack' = compétence d'attaque. 'evade' = défense (esquive). */
   kind: 'attack' | 'evade';
+  /** Esquive « dodge » : sa pièce est relancée contre chaque pièce adverse (efface la pièce, même Unbreakable) au lieu d'un clash classique. */
+  dodge?: boolean;
   damageType: DamageType;
   basePower: number;
   coinPower: number;

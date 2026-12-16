@@ -513,6 +513,14 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
   else if (aOk && bOk && lastLoser && (breakable(A.rt) === 0 || breakable(B.rt) === 0)) winner = lastLoser === 'a' ? 'b' : 'a';
   else if (aOk && bOk && A.rt.coins.length > 0 && B.rt.coins.length === 0) winner = 'a';
   else if (aOk && bOk && B.rt.coins.length > 0 && A.rt.coins.length === 0) winner = 'b';
+  concludeClash(s, A, B, winner);
+  return { winner };
+}
+
+
+type Side = { u: Unit; rt: SkillRuntime };
+/** Fin d'un clash ou d'une esquive : Unbreakable figées, Sanity, statistiques et effets de victoire / défaite. */
+function concludeClash(s: BattleState, A: Side, B: Side, winner: 'a' | 'b' | null): void {
   if (winner) {
     const W = winner === 'a' ? A : B;
     const L = winner === 'a' ? B : A;
@@ -530,6 +538,61 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
   } else {
     pushEvent(s, 'clash', `Clash interrompu.`, {});
   }
+}
+
+/**
+ * ESQUIVE (« dodge ») : ce n'est pas un clash. La pièce de l'esquive est relancée contre CHAQUE pièce adverse, l'une après l'autre,
+ * avec uniquement cette pièce de l'attaquant (Base Power + Coin Power si Head) :
+ *  - l'esquive fait mieux : la pièce adverse est effacée (même Unbreakable), l'esquive reste intacte et on passe à la pièce suivante ;
+ *  - l'esquive fait moins bien : elle est brisée, les pièces restantes (celle-ci comprise) touchent normalement ;
+ *  - égalité : on relance.
+ * Toutes les pièces adverses effacées = l'esquive gagne.
+ */
+export function resolveDodge(s: BattleState, A: Side, B: Side): ClashResult {
+  pushEvent(s, 'clash', `⚔ CLASH : ${nameOf(A.u)} (${A.rt.def.name}) contre ${nameOf(B.u)} (${B.rt.def.name})`, {
+    a: A.u.uid, b: B.u.uid, aSkill: A.rt.def.id, bSkill: B.rt.def.id,
+    aU: A.rt.coins.map((c) => c.unbreakable), bU: B.rt.coins.map((c) => c.unbreakable),
+  });
+  let rounds = 0, ties = 0;
+  let dodgerBroke = false;
+  while (A.rt.coins.length > 0 && B.rt.coins.length > 0 && rounds < CONFIG.CLASH_MAX_ROUNDS && canClash(A.u) && canClash(B.u)) {
+    rounds++;
+    const coin = A.rt.coins[0];
+    const aPre = A.rt.coins.length, bPre = B.rt.coins.length;
+    const aU = [coin.unbreakable], bU = B.rt.coins.map((c) => c.unbreakable);
+    const head = flipCoin(s, A.u);
+    const bl = A.u.statuses['bleed'];
+    if (bl && A.rt.def.kind === 'attack' && A.u.alive) getStatusDef('bleed')?.onOwnerCoinFlip?.(makeCtx(s, A.u), A.u, bl);
+    if (!canClash(A.u)) break;
+    const aBase = Math.max(0, skillBasePower(A.u, A.rt, true));
+    const aCP = coinPowerOf(s, A.u, A.rt, coin, true);
+    const aPower = Math.max(0, aBase + (head ? aCP : 0));
+    const rb = rollSide(s, B.u, B.rt);
+    if (!canClash(A.u) || !canClash(B.u)) break;
+    const common = { a: A.u.uid, b: B.u.uid, aPower, bPower: rb.power, aHeads: [head], bHeads: rb.heads, aU, bU, aPre, bPre, aBase, bBase: rb.base, aSteps: [aPower], bSteps: rb.steps, aCP, bCP: rb.cp, aSkill: A.rt.def.id, bSkill: B.rt.def.id, dodge: true };
+    if (aPower === rb.power) {
+      ties++;
+      pushEvent(s, 'clashRound', `Égalité ${aPower} – ${rb.power} : l'esquive est relancée.`, { ...common, aCoins: aPre, bCoins: bPre, tie: true });
+      if (ties < CONFIG.CLASH_TIE_REROLL_MAX) continue;
+      if (nextRand(s) < 0.5) { A.rt.coins.shift(); } else { B.rt.coins.length = 0; dodgerBroke = true; }
+      if (dodgerBroke) break;
+      continue;
+    }
+    if (rb.power > aPower) {
+      A.rt.coins.shift();
+      pushEvent(s, 'clashRound', `${nameOf(A.u)} ${aPower} vs ${rb.power} ${nameOf(B.u)} — ${nameOf(B.u)} ESQUIVE la pièce ${coin.index + 1}${coin.unbreakable ? ' (Unbreakable)' : ''} : elle est effacée. Pièces : ${A.rt.coins.length} / ${B.rt.coins.length}`, { ...common, loser: 'a', aCoins: A.rt.coins.length, bCoins: B.rt.coins.length });
+    } else {
+      B.rt.coins.length = 0;
+      dodgerBroke = true;
+      pushEvent(s, 'clashRound', `${nameOf(A.u)} ${aPower} vs ${rb.power} ${nameOf(B.u)} — ${nameOf(B.u)} rate son esquive : elle est brisée. Pièces : ${A.rt.coins.length} / 0`, { ...common, loser: 'b', aCoins: A.rt.coins.length, bCoins: 0 });
+      break;
+    }
+  }
+  let winner: 'a' | 'b' | null = null;
+  if (canClash(A.u) && canClash(B.u)) winner = dodgerBroke ? 'a' : A.rt.coins.length === 0 ? 'b' : null;
+  else if (canClash(A.u)) winner = 'a';
+  else if (canClash(B.u)) winner = 'b';
+  concludeClash(s, A, B, winner);
   return { winner };
 }
 
