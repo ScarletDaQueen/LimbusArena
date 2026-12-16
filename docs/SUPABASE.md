@@ -39,3 +39,6 @@ Migration `levels_enkephalin_inventory_mail` (colonnes `exp`, `enk`, `enk_at`, `
 - EXP : `finish_game()` donne +5 EXP par partie terminée (1 par minute max). La courbe de niveaux est dans `src/data/levels.ts`.
 - Ajouter un objet : `insert into shop_items (id, kind, name, price, char_id, file)` (kind `pfp` ou `skin` ; le fichier d'un pfp va dans `public/avatars/`).
 - Envoyer un courrier : `insert into mails (to_user, title, body, enk, item_id)` (`to_user` null = tous les joueurs).
+
+### Enkephalin : plafond et modules (migration `enkephalin_cap_and_modules`)
+Plafond 130 + 1 par niveau (`enk_max`), régénération arrêtée à la jauge pleine, `craft_module(n)` : 20 Enkephalin = 1 module (transaction verrouillée, anti double-clic). Courrier/boutique peuvent dépasser le plafond.

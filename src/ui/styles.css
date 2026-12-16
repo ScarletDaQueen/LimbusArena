@@ -789,3 +789,24 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .reduce-motion .lb *,.reduce-motion .lb *::before,.reduce-motion .lb *::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
 .compact-ui .lbm-frame{padding:8px}.compact-ui .lbm-card{padding:8px 12px}.compact-ui .scr{padding:10px 10px 40px}.compact-ui .lb-card{padding:10px}
 .lbm-card.join .join-row input{letter-spacing:.12em;font-size:14px;width:100%}.lbm-card.join .join-row{flex-wrap:wrap}
+/* Enkephalin */
+.plate{padding:0;gap:0;cursor:default}
+.plate-id{flex:1 1 55%;display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;padding:8px 12px;min-width:0}
+.plate-id:hover .plate-name{color:var(--gd)}
+.plate-res{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;background:#0a0604;border:0;border-left:1px solid #6b4126;color:#f3e6c8;cursor:pointer;padding:8px 12px;min-width:170px}
+.plate-res:hover{background:#150d08}
+.res-row{display:flex;gap:8px}
+.res-pill{flex:1;display:flex;align-items:center;gap:6px;background:#050302;border:1px solid #6b4126;padding:2px 8px;font:700 15px Georgia,serif;justify-content:flex-end}.res-pill img{height:22px;margin-right:auto}
+.enk-gauge{position:relative;height:16px;background:#050302;border:1px solid #6b4126;overflow:hidden}
+.enk-gauge i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#1f9d6b,#6be3c9);transition:width .5s}
+.enk-gauge span{position:absolute;inset:0;text-align:center;font:700 11px/16px sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.enk-gauge.big{height:30px}.enk-gauge.big span{font-size:16px;line-height:30px}
+.enk-panel{display:flex;flex-direction:column;gap:12px}
+.enk-big{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.enk-big>img{height:54px}
+.enk-big small{display:block;color:#a8977a;letter-spacing:.25em;font-size:10px}.enk-big b{font:800 34px Georgia,serif;color:#fff}.enk-big em{font:600 20px Georgia,serif;color:#a8977a}
+.enk-mod{display:flex;align-items:center;gap:10px;margin-left:auto}.enk-mod img{height:54px}
+.enk-timer{color:#cdbb97;text-align:center}.enk-timer b{color:#6be3c9;font-family:Georgia,serif;font-size:18px}
+.enk-craft{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.lb-btn.big{padding:12px 22px;font-size:15px}
+@media (max-width:640px){.plate{flex-direction:column;align-items:stretch}.plate-res{border-left:0;border-top:1px solid #6b4126}.enk-mod{margin-left:0}}
+.plate.out{padding:12px}

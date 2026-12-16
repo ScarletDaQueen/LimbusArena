@@ -257,3 +257,20 @@ describe('niveaux et Enkephalin', () => {
     expect(enkAccrued(t, t + 61 * 60000)).toBe(12);
   });
 });
+
+import { enkInfo, enkMax } from '../src/data/levels';
+describe('Enkephalin : capacité et modules', () => {
+  const t0 = Date.UTC(2026, 0, 1);
+  const P = (exp: number, enk: number, minAgo: number) => ({ exp, enk, enk_at: new Date(t0 - minAgo * 60000).toISOString(), enk_modules: 0 });
+  it('capacité 130 + 1 par niveau', () => { expect([1, 2, 3, 4].map(enkMax)).toEqual([130, 131, 132, 133]); });
+  it('régénération plafonnée', () => {
+    expect(enkInfo(P(0, 85, 12), t0)).toMatchObject({ enk: 87, max: 130, full: false });
+    expect(enkInfo(P(0, 128, 600), t0)).toMatchObject({ enk: 130, full: true });
+    expect(enkInfo(P(10, 130, 600), t0)).toMatchObject({ max: 131, enk: 131 });
+  });
+  it('compte à rebours avant le prochain', () => {
+    expect(enkInfo(P(0, 10, 2), t0).nextMs).toBe(3 * 60000);
+    expect(enkInfo(P(0, 130, 0), t0).nextMs).toBe(0);
+  });
+  it('modules fabricables', () => { expect(enkInfo(P(0, 85, 0), t0).craftable).toBe(4); expect(enkInfo(P(0, 19, 0), t0).craftable).toBe(0); });
+});

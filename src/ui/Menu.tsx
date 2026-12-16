@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ALL_CHARACTERS } from '../data';
-import { ENK_INTERVAL_MS, enkAccrued, levelInfo } from '../data/levels';
+import { ENK_INTERVAL_MS, enkInfo, levelInfo } from '../data/levels';
+import type { EnkInfo } from '../data/levels';
 import { loadMails, syncEnk, useAccount } from '../net/account';
 import { Avatar } from './Profile';
-import { spriteUrl } from './sprites';
+import { asset, spriteUrl } from './sprites';
 import type { View } from './Screens';
 
-/** Enkephalin affiché : solde du serveur + ce qui s'est écoulé depuis (+1 / 5 min, même hors ligne). */
-export function useEnk(): number {
+/** Enkephalin affiché : solde du serveur + temps écoulé (+1 / 5 min, plafonné au maximum, même hors ligne). Se met à jour chaque seconde. */
+export function useEnkInfo(): EnkInfo | null {
   const { profile: p } = useAccount();
   const [now, setNow] = useState(Date.now());
-  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 5000); return () => window.clearInterval(t); }, []);
-  return p ? p.enk + enkAccrued(p.enk_at, now) : 0;
+  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(t); }, []);
+  return p ? enkInfo(p, now) : null;
 }
+export const useEnk = (): number => useEnkInfo()?.enk ?? 0;
+export const fmtClock = (ms: number): string => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 function useMailBadge(): number {
   const { profile: p } = useAccount();
@@ -70,19 +73,24 @@ function Announce() {
 // ---------- Plaque joueur ----------
 function Plate({ onNav }: { onNav: (v: View) => void }) {
   const { profile: p, status } = useAccount();
-  const enk = useEnk();
-  if (!p) return <button className="plate out" onClick={() => onNav('profile')}>{status === 'loading' ? 'Connexion…' : 'Non connecté — touche pour te connecter'}</button>;
+  const E = useEnkInfo();
+  if (!p || !E) return <button className="plate out" onClick={() => onNav('profile')}>{status === 'loading' ? 'Connexion…' : 'Non connecté — touche pour te connecter'}</button>;
   const L = levelInfo(p.exp);
   return (
-    <button className="plate" onClick={() => onNav('profile')} title="Ouvrir le profil">
-      <Avatar id={p.avatar} size={50} />
-      <div className="plate-lv"><small>LV</small><b>{String(L.level).padStart(3, '0')}</b></div>
-      <div className="plate-mid">
-        <b className="plate-name">{p.username}</b>
-        <div className="plate-bar"><i style={{ width: `${Math.round(L.ratio * 100)}%` }} /><span>{L.into} / {L.need} EXP</span></div>
-      </div>
-      <div className="plate-enk" title="Enkephalin : +1 toutes les 5 minutes, même hors ligne"><span>✦</span><b>{enk}</b></div>
-    </button>
+    <div className="plate">
+      <button className="plate-id" onClick={() => onNav('profile')} title="Ouvrir le profil">
+        <Avatar id={p.avatar} size={50} />
+        <div className="plate-lv"><small>LV</small><b>{String(L.level).padStart(3, '0')}</b></div>
+        <div className="plate-mid">
+          <b className="plate-name">{p.username}</b>
+          <div className="plate-bar"><i style={{ width: `${Math.round(L.ratio * 100)}%` }} /><span>{L.into} / {L.need} EXP</span></div>
+        </div>
+      </button>
+      <button className="plate-res" onClick={() => onNav('enkephalin')} title="Enkephalin : +1 toutes les 5 minutes, même hors ligne. Touche pour ouvrir.">
+        <div className="res-row"><span className="res-pill"><img src={asset('ui/enk.png')} alt="Enkephalin" /><b>{E.enk}</b></span><span className="res-pill"><img src={asset('ui/module.png')} alt="Modules" /><b>{E.modules}</b></span></div>
+        <div className="enk-gauge"><i style={{ width: `${Math.min(100, (E.enk / E.max) * 100)}%` }} /><span>{E.enk} / {E.max}</span></div>
+      </button>
+    </div>
   );
 }
 

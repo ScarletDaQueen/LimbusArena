@@ -5,14 +5,14 @@ import { USERNAME_RE } from '../data/profile';
 export interface Profile {
   id: string; username: string; avatar: string; phrase_id: string | null; phrase_word: string | null;
   favorites: string[]; pick_counts: Record<string, number>; games_played: number; online_games: number; created_at: string;
-  exp: number; enk: number; enk_at: string; radio: Record<string, string>; skins: Record<string, string>;
+  exp: number; enk: number; enk_at: string; enk_modules: number; radio: Record<string, string>; skins: Record<string, string>;
 }
 type State = { status: 'loading' | 'out' | 'in'; profile: Profile | null };
 let state: State = { status: supabaseConfigured() ? 'loading' : 'out', profile: null };
 const subs = new Set<() => void>();
 const set = (s: State) => { state = s; subs.forEach((f) => f()); };
 
-const COLS = 'id,username,avatar,phrase_id,phrase_word,favorites,pick_counts,games_played,online_games,created_at,exp,enk,enk_at,radio,skins';
+const COLS = 'id,username,avatar,phrase_id,phrase_word,favorites,pick_counts,games_played,online_games,created_at,exp,enk,enk_at,enk_modules,radio,skins';
 // E-mail interne (jamais affiché) : adresse du créateur avec « +pseudo » ; Gmail la traite comme sa boîte, Supabase l'accepte.
 const [MAIL_USER, MAIL_DOMAIN] = 'scarletdaqueen2@gmail.com'.split('@');
 const email = (u: string) => `${MAIL_USER}+${u.toLowerCase()}@${MAIL_DOMAIN}`;
@@ -88,6 +88,15 @@ export async function finishGame(): Promise<number> {
   const before = state.profile.exp;
   try { await getSupabase().rpc('finish_game'); await loadProfile(); } catch { return 0; }
   return (state.profile?.exp ?? before) - before;
+}
+
+const CRAFT_MSG: Record<string, string> = { poor: 'Il te manque de l’Enkephalin (20 par module).', bad: 'Quantité invalide.', auth: 'Connecte-toi d’abord.' };
+/** Convertit 20 × n Enkephalin en n modules, entièrement côté serveur. Renvoie `null` si ça a marché, sinon le message d'erreur. */
+export async function craftModules(n = 1): Promise<string | null> {
+  const { data, error } = await getSupabase().rpc('craft_module', { p_count: n });
+  await loadProfile();
+  if (error) return error.message;
+  return data === 'ok' ? null : CRAFT_MSG[String(data)] ?? 'Erreur inattendue, réessaie.';
 }
 
 export interface ShopItem { id: string; kind: 'pfp' | 'skin'; name: string; price: number; char_id: string | null; file: string | null; active: boolean }

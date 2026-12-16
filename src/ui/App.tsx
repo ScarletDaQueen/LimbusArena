@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CharIndex } from './Index';
 import { MainMenu } from './Menu';
-import { InventoryScreen, MailScreen, RadioScreen, SettingsScreen } from './Screens';
+import { EnkephalinScreen, InventoryScreen, MailScreen, RadioScreen, SettingsScreen } from './Screens';
 import type { View } from './Screens';
 import { applyRemoteRadio } from './radio';
 import { getSettings } from './settings';
@@ -112,6 +112,7 @@ function AppInner() {
   if (!h && view === 'sinners') return <CharIndex onBack={back} />;
   if (!h && view === 'inventory') return <InventoryScreen onBack={back} />;
   if (!h && view === 'mail') return <MailScreen onBack={back} />;
+  if (!h && view === 'enkephalin') return <EnkephalinScreen onBack={back} onNav={setView} />;
   if (!h && view === 'radio') return <RadioScreen onBack={back} />;
   if (!h && view === 'settings') return <SettingsScreen onBack={back} onNav={setView} />;
   if (!h) {

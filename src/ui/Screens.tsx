@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ALL_CHARACTERS } from '../data';
 import { CUSTOM_AVATARS } from '../data/profile';
 import { CATEGORIES, NO_TRACK, TRACKS } from '../data/tracks';
-import { buyItem, claimMail, equipSkin, loadInventory, loadMails, logout, readMail, saveProfile, syncEnk, useAccount, useCatalog } from '../net/account';
+import { buyItem, claimMail, craftModules, equipSkin, loadInventory, loadMails, logout, readMail, saveProfile, syncEnk, useAccount, useCatalog } from '../net/account';
 import type { Mail } from '../net/account';
 import { supabaseConfigured } from '../net/supabaseTransport';
 import { Avatar } from './Profile';
@@ -10,9 +10,11 @@ import { previewTrack } from './music';
 import { setRadioChoice, useRadio } from './radio';
 import { getVol, isMuted, setMuted, setVol } from './sfx';
 import { resetSettings, setSetting, useSettings } from './settings';
-import { useEnk } from './Menu';
+import { fmtClock, useEnk, useEnkInfo } from './Menu';
+import { asset } from './sprites';
+import { MODULE_COST } from '../data/levels';
 
-export type View = 'menu' | 'sinners' | 'profile' | 'inventory' | 'mail' | 'radio' | 'settings';
+export type View = 'menu' | 'sinners' | 'profile' | 'inventory' | 'mail' | 'radio' | 'settings' | 'enkephalin';
 
 /** Cadre commun des sections (titre, retour, fond Limbus). */
 export function Screen({ title, sub, onBack, children, wide }: { title: string; sub?: string; onBack: () => void; children: React.ReactNode; wide?: boolean }) {
@@ -52,6 +54,48 @@ export function RadioScreen({ onBack }: { onBack: () => void }) {
         </div>
       ))}
       <p className="muted small">D’autres musiques arriveront plus tard : elles apparaîtront automatiquement dans ces listes.</p>
+    </Screen>
+  );
+}
+
+// ---------------- Enkephalin ----------------
+export function EnkephalinScreen({ onBack, onNav }: { onBack: () => void; onNav: (v: View) => void }) {
+  const { profile: p, status } = useAccount();
+  const E = useEnkInfo();
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  useEffect(() => { if (p) void syncEnk(); }, [p?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const craft = async (n: number) => {
+    if (lock.current || !E) return;
+    if (E.enk < MODULE_COST * n) { setMsg({ ok: false, t: `Il te manque ${MODULE_COST * n - E.enk} Enkephalin (${MODULE_COST} par module).` }); return; }
+    lock.current = true; setBusy(true);
+    const err = await craftModules(n).finally(() => { lock.current = false; setBusy(false); });
+    setMsg(err ? { ok: false, t: err } : { ok: true, t: `${n} Enkephalin Module${n > 1 ? 's' : ''} fabriqué${n > 1 ? 's' : ''} ! (−${MODULE_COST * n} Enkephalin)` });
+  };
+  return (
+    <Screen title="Enkephalin" sub="+1 toutes les 5 minutes, même hors ligne" onBack={onBack}>
+      {!p || !E ? (
+        <div className="lb-card"><div className="muted">{status === 'loading' ? 'Connexion…' : 'Connecte-toi pour avoir ta réserve d’Enkephalin.'}</div>{supabaseConfigured() && status !== 'loading' && <button className="lb-btn" style={{ marginTop: 10 }} onClick={() => onNav('profile')}>Se connecter</button>}</div>
+      ) : <>
+        <div className="lb-card enk-panel">
+          <div className="enk-big">
+            <img src={asset('ui/enk.png')} alt="" /><div><small>ENKEPHALIN</small><b>{E.enk}<em> / {E.max}</em></b></div>
+            <div className="enk-mod"><img src={asset('ui/module.png')} alt="" /><div><small>MODULES</small><b>{E.modules}</b></div></div>
+          </div>
+          <div className="enk-gauge big"><i style={{ width: `${Math.min(100, (E.enk / E.max) * 100)}%` }} /><span>{E.enk} / {E.max}</span></div>
+          <div className="enk-timer">{E.full ? 'Réserve pleine — la régénération est à l’arrêt.' : <>Prochain Enkephalin dans <b>{fmtClock(E.nextMs)}</b></>}</div>
+        </div>
+        <div className="lb-card">
+          <h3>Fabrication<small>{MODULE_COST} Enkephalin = 1 Enkephalin Module</small></h3>
+          <div className="enk-craft">
+            <button className="lb-btn big" disabled={busy} onClick={() => void craft(1)}>Convertir en Enkephalin Module</button>
+            <button className="lb-btn small" disabled={busy || E.craftable < 2} onClick={() => void craft(E.craftable)}>Tout convertir ({E.craftable})</button>
+          </div>
+          {msg && <div className={msg.ok ? 'pf-msg' : 'error'} role="status">{msg.t}</div>}
+          <p className="muted small">Capacité : 130 au niveau 1, +1 à chaque niveau. Quand la jauge est pleine, elle ne se remplit plus : pense à convertir avant d’y arriver.</p>
+        </div>
+      </>}
     </Screen>
   );
 }
