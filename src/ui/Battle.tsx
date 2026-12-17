@@ -263,7 +263,7 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
       <div className={`fgt ${side} ${extra} ${f.anim ?? ''} ${mine ? 'mine' : 'enemy'}`} style={f.color ? { ['--c' as string]: f.color } : undefined}>
         {f.coins && (
           <div className="f-coins" style={{ ['--cs' as string]: `${f.coins.length <= 5 ? 30 : Math.max(18, Math.floor(290 / f.coins.length) - 4)}px` }}>
-            {f.coins.map((c, i) => <div key={i + (c.cur ? 'c' : c.done ? 'd' : 'p')} className={`coin-slot ${c.cur ? 'cur' : ''}`}><Coin head={c.head} done={c.done} unbreakable={c.unb} delay={f.anim?.startsWith('rd-') ? CLASH_T0 + i * CLASH_GAP : 0} /></div>)}
+            {f.coins.map((c, i) => <div key={i + (c.cur ? 'c' : c.done ? 'd' : 'p')} className={`coin-slot ${c.cur ? 'cur' : ''} ${c.done ? (c.head ? 'res-h' : 'res-t') : ''}`}><Coin head={c.head} done={c.done} unbreakable={c.unb} delay={f.anim?.startsWith('rd-') ? CLASH_T0 + i * CLASH_GAP : 0} /></div>)}
           </div>
         )}
         {f.tag && <div className="tag"><span>{f.tag}</span></div>}
