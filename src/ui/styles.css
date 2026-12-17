@@ -875,8 +875,5 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .fgt .badge-wrap .cp{top:50%;left:calc(100% + 6px);transform:translateY(-50%);font-size:12px;padding:1px 7px;border:1px solid #ffd24a88;border-radius:10px;white-space:nowrap;background:#000c}
 .fgt.r .badge-wrap .cp{left:auto;right:calc(100% + 6px)}
 
-/* Le résultat (face / pile) se voit tout de suite : retournement très court, pas de longue rotation */
-@keyframes fhq{from{transform:translateY(-8px) scale(.55) rotateY(90deg)}to{transform:translateY(0) scale(1) rotateY(0)}}
-@keyframes ftq{from{transform:translateY(-8px) scale(.55) rotateY(270deg)}to{transform:translateY(0) scale(1) rotateY(180deg)}}
-.fgt .f-coins .coin.flip-head{animation-name:fhq!important;animation-duration:.24s!important;animation-timing-function:ease-out!important;animation-fill-mode:both!important}
-.fgt .f-coins .coin.flip-tails{animation-name:ftq!important;animation-duration:.24s!important;animation-timing-function:ease-out!important;animation-fill-mode:both!important}
+/* Pièces pas encore lancées : grises, pour ne pas ressembler à un Face */
+.fgt .f-coins .coin.pending{filter:grayscale(1) brightness(.5);opacity:.75}
