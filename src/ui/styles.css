@@ -875,5 +875,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .fgt .badge-wrap .cp{top:50%;left:calc(100% + 6px);transform:translateY(-50%);font-size:12px;padding:1px 7px;border:1px solid #ffd24a88;border-radius:10px;white-space:nowrap;background:#000c}
 .fgt.r .badge-wrap .cp{left:auto;right:calc(100% + 6px)}
 
-/* Pièces pas encore lancées : grises, pour ne pas ressembler à un Face */
-.fgt .f-coins .coin.pending{filter:grayscale(1) brightness(.5);opacity:.75}
+/* Lancer de pièce en attaque : 2 tours rapides, le résultat est posé AVANT l'impact (impact à 0,3 s) */
+@keyframes fhz{0%{transform:translateY(0) rotateY(0)}45%{transform:translateY(-16px) rotateY(360deg)}80%{transform:translateY(0) rotateY(720deg) scale(1.22)}100%{transform:translateY(0) rotateY(720deg) scale(1)}}
+@keyframes ftz{0%{transform:translateY(0) rotateY(0)}45%{transform:translateY(-16px) rotateY(450deg)}80%{transform:translateY(0) rotateY(900deg) scale(.92)}100%{transform:translateY(0) rotateY(900deg) scale(1)}}
+.fightx.hit .f-coins .coin.flip-head{animation-name:fhz!important;animation-duration:.22s!important;animation-timing-function:ease-out!important;animation-fill-mode:both!important}
+.fightx.hit .f-coins .coin.flip-tails{animation-name:ftz!important;animation-duration:.22s!important;animation-timing-function:ease-out!important;animation-fill-mode:both!important}
