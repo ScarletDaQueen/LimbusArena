@@ -20,7 +20,7 @@ export const SPRITES: Record<string, string[]> = {
   rodion: ['idle.gif'],
   yisang: ['idle.gif', 'sizzling.gif'],
   surtr: ['idle.gif'],
-  roland: ['idle'],
+  roland: ['idle.webp', 'mook.webp', 'slash.webp', 'pierce.webp', 'rangal.webp', 'rangaEND.webp', 'blunt.webp', 'zelkoval.webp', 'wheels.webp', 'atelier1.webp', 'atelierEND.webp', 'durandalSTRONG.webp', 'guard.webp'],
   subaru: ['idle', 'attack', 'defense', 'shamak', 'hand', 'beatrice_idle', 'beatrice_attack', 'beatrice_cast'],
 };
 
@@ -56,6 +56,21 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
     case 'outis': {
       const sl = Number(u?.flags['seal'] ?? 0);
       f = pick(sl >= 3 ? 'laev' : sl === 2 ? 'seal2' : sl === 1 ? 'seal1' : 'idle', 'idle');
+      break;
+    }
+    case 'roland': {
+      if (pose === 'idle' && !skillId) { f = pick('idle'); break; }
+      // Pose selon l'arme (rl_<arme>_s<n>, rl_follow_<arme>) ou la compétence spéciale.
+      const m = /^rl_(?:follow_)?(mook|allas|wheel|atelier)(?:_s(\d))?$/.exec(skillId ?? '');
+      const n = m?.[2] ?? '1';
+      if (skillId === 'rl_furioso') f = pick('durandalSTRONG');
+      else if (skillId === 'rl_parry' || pose === 'defense') f = pick('guard');
+      else if (m?.[1] === 'mook') f = pick(n === '1' ? 'mook' : n === '2' ? 'slash' : 'rangaEND');
+      else if (m?.[1] === 'allas') f = pick(n === '3' ? 'rangal' : 'pierce');
+      else if (m?.[1] === 'wheel') f = pick(n === '1' ? 'blunt' : n === '2' ? 'zelkoval' : 'wheels');
+      else if (m?.[1] === 'atelier') f = pick(n === '3' ? 'atelierEND' : 'atelier1');
+      else f = pick(pose === 'idle' ? 'idle' : 'slash');
+      if (!f) f = pick('idle');
       break;
     }
     case 'yisang':
