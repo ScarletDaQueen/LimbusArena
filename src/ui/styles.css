@@ -908,7 +908,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .hud-panel.sel::after{content:'';display:block;height:2px;margin-top:6px;background:linear-gradient(90deg,transparent,#a45cff,transparent)}
 
 /* ---- Phases de clash / combat : plus de boîte, juste le décor et les personnages posés sur le sol ---- */
-.hud-field{height:clamp(540px,calc(100vh - 185px),860px)}
+.hud-field{height:clamp(540px,calc(100vh - 92px),1000px)}
 .hud-stage:has(.fightx){inset:0;left:0;top:0;transform:none;width:100%;height:100%;background:none;box-shadow:none}
 .hud-stage:has(.fightx) .stage.fightx{height:100%;background:none;border:0;box-shadow:none}
 .hud-stage:has(.fightx) .fightx .ground{display:none}
