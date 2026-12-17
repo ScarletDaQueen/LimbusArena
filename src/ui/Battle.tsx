@@ -642,7 +642,7 @@ export function BattleScreen({ h }: { h: Handle }) {
         {[1, 2, 4, 99].map((s) => <button key={s} className={`chip ${speed === s ? 'on' : ''}`} onClick={() => { setSpeed(s); setPaused(false); }}>{s === 99 ? 'Passer' : `×${s}`}</button>)}
         <button className="chip" onClick={() => { if (confirm('Abandonner la partie ?')) { core.forfeit(); h.session.flush(); } }}>Abandonner</button>
       </div>
-      <div className={`hud-field ${rp ? 'replay' : ''}`} ref={fieldRef}>
+      <div className={`hud-field ${rp ? 'replay' : ''} ${rp?.stage ? 'staging' : ''}`} ref={fieldRef}>
         <div className={`hud-bg ${stageUrl ? 'has-stage' : ''}`} style={stageUrl ? { backgroundImage: `url(${stageUrl})` } : undefined} />
         <div className="hud-side l">
           {myUnits.map((u) => <FieldUnit key={u.uid} u={u} me={me} side="l" view={view(u)} selected={selected === u.uid} targetable={false} isTarget={false}
