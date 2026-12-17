@@ -258,6 +258,18 @@ interface ArenaFighter {
   anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; cp?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number; unb?: boolean[]; dmgKey?: number; idx?: boolean;
   coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
 }
+const HpCtx = createContext<Record<string, number> | null>(null);
+function FightHp({ u }: { u: Unit }) {
+  const live = useContext(HpCtx);
+  const hp = Math.max(0, Math.round(live?.[u.uid] ?? u.hp));
+  const pct = Math.max(0, Math.min(100, (hp / Math.max(1, u.maxHp)) * 100));
+  return (
+    <div className="f-hp" title={`${hp}/${u.maxHp} PV`}>
+      <div className="f-hp-bar"><i style={{ width: `${pct}%` }} /></div>
+      <span>{hp}<small>/{u.maxHp}</small></span>
+    </div>
+  );
+}
 function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1, tick = 0 }: { tv?: number; tick?: number; rate?: number; r2?: ArenaFighter | null; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
   const one = (f: ArenaFighter | null, side: 'l' | 'r', extra = '') => {
     if (!f) return null;
@@ -279,6 +291,7 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
         {f.idx && <img className="idx-icon" src={asset('ui/index.png')} alt="Prescript" title="Prescript exécuté : cible désignée par l'Index" draggable={false} />}
         {shieldOf(f.u) > 0 && <div className="shield-fx" title="Shield"><b>🛡 {shieldOf(f.u)}</b></div>}
         <Portrait key={`pt${f.dmgKey ?? 0}`} def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
+        <FightHp u={f.u} />
         {(
           <div className="foot">
             {f.count !== undefined && f.count > 0 && <CountBadge n={f.count} className="cb" />}
@@ -370,8 +383,8 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const ah = (d.aHeads as boolean[]) ?? [], bh = (d.bHeads as boolean[]) ?? [];
     const ua = U(d.a), ub = U(d.b);
     const res = (mine: 'a' | 'b') => (d.tie ? 'tie' : d.loser === mine ? 'lost' : 'won');
-    const A = mk(ua, { unb: d.aU as boolean[] | undefined, color: colorOf(ua, d.aSkill), power: d.aPower as number, base: d.aBase as number, steps: d.aSteps as number[], cp: d.aCP as number | undefined, pips: Number(d.aPre ?? d.aCoins), losePips: Number(d.aPre ?? d.aCoins) - Number(d.aCoins), coins: ah.map((h, i) => ({ head: h, unb: (d.aU as boolean[] | undefined)?.[i] })), coinDelay: 430, anim: 'rd-' + res('a'), reveal: true });
-    const B = mk(ub, { unb: d.bU as boolean[] | undefined, color: colorOf(ub, d.bSkill), power: d.bPower as number, base: d.bBase as number, steps: d.bSteps as number[], cp: d.bCP as number | undefined, pips: Number(d.bPre ?? d.bCoins), losePips: Number(d.bPre ?? d.bCoins) - Number(d.bCoins), coins: bh.map((h, i) => ({ head: h, unb: (d.bU as boolean[] | undefined)?.[i] })), coinDelay: 430, anim: 'rd-' + res('b'), reveal: true });
+    const A = mk(ua, { pose: 'attack', skillId: typeof d.aSkill === 'string' ? d.aSkill : undefined, unb: d.aU as boolean[] | undefined, color: colorOf(ua, d.aSkill), power: d.aPower as number, base: d.aBase as number, steps: d.aSteps as number[], cp: d.aCP as number | undefined, pips: Number(d.aPre ?? d.aCoins), losePips: Number(d.aPre ?? d.aCoins) - Number(d.aCoins), coins: ah.map((h, i) => ({ head: h, unb: (d.aU as boolean[] | undefined)?.[i] })), coinDelay: 430, anim: 'rd-' + res('a'), reveal: true });
+    const B = mk(ub, { pose: 'attack', skillId: typeof d.bSkill === 'string' ? d.bSkill : undefined, unb: d.bU as boolean[] | undefined, color: colorOf(ub, d.bSkill), power: d.bPower as number, base: d.bBase as number, steps: d.bSteps as number[], cp: d.bCP as number | undefined, pips: Number(d.bPre ?? d.bCoins), losePips: Number(d.bPre ?? d.bCoins) - Number(d.bCoins), coins: bh.map((h, i) => ({ head: h, unb: (d.bU as boolean[] | undefined)?.[i] })), coinDelay: 430, anim: 'rd-' + res('b'), reveal: true });
     const { l, r } = place(A, B);
     const tv = clashVerdictAt(Math.max(ah.length, bh.length));
     return <Arena key={ev.text + String(d.aPower) + String(d.bPower)} tv={tv} cls="round" l={l} r={r} me={me} note={d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]} spark />;
@@ -700,7 +713,7 @@ export function BattleScreen({ h }: { h: Handle }) {
             {arrows.map((a, i) => <path key={i} d={`M${a.x1} ${a.y1} Q${(a.x1 + a.x2) / 2} ${Math.min(a.y1, a.y2) - 70} ${a.x2} ${a.y2}`} fill="none" stroke="#ffd24d" strokeWidth="4" strokeLinecap="round" markerEnd="url(#arrowhead)" />)}
           </svg>
         )}
-        {rp && <div className="hud-stage"><SpeedCtx.Provider value={speed >= 8 ? 8 : speed}><Stage ev={rp.stage} battle={shown} me={me} /></SpeedCtx.Provider></div>}
+        {rp && <div className="hud-stage"><HpCtx.Provider value={rp.hp}><SpeedCtx.Provider value={speed >= 8 ? 8 : speed}><Stage ev={rp.stage} battle={shown} me={me} /></SpeedCtx.Provider></HpCtx.Provider></div>}
         {logOpen && <div className="hud-log log" ref={logRef}>{logLines.map((e, i) => <div key={i} className={`ll ${e.kind}`}>{e.text}</div>)}</div>}
       </div>
       <div className="hud-bottom">

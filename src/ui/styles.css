@@ -951,10 +951,25 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .fgt.rd-won .sprite{animation:rdWonS 1.2s ease-in-out var(--tv) forwards}
 .fgt.rd-lost .sprite{animation:rdLostS 1.2s ease-in-out var(--tv) forwards}
 .fgt.rd-tie .sprite{animation:none}
-@keyframes rdInT{from{transform:none}to{transform:translateX(calc(var(--s) * (45cqw - 160px)))}}
-@keyframes rdWonT{0%{transform:translateX(calc(var(--s) * (45cqw - 160px)))}18%{transform:translateX(calc(var(--s) * (45cqw - 142px)))}60%{transform:translateX(calc(var(--s) * (45cqw - 160px)))}100%{transform:none}}
-@keyframes rdLostT{0%{transform:translateX(calc(var(--s) * (45cqw - 160px)))}14%{transform:translateX(calc(var(--s) * (45cqw - 202px)))}55%{transform:translateX(calc(var(--s) * (45cqw - 252px)))}100%{transform:none}}
-@keyframes rdTieT{0%{transform:translateX(calc(var(--s) * (45cqw - 160px)))}20%{transform:translateX(calc(var(--s) * (45cqw - 202px)))}100%{transform:none}}
+@keyframes rdInT{from{transform:none}to{transform:translateX(calc(var(--s) * (45cqw - 200px)))}}
+@keyframes rdWonT{0%{transform:translateX(calc(var(--s) * (45cqw - 200px)))}18%{transform:translateX(calc(var(--s) * (45cqw - 182px)))}60%{transform:translateX(calc(var(--s) * (45cqw - 200px)))}100%{transform:none}}
+@keyframes rdLostT{0%{transform:translateX(calc(var(--s) * (45cqw - 200px)))}14%{transform:translateX(calc(var(--s) * (45cqw - 242px)))}55%{transform:translateX(calc(var(--s) * (45cqw - 292px)))}100%{transform:none}}
+@keyframes rdTieT{0%{transform:translateX(calc(var(--s) * (45cqw - 200px)))}20%{transform:translateX(calc(var(--s) * (45cqw - 242px)))}100%{transform:none}}
 @keyframes rdWonS{0%{transform:none}18%{transform:scale(1.1)}60%,100%{transform:none}}
 @keyframes rdLostS{0%{transform:none;filter:none}14%{transform:rotate(calc(var(--s) * -8deg));filter:brightness(2.4) saturate(.2)}55%{transform:none;filter:brightness(.75)}100%{transform:none;filter:none}}
 .battle .topbar .chip.on{background:#e8b923;color:#1a1200;backdrop-filter:none}
+
+/* ---- Clash : les combattants s'affrontent (au lieu de rester immobiles) + barre de vie sous chaque perso ---- */
+@keyframes clashLoop{0%,100%{transform:translateX(0) rotate(0)}30%{transform:translateX(calc(var(--s) * 16px)) rotate(calc(var(--s) * 3deg)) scale(1.04)}60%{transform:translateX(calc(var(--s) * -6px)) rotate(calc(var(--s) * -2deg))}}
+@keyframes noSpr{0%,100%{transform:none;filter:none}}
+.fgt.rd-won .sprite{animation:clashLoop .34s ease-in-out .45s infinite,rdWonS 1.2s ease-in-out var(--tv) forwards}
+.fgt.rd-lost .sprite{animation:clashLoop .34s ease-in-out .45s infinite,rdLostS 1.2s ease-in-out var(--tv) forwards}
+.fgt.rd-tie .sprite{animation:clashLoop .34s ease-in-out .45s infinite,noSpr 1.2s ease-in-out var(--tv) forwards}
+.fgt .f-hp{width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:4px;position:relative;z-index:2}
+.fgt .f-hp-bar{width:100%;height:9px;background:#000b;border:1px solid #000;box-shadow:0 0 0 1px #ffffff30,0 1px 6px #000}
+.fgt .f-hp-bar i{display:block;height:100%;background:linear-gradient(#ff5b4a,#b3201a);transition:width .35s ease-out}
+.fgt.mine .f-hp-bar i{background:linear-gradient(#58c9ff,#1f6fc4)}
+.fgt .f-hp span{font:800 12px 'Inter',sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}
+.fgt .f-hp small{font-weight:600;opacity:.7}
+.hud-stage:has(.fightx) .fgt .portrait.sprite[data-char=honglu]{width:380px;height:230px;margin:-48px -150px 0 0}
+.hud-stage:has(.fightx) .fgt.r .portrait.sprite[data-char=honglu]{margin:-48px 0 0 -150px}
