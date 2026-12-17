@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { STAGES } from '../data/stages';
 import { ALL_CHARACTERS } from '../data';
 import { CATEGORIES, NO_TRACK, TRACKS } from '../data/tracks';
 import { buyItem, claimMail, craftModules, equipDeco, equipSkin, loadInventory, loadMails, logout, readMail, saveProfile, syncEnk, useAccount, useCatalog } from '../net/account';
@@ -244,8 +245,28 @@ export function MailScreen({ onBack }: { onBack: () => void }) {
 // ---------------- Paramètres ----------------
 type Cat = 'audio' | 'display' | 'game' | 'account' | 'about';
 const CATS: { id: Cat; label: string }[] = [{ id: 'audio', label: 'Audio' }, { id: 'display', label: 'Affichage' }, { id: 'game', label: 'Partie' }, { id: 'account', label: 'Compte' }, { id: 'about', label: 'À propos' }];
+/** Galerie des décors de combat (miniatures chargées à la demande). */
+function StagePicker({ onClose }: { onClose: () => void }) {
+  const cur = useSettings().stage;
+  return (
+    <div className="ex-modal" onClick={onClose}>
+      <div className="stg-dlg" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+        <div className="stg-head"><b>Décor de combat</b><button className="lb-btn small" onClick={onClose}>Fermer</button></div>
+        <div className="stg-grid">
+          {STAGES.map((id) => (
+            <button key={id} className={cur === id ? 'on' : ''} onClick={() => { setSetting('stage', id); onClose(); }} title={id}>
+              <img src={asset(`stages/t/${id}.webp`)} alt={id} loading="lazy" draggable={false} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SettingsScreen({ onBack, onNav }: { onBack: () => void; onNav: (v: View) => void }) {
   const [cat, setCat] = useState<Cat>('audio');
+  const [pickStage, setPickStage] = useState(false);
   const s = useSettings();
   const { profile: p, status } = useAccount();
   const [, force] = useState(0);
@@ -269,6 +290,7 @@ export function SettingsScreen({ onBack, onNav }: { onBack: () => void; onNav: (
           </>}
           {cat === 'game' && <>
             <h3>Partie</h3>
+            <div className="set-row"><div><b>Décor de combat</b><small>{s.stage === 'random' ? 'Aléatoire à chaque combat (le même pour les deux joueurs).' : s.stage === 'none' ? 'Aucun décor (fond d’origine).' : 'Décor choisi, fixe sur cet appareil.'}</small></div><div className="set-btns"><button className={`chip ${s.stage === 'random' ? 'on' : ''}`} onClick={() => setSetting('stage', 'random')}>Aléatoire</button><button className={`chip ${s.stage === 'none' ? 'on' : ''}`} onClick={() => setSetting('stage', 'none')}>Aucun</button><button className={`chip ${s.stage !== 'random' && s.stage !== 'none' ? 'on' : ''}`} onClick={() => setPickStage(true)}>Choisir…</button></div></div>
             <Toggle on={s.confirmLeave} label="Confirmer avant de quitter une partie" hint="Évite de perdre une partie en cours par un clic malheureux." onChange={(v) => setSetting('confirmLeave', v)} />
           </>}
           {cat === 'account' && <>
@@ -286,6 +308,7 @@ export function SettingsScreen({ onBack, onNav }: { onBack: () => void; onNav: (
           </>}
         </div>
       </div>
+      {pickStage && <StagePicker onClose={() => setPickStage(false)} />}
     </Screen>
   );
 }

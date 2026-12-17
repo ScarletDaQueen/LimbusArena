@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 /** Réglages locaux (par appareil). Le son est géré par sfx.ts, la musique par radio.ts. */
-export interface Settings { reduceMotion: boolean; confirmLeave: boolean; compact: boolean }
+export interface Settings { reduceMotion: boolean; confirmLeave: boolean; compact: boolean; stage: string }
 const KEY = 'settings';
-const DEFAULTS: Settings = { reduceMotion: false, confirmLeave: true, compact: false };
+const DEFAULTS: Settings = { reduceMotion: false, confirmLeave: true, compact: false, stage: 'random' };
 let cur: Settings = { ...DEFAULTS };
 try { cur = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* stockage indisponible */ }
 const subs = new Set<() => void>();

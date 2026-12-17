@@ -1,7 +1,7 @@
 // Génère public/manifest.json : la liste des fichiers que l'écran de chargement précharge.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'public');
-const SKIP = new Set(['ui/loading', 'manifest.json']);
+const SKIP = new Set(['ui/loading', 'manifest.json', 'stages']);
 const out = [];
 const walk = (rel) => {
   for (const n of fs.readdirSync(path.join(root, rel))) {

@@ -887,3 +887,14 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .fgt .f-coins .coin.pending{filter:none;opacity:.5}
 .fgt .f-coins .coin.flip-tails .back img,.fgt .f-coins .coin.done-tails .back img{filter:brightness(.55) saturate(.6)}
 .fgt .f-coins .coin.unb.flip-tails .back img,.fgt .f-coins .coin.unb.done-tails .back img{filter:brightness(.35) saturate(.4)}
+
+/* ---- Décors de combat ---- */
+.hud-bg.has-stage{background-size:cover;background-position:center bottom;background-repeat:no-repeat;opacity:1}
+.hud-bg.has-stage::after{height:100%;background:linear-gradient(#0007 0,#0000 28%,#0000 55%,#000b 100%)}
+.set-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.stg-dlg{background:#150d09;border:2px solid #a9362b;padding:14px;width:min(960px,94vw);max-height:86vh;overflow:auto}
+.stg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#ffd978}
+.stg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.stg-grid button{padding:0;border:2px solid #3a2a22;background:#000;cursor:pointer;line-height:0}
+.stg-grid button.on{border-color:#ffd978}.stg-grid button:hover{border-color:#e0554a}
+.stg-grid img{width:100%;aspect-ratio:5/3;object-fit:cover;display:block}

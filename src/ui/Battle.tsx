@@ -1,4 +1,6 @@
 import { CountBadge, Portrait, asset, coinImg } from './sprites';
+import { STAGES } from '../data/stages';
+import { useSettings } from './settings';
 import { isMuted, playSfx, setMuted } from './sfx';
 import { setMusic } from './music';
 import { Volume } from './Volume';
@@ -408,9 +410,17 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
 }
 
 // ---------- Écran de combat ----------
+/** Décor du combat : réglage « aléatoire » = même décor des deux côtés (tiré de la graine partagée). */
+function stageFor(setting: string, seed: number | null): string | null {
+  if (setting === 'none' || !STAGES.length) return null;
+  const id = STAGES.includes(setting) ? setting : STAGES[Math.abs(Math.imul((seed ?? 0) ^ 0x9e3779b9, 2654435761) >>> 0) % STAGES.length];
+  return asset(`stages/${id}.webp`);
+}
 export function BattleScreen({ h }: { h: Handle }) {
   const { core, me } = h;
   const battle = core.battle!;
+  const stageSetting = useSettings().stage;
+  const stageUrl = stageFor(stageSetting, core.seed);
   const [selected, setSelected] = useState<string | null>(null);
   const [plan, setPlan] = useState<Record<string, { skillId: string; target: string | null }>>({});
   const [preview, setPreview] = useState<string | null>(null);
@@ -633,7 +643,7 @@ export function BattleScreen({ h }: { h: Handle }) {
         <button className="chip" onClick={() => { if (confirm('Abandonner la partie ?')) { core.forfeit(); h.session.flush(); } }}>Abandonner</button>
       </div>
       <div className={`hud-field ${rp ? 'replay' : ''}`} ref={fieldRef}>
-        <div className="hud-bg" />
+        <div className={`hud-bg ${stageUrl ? 'has-stage' : ''}`} style={stageUrl ? { backgroundImage: `url(${stageUrl})` } : undefined} />
         <div className="hud-side l">
           {myUnits.map((u) => <FieldUnit key={u.uid} u={u} me={me} side="l" view={view(u)} selected={selected === u.uid} targetable={false} isTarget={false}
             acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} planColor={planColorOf(u)} plan={!rp && !committed && u.alive && canAct(u) ? { skill: plan[u.uid] ? getChar(u.charId).skills.find((x) => x.id === plan[u.uid].skillId) ?? null : null } : undefined} upgraded={upgradesOf(u)} floats={floatsFor(u.uid)} shield={shieldOf(u)} prescriptTarget={!!u.statuses['prescript_target']}
