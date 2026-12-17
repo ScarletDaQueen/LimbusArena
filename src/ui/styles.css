@@ -880,3 +880,10 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 @keyframes ftz{0%{transform:translateY(0) rotateY(0)}45%{transform:translateY(-16px) rotateY(450deg)}80%{transform:translateY(0) rotateY(900deg) scale(.92)}100%{transform:translateY(0) rotateY(900deg) scale(1)}}
 .fightx.hit .f-coins .coin.flip-head{animation-name:fhz!important;animation-duration:.22s!important;animation-timing-function:ease-out!important;animation-fill-mode:both!important}
 .fightx.hit .f-coins .coin.flip-tails{animation-name:ftz!important;animation-duration:.22s!important;animation-timing-function:ease-out!important;animation-fill-mode:both!important}
+/* Pièces en attaque : aucun halo ni voile gris sur la pièce courante, le résultat se lit sur la pièce elle-même
+   (Face = éclatante, Pile = sombre), et les pièces déjà lancées gardent toute leur opacité. */
+.fgt .f-coins .coin-slot.cur .coin{filter:none!important}
+.fgt .f-coins .coin-slot,.fgt .f-coins .coin-slot.done,.fgt .f-coins .coin-slot.res-t,.fgt .f-coins .coin-slot.res-h{opacity:1}
+.fgt .f-coins .coin.pending{filter:none;opacity:.5}
+.fgt .f-coins .coin.flip-tails .back img,.fgt .f-coins .coin.done-tails .back img{filter:brightness(.55) saturate(.6)}
+.fgt .f-coins .coin.unb.flip-tails .back img,.fgt .f-coins .coin.unb.done-tails .back img{filter:brightness(.35) saturate(.4)}
