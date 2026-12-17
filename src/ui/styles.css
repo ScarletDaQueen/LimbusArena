@@ -914,3 +914,14 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .hud-stage:has(.fightx) .fightx .ground{display:none}
 .hud-stage:has(.fightx) .fgt{bottom:19%}
 .hud-field.staging .hud-side{opacity:0;pointer-events:none;transition:opacity .15s}
+
+/* ---- Personnages fondus dans le décor : luminosité/teinte tirées de l'image + ombre de contact au sol ---- */
+.hud-field.staging .hud-side{opacity:0}
+.hud-field .sprite-wrap .portrait img,.hud-stage .fgt .portrait img{filter:brightness(var(--sg-b,1)) saturate(var(--sg-s,1)) drop-shadow(0 0 7px var(--sg-rim,transparent))}
+.hud-field .sprite-wrap::after,.hud-stage .fgt .portrait::after{content:'';position:absolute;left:50%;bottom:-3px;width:78%;height:16%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgb(0 0 0/var(--sg-sh,.5)) 0,rgb(0 0 0/0) 70%);pointer-events:none;z-index:0}
+.hud-stage .fgt .portrait{position:relative}
+.hud-stage .fgt .portrait img{position:relative;z-index:1}
+.hud-field .sprite-wrap .portrait{position:relative;z-index:1}
+/* échelle des combattants en clash : proportionnée au décor plein écran */
+.hud-stage:has(.fightx) .fgt{width:230px;bottom:23%}
+.hud-stage:has(.fightx) .fgt .portrait.sprite{width:230px;height:230px}

@@ -6,6 +6,7 @@ import { setMusic } from './music';
 import { Volume } from './Volume';
 import { FieldUnit, SkillIcon } from './Hud';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 
 const SpeedCtx = createContext(1);
 import { canAct, getAvailableSkills, getChar } from '../engine';
@@ -416,11 +417,44 @@ function stageFor(setting: string, seed: number | null): string | null {
   const id = STAGES.includes(setting) ? setting : STAGES[Math.abs(Math.imul((seed ?? 0) ^ 0x9e3779b9, 2654435761) >>> 0) % STAGES.length];
   return asset(`stages/${id}.webp`);
 }
+/** Couleur moyenne et luminosité du bas du décor (miniature) : sert à fondre les sprites dans l'image. */
+function useStageGrade(url: string | null): CSSProperties {
+  const [g, setG] = useState<{ r: number; g: number; b: number; l: number } | null>(null);
+  useEffect(() => {
+    setG(null);
+    if (!url) return;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = 32; c.height = 20;
+        const x = c.getContext('2d'); if (!x) return;
+        x.drawImage(img, 0, 0, 32, 20);
+        const d = x.getImageData(0, 8, 32, 12).data; // 60 % du bas
+        let r = 0, gg = 0, b = 0; const n = d.length / 4;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+        r /= n; gg /= n; b /= n;
+        setG({ r, g: gg, b, l: (0.2126 * r + 0.7152 * gg + 0.0722 * b) / 255 });
+      } catch { /* image non lisible : pas d'étalonnage */ }
+    };
+    img.src = url.replace(/stages\/(s\d+\.webp)$/, 'stages/t/$1');
+  }, [url]);
+  if (!g) return {};
+  const br = Math.min(1.08, Math.max(0.72, 0.68 + g.l * 1.6));
+  const mx = Math.max(g.r, g.g, g.b, 1);
+  const k = 255 / mx; // teinte normalisée (couleur dominante, lumineuse)
+  return {
+    '--sg-b': br.toFixed(2),
+    '--sg-s': g.l < 0.25 ? '0.88' : '0.97',
+    '--sg-rim': `rgb(${Math.round(g.r * k)} ${Math.round(g.g * k)} ${Math.round(g.b * k)} / .55)`,
+    '--sg-sh': (0.45 + (1 - g.l) * 0.35).toFixed(2),
+  } as CSSProperties;
+}
 export function BattleScreen({ h }: { h: Handle }) {
   const { core, me } = h;
   const battle = core.battle!;
   const stageSetting = useSettings().stage;
   const stageUrl = stageFor(stageSetting, core.seed);
+  const grade = useStageGrade(stageUrl);
   const [selected, setSelected] = useState<string | null>(null);
   const [plan, setPlan] = useState<Record<string, { skillId: string; target: string | null }>>({});
   const [preview, setPreview] = useState<string | null>(null);
@@ -642,7 +676,7 @@ export function BattleScreen({ h }: { h: Handle }) {
         {[1, 2, 4, 99].map((s) => <button key={s} className={`chip ${speed === s ? 'on' : ''}`} onClick={() => { setSpeed(s); setPaused(false); }}>{s === 99 ? 'Passer' : `×${s}`}</button>)}
         <button className="chip" onClick={() => { if (confirm('Abandonner la partie ?')) { core.forfeit(); h.session.flush(); } }}>Abandonner</button>
       </div>
-      <div className={`hud-field ${rp ? 'replay' : ''} ${rp?.stage ? 'staging' : ''}`} ref={fieldRef}>
+      <div className={`hud-field ${rp ? 'replay' : ''} ${rp?.stage ? 'staging' : ''}`} ref={fieldRef} style={grade}>
         <div className={`hud-bg ${stageUrl ? 'has-stage' : ''}`} style={stageUrl ? { backgroundImage: `url(${stageUrl})` } : undefined} />
         <div className="hud-side l">
           {myUnits.map((u) => <FieldUnit key={u.uid} u={u} me={me} side="l" view={view(u)} selected={selected === u.uid} targetable={false} isTarget={false}
