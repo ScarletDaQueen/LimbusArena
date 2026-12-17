@@ -898,3 +898,11 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .stg-grid button{padding:0;border:2px solid #3a2a22;background:#000;cursor:pointer;line-height:0}
 .stg-grid button.on{border-color:#ffd978}.stg-grid button:hover{border-color:#e0554a}
 .stg-grid img{width:100%;aspect-ratio:5/3;object-fit:cover;display:block}
+
+/* ---- Combat : cadres invisibles, seuls les skills restent ; le décor prend toute la place ---- */
+.hud-field{height:clamp(600px,calc(100vh - 150px),900px);border:0}
+.hud-bottom{margin-top:-210px;background:linear-gradient(#0000,#000a 55%);border:0;padding:10px 12px;pointer-events:none;z-index:7}
+.hud-bottom>*{pointer-events:auto}
+.hud-panel{background:none;border:0;border-radius:0;text-shadow:0 1px 3px #000,0 0 8px #000}
+.hud-panel.sel{border:0;background:radial-gradient(ellipse at 50% 100%,#a45cff40,transparent 70%);box-shadow:none}
+.hud-panel.sel::after{content:'';display:block;height:2px;margin-top:6px;background:linear-gradient(90deg,transparent,#a45cff,transparent)}
