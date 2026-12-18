@@ -973,3 +973,5 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .fgt .f-hp small{font-weight:600;opacity:.7}
 .hud-stage:has(.fightx) .fgt .portrait.sprite[data-char=honglu]{width:380px;height:230px;margin:-48px -150px 0 0}
 .hud-stage:has(.fightx) .fgt.r .portrait.sprite[data-char=honglu]{margin:-48px 0 0 -150px}
+.fgt .f-hp-bar{position:relative;overflow:visible}
+.fgt .f-hp-bar .f-thr{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 5px #fff,0 0 2px #000;z-index:2}

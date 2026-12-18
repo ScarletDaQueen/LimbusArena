@@ -265,7 +265,10 @@ function FightHp({ u }: { u: Unit }) {
   const pct = Math.max(0, Math.min(100, (hp / Math.max(1, u.maxHp)) * 100));
   return (
     <div className="f-hp" title={`${hp}/${u.maxHp} PV`}>
-      <div className="f-hp-bar"><i style={{ width: `${pct}%` }} /></div>
+      <div className="f-hp-bar">
+        <i style={{ width: `${pct}%` }} />
+        {getChar(u.charId).staggerThresholds.map((t, k) => (u.staggerBroken.includes(k) ? null : <b key={k} className="f-thr" style={{ left: `${Math.min(100, t + u.thresholdBonus)}%` }} title={`Seuil de Stagger : ${t + u.thresholdBonus} % PV`} />))}
+      </div>
       <span>{hp}<small>/{u.maxHp}</small></span>
     </div>
   );
