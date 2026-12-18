@@ -301,7 +301,7 @@ export const SKINS: Record<string, SkinSet> = {
  },
  "pinky": {
   "char": "ryoshu",
-  "name": "Pinky Father",
+  "name": "Shiomi Yoru",
   "idle": {
    "f": "skins/Pinky_Father/Pinky_Father_Animation_Copy07.webp",
    "w": 282,
