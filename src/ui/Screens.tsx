@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { STAGES } from '../data/stages';
 import { ALL_CHARACTERS } from '../data';
-import { CATEGORIES, NO_TRACK, TRACKS } from '../data/tracks';
+import { CATEGORIES, NO_TRACK, RANDOM_TRACK, TRACKS } from '../data/tracks';
 import { buyItem, claimMail, craftModules, equipDeco, equipSkin, loadInventory, loadMails, logout, readMail, saveProfile, syncEnk, useAccount, useCatalog } from '../net/account';
 import type { Mail } from '../net/account';
 import { supabaseConfigured } from '../net/supabaseTransport';
@@ -44,7 +44,8 @@ export function RadioScreen({ onBack }: { onBack: () => void }) {
         <div key={c.id} className="lb-card">
           <h3>{c.label}<small>{c.desc}</small></h3>
           <div className="radio-list">
-            {TRACKS.map((t) => (
+            {c.id === 'battle' && <div className={`radio-item ${prefs[c.id] === RANDOM_TRACK ? 'on' : ''}`}><button className="radio-pick" onClick={() => setRadioChoice(c.id, RANDOM_TRACK, !!profile)}>{prefs[c.id] === RANDOM_TRACK ? '◉' : '○'} 🔀 Aléatoire (toutes les musiques de combat)</button></div>}
+            {TRACKS.filter((t) => c.id === 'battle' ? true : t.id === 'menu' || t.id === 'battle').map((t) => (
               <div key={t.id} className={`radio-item ${prefs[c.id] === t.id ? 'on' : ''}`}>
                 <button className="radio-pick" onClick={() => setRadioChoice(c.id, t.id, !!profile)}>{prefs[c.id] === t.id ? '◉' : '○'} {t.name}</button>
                 <button className="lb-btn small" title="Écouter" onClick={() => { const n = playing === t.id ? null : t.id; setPlaying(n); previewTrack(n); }}>{playing === t.id ? '■' : '▶'}</button>
@@ -54,7 +55,7 @@ export function RadioScreen({ onBack }: { onBack: () => void }) {
           </div>
         </div>
       ))}
-      <p className="muted small">D’autres musiques arriveront plus tard : elles apparaîtront automatiquement dans ces listes.</p>
+      <p className="muted small">Les nouvelles musiques apparaissent automatiquement dans la liste Combat.</p>
     </Screen>
   );
 }
