@@ -1,6 +1,6 @@
 import { asset } from './sprites';
 import { getVol, isMuted, onMuteChange } from './sfx';
-import { BATTLE_POOL, RANDOM_TRACK, TRACKS } from '../data/tracks';
+import { RANDOM_TRACK, TRACKS, poolFor } from '../data/tracks';
 import type { Category } from '../data/tracks';
 import { onRadioChange, radioChoice } from './radio';
 
@@ -15,16 +15,17 @@ const fades: Record<string, number> = {};
 let wanted: Category | null = null;
 let rolled: string | null = null;
 /** Tire une piste du pool de combat (différente de la précédente). */
-function roll(): string {
-  const pool = BATTLE_POOL.filter((id) => id !== rolled);
-  rolled = pool[Math.floor(Math.random() * pool.length)] ?? BATTLE_POOL[0];
+function roll(cat: Category): string {
+  const all = poolFor(cat);
+  const pool = all.filter((id) => id !== rolled);
+  rolled = pool[Math.floor(Math.random() * pool.length)] ?? all[0];
   return rolled;
 }
 function currentTrack(): string | null {
   if (!wanted) return null;
   const c = radioChoice(wanted);
   if (c !== RANDOM_TRACK) return c;
-  if (!rolled) roll();
+  if (!rolled || !poolFor(wanted).includes(rolled)) roll(wanted);
   return rolled;
 }
 
@@ -53,7 +54,7 @@ export function syncMusic(): void {
   });
 }
 /** Choisit la catégorie de fond ; null = silence. */
-export function setMusic(c: Category | null): void { if (c !== wanted && c === 'battle') roll(); wanted = c; syncMusic(); }
+export function setMusic(c: Category | null): void { if (c !== wanted && c) roll(c); wanted = c; syncMusic(); }
 /** Écoute d'une piste isolée depuis la Radio (aperçu). */
 export function previewTrack(id: string | null): void {
   TRACKS.forEach((t) => { const a = audio(t.id); if (!a) return; if (t.id === id && !isMuted()) { void a.play().then(() => fadeTo(t.id, VOL * (t.gain ?? 1) * getVol('music'))).catch(() => undefined); } else if (t.id !== id) fadeTo(t.id, 0, () => a.pause()); });

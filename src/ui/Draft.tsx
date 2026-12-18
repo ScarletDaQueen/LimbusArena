@@ -9,16 +9,17 @@ export function CharCard({ id, onClick, state, delay = 0, onInfo }: { id: string
   const d = getChar(id);
   return (
     <div className={`char-card ${state ?? ''} ${onClick ? 'clickable' : ''}`} style={{ ['--accent' as string]: d.color, animationDelay: `${delay}ms` }} onClick={onClick}>
-      <Portrait def={d} size="md" />
+      <div className="cc-art"><Portrait def={d} size="xl" bare /></div>
       <div className="cc-body">
-        <b>{d.name}</b>
-        <span className="muted small">{d.official ? d.title.replace('The House of Spiders: ', '') : d.title}</span>
-        <span className="small">{d.franchise}</span>
-        <div className="cc-stats small">PV {d.hp} · Speed {d.speed[0]}–{d.speed[1]} · Déf {d.defense}</div>
-        <div className="cc-skills small">{d.skills.filter((s) => s.slot !== 'hidden').slice(0, 4).map((s) => s.name.split(' — ')[0]).join(' · ')}</div>
+        <b className="cc-name">{d.name}</b>
+        <span className="cc-title">{d.official ? d.title.replace('The House of Spiders: ', '') : d.title}</span>
+        <span className="cc-fr">{d.franchise}</span>
+        <div className="cc-stats"><span><i>PV</i>{d.hp}</span><span><i>SPD</i>{d.speed[0]}–{d.speed[1]}</span><span><i>DÉF</i>{d.defense}</span></div>
+        <div className="cc-skills">{d.skills.filter((s) => s.slot !== 'hidden').slice(0, 4).map((s) => <em key={s.id}>{s.name.split(' — ')[0]}</em>)}</div>
       </div>
       {onInfo && <button className="info" onClick={(e) => { e.stopPropagation(); onInfo(); }}>ⓘ</button>}
-      {state === 'banned' && <div className="ban-x">BANNI</div>}
+      {onClick && state !== 'banned' && <div className="cc-hint">{state === 'enemy' ? 'BANNIR' : 'CHOISIR'}</div>}
+      {state === 'banned' && <div className="ban-x"><span>BANNI</span></div>}
     </div>
   );
 }
@@ -78,7 +79,10 @@ export function DraftScreen({ h }: { h: Handle }) {
   return (
     <div className="draft">
       <div className="draft-top">
-        <h2>{d.phase === 'pick' ? `Sélection — manche ${Math.floor(d.step / 2) + 1}/3` : d.phase === 'ban' ? 'Bannissement' : 'Équipes finales'}</h2>
+        <div className="phase-steps">
+          {(['pick', 'ban', 'done'] as const).map((ph, i) => <span key={ph} className={d.phase === ph || (ph === 'done' && d.phase !== 'pick' && d.phase !== 'ban') ? 'on' : ''}><b>{i + 1}</b>{ph === 'pick' ? 'Sélection' : ph === 'ban' ? 'Bannissement' : 'Équipes'}</span>)}
+        </div>
+        <h2 className="phase-title">{d.phase === 'pick' ? `Sélection — manche ${Math.floor(d.step / 2) + 1}/3` : d.phase === 'ban' ? 'Bannissement' : 'Équipes finales'}</h2>
         <div className="muted small">
           {d.phase === 'pick' && (myTurn ? 'À toi de choisir un personnage parmi les 3 proposés.' : `Le Joueur ${(actor ?? 0) + 1} choisit… (ordre : ${PICK_ORDER.map((x) => 'J' + (x + 1)).join(' → ')})`)}
           {d.phase === 'ban' && (diceDone ? (myTurn ? 'Bannis un personnage de l’équipe ADVERSE (clique dessus).' : `Le Joueur ${(actor ?? 0) + 1} bannit…`) : 'Lancer des D20 pour déterminer qui bannit en premier…')}
@@ -87,7 +91,7 @@ export function DraftScreen({ h }: { h: Handle }) {
       </div>
       <div className="draft-main">
         {slots(me)}
-        <div className="draft-center">
+        <div className="draft-center"><div className="vs-mark"><span>VS</span></div>
           {d.phase === 'pick' && (
             <>
               <h3>{myTurn ? 'Tes 3 propositions' : `Propositions du Joueur ${(actor ?? 0) + 1}`}</h3>

@@ -979,3 +979,89 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .fgt .f-hp-bar{height:14px;border-width:2px}
 .fgt .f-hp-bar .f-thr{top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px #000,0 0 8px #fff;z-index:3}
 .fgt .f-hp-bar .f-thr::before{content:'';position:absolute;left:50%;top:-5px;width:9px;height:9px;background:#fff;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 0 1px #000}
+
+/* =====================================================================
+   BANS / DRAFT — habillage façon Limbus Company
+   ===================================================================== */
+.draft{max-width:1380px;position:relative;padding:10px 22px 24px}
+.draft::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(ellipse at 50% -10%,#7a141855,transparent 60%),
+  radial-gradient(ellipse at 50% 120%,#7a141833,transparent 60%),
+  repeating-linear-gradient(115deg,#ffffff04 0 2px,transparent 2px 22px)}
+.phase-steps{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+.phase-steps span{display:flex;align-items:center;gap:7px;padding:5px 18px 5px 10px;font:700 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6d6672;background:#0c0a10;border:1px solid #2a2230;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.phase-steps span b{display:grid;place-items:center;width:18px;height:18px;background:#2a2230;color:#8a8294;font-size:11px;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.phase-steps span.on{color:#fff;background:linear-gradient(90deg,#7a1418,#c8342f);border-color:#ff6a5f}
+.phase-steps span.on b{background:#fff;color:#7a1418}
+.phase-title{font:900 34px Georgia,serif;letter-spacing:.18em;margin:2px 0;color:#f3e9d2;text-shadow:0 0 18px #c8342f99,0 2px 0 #000}
+.draft-top .muted{color:#b9aebd}
+.draft-top .error{display:inline-block;margin-top:6px;padding:4px 14px;background:#4a0d10;border:1px solid #c8342f;color:#ffb3ad}
+.draft-main{grid-template-columns:minmax(300px,1fr) 1.15fr minmax(300px,1fr);gap:22px;margin-top:14px}
+.draft-center{position:relative;padding-top:6px}
+.vs-mark{display:flex;justify-content:center;margin-bottom:6px}
+.vs-mark span{font:900 26px Georgia,serif;letter-spacing:.2em;color:#fff;padding:2px 22px;background:linear-gradient(90deg,transparent,#c8342f,transparent);text-shadow:0 0 12px #ff3b30}
+
+/* bannières d'équipe */
+.team-col{gap:12px}
+.team-col h3{margin:0;padding:8px 22px;font:800 13px Inter,sans-serif;letter-spacing:.2em;color:#fff!important;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 100%,0 100%)}
+.team-col.mine h3{background:linear-gradient(90deg,#1b4fa8,#2a7fe0 70%,transparent)}
+.team-col.enemy h3{background:linear-gradient(90deg,#8f1d1f,#d1382f 70%,transparent);text-align:right;clip-path:polygon(16px 0,100% 0,100% 100%,0 100%)}
+.team-col h3 .muted{color:#ffffffaa}
+
+/* emplacements */
+.slot.empty,.slot.hidden{position:relative;height:150px;border:1px solid #3a2a40;background:repeating-linear-gradient(135deg,#ffffff05 0 6px,transparent 6px 12px),#0b090f;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);color:#4a3d50}
+.slot.hidden{border-color:#d8a73a66;color:var(--gold)}
+.slot.hidden small{max-width:80%}
+
+/* carte d'identité */
+.char-card{position:relative;display:grid;grid-template-columns:150px 1fr;gap:0;padding:0;min-height:150px;overflow:hidden;border:0;border-left:0;text-align:left;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 38%,#0b090f) 0,#15111a 46%,#0b090f 100%);
+  clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);animation:cardIn .5s both;transition:transform .15s,filter .15s}
+.char-card::before{content:'';position:absolute;inset:0;border:2px solid #ffffff1c;clip-path:inherit;pointer-events:none;z-index:3}
+.char-card::after{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent);box-shadow:0 0 14px var(--accent);z-index:3}
+.char-card.mine{box-shadow:inset 0 0 0 1px #2a7fe0}
+.char-card.mine::before{border-color:#2a7fe099}
+.char-card.enemy::before{border-color:#d1382f99}
+.char-card.clickable{cursor:pointer}
+.char-card.clickable:hover{transform:translateX(4px) scale(1.012);filter:brightness(1.12)}
+.char-card.clickable.enemy:hover::before{border-color:#ff5a4d;box-shadow:inset 0 0 26px #ff2a1a66}
+.cc-art{position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 70%)}
+.cc-art .portrait{width:170px;height:170px;margin-bottom:-6px;font-size:60px}
+.cc-art .portrait img{object-position:center bottom}
+.cc-body{padding:12px 14px 12px 10px;gap:3px;justify-content:center;min-width:0}
+.cc-name{font:900 21px Georgia,serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 #000,0 0 10px color-mix(in srgb,var(--accent) 70%,transparent)}
+.cc-title{font:600 11px Inter,sans-serif;letter-spacing:.06em;color:#d8c9a8;text-transform:uppercase}
+.cc-fr{align-self:flex-start;margin:2px 0 4px;padding:1px 10px 1px 6px;font:700 10px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:color-mix(in srgb,var(--accent) 70%,#000);clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.cc-stats{display:flex;gap:6px;flex-wrap:wrap}
+.cc-stats span{display:flex;align-items:baseline;gap:5px;padding:2px 8px;background:#000a;border:1px solid #ffffff18;font:800 13px Inter,sans-serif;color:#fff}
+.cc-stats i{font:700 9px Inter,sans-serif;font-style:normal;letter-spacing:.12em;color:var(--gold)}
+.cc-skills{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.cc-skills em{font:600 10px Inter,sans-serif;font-style:normal;color:#cfc4d6;padding:1px 7px;background:#ffffff0d;border-left:2px solid var(--accent)}
+.char-card button.info{position:absolute;top:8px;right:22px;z-index:4;margin:0;background:#000a;border:1px solid #ffffff40;color:#fff;border-radius:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);width:26px;height:26px}
+.cc-hint{position:absolute;right:26px;bottom:10px;z-index:4;padding:3px 16px 3px 12px;font:900 11px Inter,sans-serif;letter-spacing:.2em;color:#fff;background:linear-gradient(90deg,#c8342f,#8f1d1f);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);opacity:0;transform:translateX(10px);transition:.15s}
+.char-card:not(.enemy) .cc-hint{background:linear-gradient(90deg,#2a7fe0,#1b4fa8)}
+.char-card.clickable:hover .cc-hint{opacity:1;transform:none}
+/* banni : grisé + grand sceau rouge barré */
+.char-card.banned{filter:grayscale(1) brightness(.55)}
+.char-card.banned .ban-x{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;transform:none;background:repeating-linear-gradient(135deg,#c8342f22 0 10px,transparent 10px 20px);font:inherit;text-shadow:none}
+.char-card.banned .ban-x span{padding:4px 46px;font:900 36px Georgia,serif;letter-spacing:.3em;color:#ff3b30;background:#000d;border-top:3px solid #ff3b30;border-bottom:3px solid #ff3b30;transform:rotate(-8deg);text-shadow:0 0 16px #ff2a1a;animation:stamp .4s both}
+.char-card.banned{filter:none}
+.char-card.banned .cc-art,.char-card.banned .cc-body{filter:grayscale(1) brightness(.5)}
+
+/* dés */
+.d20{width:116px;height:116px;background:radial-gradient(circle at 50% 35%,#2a2030,#0c0a10);border:0;filter:drop-shadow(0 0 0 #0000);position:relative}
+.d20::before{content:'';position:absolute;inset:3px;background:linear-gradient(#ffffff10,transparent);clip-path:inherit}
+.d20 span{font:900 42px Georgia,serif;color:#fff;text-shadow:0 0 14px #c8342f}
+.d20 small{letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.d20.winner{background:radial-gradient(circle at 50% 35%,#7a5a14,#2a1e08);filter:drop-shadow(0 0 16px #d8a73a)}
+.first-ban{display:inline-block;padding:6px 28px;margin:10px 0;font:900 14px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,transparent,#c8342f,transparent)}
+.ban-order{display:flex;flex-direction:column;gap:4px;align-items:center}
+.ban-order>div{padding:3px 18px;background:#0009;border-left:3px solid #c8342f;font-size:12px}
+.history{font-size:11px}
+.offers{gap:12px}
+
+/* écran des équipes finales */
+.reveal h2{font:900 34px Georgia,serif;letter-spacing:.2em;text-shadow:0 0 18px #c8342f99}
+.reveal .btn.big{background:linear-gradient(90deg,#7a1418,#c8342f);border-color:#ff6a5f;color:#fff;letter-spacing:.16em;box-shadow:0 0 24px #c8342f88}
+.reveal .btn.big:hover:not(:disabled){background:#fff;color:#7a1418}
+@media(max-width:1100px){.draft-main{grid-template-columns:1fr}.char-card{grid-template-columns:120px 1fr}.cc-art .portrait{width:130px;height:130px}}

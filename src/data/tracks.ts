@@ -19,6 +19,8 @@ export const NO_TRACK = 'off';
 /** Choix « Aléatoire » : une piste du pool de combat est tirée au début de chaque combat. */
 export const RANDOM_TRACK = 'random';
 export const BATTLE_POOL = TRACKS.filter((t) => t.id !== 'menu' && t.id !== 'neutral').map((t) => t.id);
+/** Pool du tirage aléatoire selon le contexte : combat = pistes de combat, ailleurs = toutes. */
+export const poolFor = (cat: string): string[] => (cat === 'battle' ? BATTLE_POOL : TRACKS.map((t) => t.id));
 
 /** Les trois moments où la musique change. */
 export type Category = 'menu' | 'bans' | 'battle';
