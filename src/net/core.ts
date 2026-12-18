@@ -116,6 +116,10 @@ export class GameCore {
   /** MODE TEST (entraînement hors ligne uniquement) : saute graine et draft et lance directement le combat. */
   devStart(teams: [string[], string[]], seed: number): void {
     this.seed = seed >>> 0;
+    // Draft factice déjà terminé : l'interface lit les équipes dedans.
+    const d = createDraft(hashSeed(`draft:${this.seed}`), this.ids);
+    d.phase = 'done'; d.picks = [teams[0].slice(), teams[1].slice()]; d.teams = [teams[0].slice(), teams[1].slice()]; d.offers = [];
+    this.draft = d;
     this.battle = createBattle(teams, hashSeed(`battle:${this.seed}`));
     this.phase = 'battle';
     this.onChange?.();
