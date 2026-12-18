@@ -975,3 +975,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .hud-stage:has(.fightx) .fgt.r .portrait.sprite[data-char=honglu]{margin:-48px 0 0 -150px}
 .fgt .f-hp-bar{position:relative;overflow:visible}
 .fgt .f-hp-bar .f-thr{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 5px #fff,0 0 2px #000;z-index:2}
+/* seuil de Stagger bien visible en clash */
+.fgt .f-hp-bar{height:14px;border-width:2px}
+.fgt .f-hp-bar .f-thr{top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px #000,0 0 8px #fff;z-index:3}
+.fgt .f-hp-bar .f-thr::before{content:'';position:absolute;left:50%;top:-5px;width:9px;height:9px;background:#fff;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 0 1px #000}
