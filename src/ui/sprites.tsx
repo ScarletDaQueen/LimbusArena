@@ -136,17 +136,17 @@ export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size =
   const style = { background: `linear-gradient(135deg, ${base}aa, #0c0c0f)` };
   return (
     <div data-char={def.id} className={`portrait p-${size} ${url || skin ? 'has-sprite' : ''} ${bare && (url || skin) ? 'bare' : ''} ${skin ? 'has-skin' : ''} ${fx ? 'has-fx' : ''} ${auras.length ? 'has-aura' : ''} ${className}`} style={style}>
-      {auras.filter((a) => a.layer === 'back').map((a) => <img key={a.id} className="aura back" src={asset(a.file)} alt="" draggable={false} />)}
-      {skin ? <SkinView set={skin} charId={def.id} pose={pose} skillId={skillId} flip={flip} /> : fx && SKILLFX[fx.id] ? <SkillFxView id={fx.id} ms={fx.ms} flip={flip} /> : url ? <img src={url} alt={def.name} className={flip ? 'flip' : ''} draggable={false} /> : def.name[0]}
-      {auras.filter((a) => a.layer === 'front').map((a) => <img key={a.id} className="aura front" src={asset(a.file)} alt="" draggable={false} />)}
+      {auras.filter((a) => a.layer === 'back').map((a) => <img key={a.id} className={`aura back a-${a.id}`} src={asset(a.file)} alt="" draggable={false} />)}
+      {skin ? <SkinView set={skin} charId={def.id} pose={pose} skillId={skillId} flip={flip} burn={!!unit?.statuses['sizzling_wound']} /> : fx && SKILLFX[fx.id] ? <SkillFxView id={fx.id} ms={fx.ms} flip={flip} /> : url ? <img src={url} alt={def.name} className={flip ? 'flip' : ''} draggable={false} /> : def.name[0]}
+      {auras.filter((a) => a.layer === 'front').map((a) => <img key={a.id} className={`aura front a-${a.id}`} src={asset(a.file)} alt="" draggable={false} />)}
     </div>
   );
 }
 
 /** Joue l'animation du skin selon la pose ; les compétences à plusieurs parties s'enchaînent. */
-function SkinView({ set, charId, pose, skillId, flip }: { set: (typeof SKINS)[string]; charId: string; pose: Pose; skillId?: string | null; flip?: boolean }) {
+function SkinView({ set, charId, pose, skillId, flip, burn }: { set: (typeof SKINS)[string]; charId: string; pose: Pose; skillId?: string | null; flip?: boolean; burn?: boolean }) {
   const sk = skillId ? getSkill(charId, skillId) : undefined;
-  let parts: SkinClip[] = [set.idle];
+  let parts: SkinClip[] = [burn && set.idleBurn ? set.idleBurn : set.idle];
   if (pose === 'attack') { const k = skinSkillKey(set, charId, sk); if (k && set.skills[k]) parts = set.skills[k]; }
   else if (pose === 'hurt') parts = [set.damaged];
   else if (pose === 'defense') parts = [sk?.kind === 'evade' ? set.evade : set.guard];
@@ -161,9 +161,10 @@ function SkinView({ set, charId, pose, skillId, flip }: { set: (typeof SKINS)[st
     return () => clearTimeout(t);
   }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
   const c = parts[Math.min(i, parts.length - 1)];
-  const k = 190 / set.damaged.h;
+  const f = !!flip !== !!set.rev; // orientation finale (les images « rev » regardent à gauche)
+  const ax = f ? 1 - c.cx : c.cx; // point d'ancrage = position du perso au début de l'animation
   return <img key={`${sig}${i}`} className="skin-img" src={asset(c.f)} alt="" draggable={false}
-    style={{ height: `calc(var(--su,1) * ${Math.round(c.h * k)}px)`, width: 'auto', transform: `translateX(-50%)${flip ? ' scaleX(-1)' : ''}` }} />;
+    style={{ height: `calc(var(--su,1) * ${Math.round(c.h * set.k)}px)`, width: 'auto', transform: `translateX(-${(ax * 100).toFixed(1)}%)${f ? ' scaleX(-1)' : ''}` }} />;
 }
 function getSkill(charId: string, id: string) { return getChar(charId).skills.find((x) => x.id === id); }
 

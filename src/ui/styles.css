@@ -1087,3 +1087,7 @@ div.portrait.has-aura img.aura.aura.back{z-index:0}
 .skin-ph video,.skin-art{max-width:100%}
 .item-skin{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
 .item-skin img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:none}
+/* Skins : l'image reste ancrée en bas (la règle des auras la passait en relative) + auras plus discrètes */
+div.portrait.has-skin>img.skin-img{position:absolute;left:50%;bottom:0;z-index:1;max-width:none}
+div.portrait.has-aura img.aura.aura.a-grace{height:62%;bottom:0}
+div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
