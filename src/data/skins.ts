@@ -191,7 +191,8 @@ export const SKINS: Record<string, SkinSet> = {
      "cx": 0.292
     }
    ]
-  }
+  },
+  "rev": true
  },
  "middle": {
   "char": "outis",
