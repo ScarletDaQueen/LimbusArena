@@ -1,4 +1,5 @@
 import { CountBadge, Portrait, asset, coinImg } from './sprites';
+import { SKILLFX } from '../data/skillfx';
 import { STAGES } from '../data/stages';
 import { useSettings } from './settings';
 import { isMuted, playSfx, setMuted } from './sfx';
@@ -255,7 +256,7 @@ function PowerBadge({ base, steps, cp: cpIn }: { base: number; steps: number[]; 
 // ---------- Scène de combat (style Limbus) ----------
 interface ArenaFighter {
   u: Unit; def: ReturnType<typeof getChar>; skillId?: string; slot?: string; tag?: string; power?: number | string; pips?: number;
-  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; cp?: number; base?: number; steps?: number[]; losePips?: number; color?: string; count?: number; unb?: boolean[]; dmgKey?: number; idx?: boolean;
+  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; cp?: number; base?: number; steps?: number[]; losePips?: number; fx?: { id: string; n: number; rate: number }; color?: string; count?: number; unb?: boolean[]; dmgKey?: number; idx?: boolean;
   coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
 }
 const HpCtx = createContext<Record<string, number> | null>(null);
@@ -293,7 +294,7 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
         ))}
         {f.idx && <img className="idx-icon" src={asset('ui/index.png')} alt="Prescript" title="Prescript exécuté : cible désignée par l'Index" draggable={false} />}
         {shieldOf(f.u) > 0 && <div className="shield-fx" title="Shield"><b>🛡 {shieldOf(f.u)}</b></div>}
-        <Portrait key={`pt${f.dmgKey ?? 0}`} def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
+        <Portrait key={f.fx ? 'fx' : `pt${f.dmgKey ?? 0}`} fx={f.fx ? { id: f.fx.id, ms: (f.fx.n * (DUR.coin ?? 700)) / f.fx.rate / spd } : null} def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
         <FightHp u={f.u} />
         {(
           <div className="foot">
@@ -406,7 +407,7 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
       const pending = !all && gi !== undefined && curI !== undefined && gi > curI;
       return { head: pending ? null : Boolean(g.head), unb: Boolean(g.unbreakable), done, cur: !all && g === cur };
     });
-    const A = mk(au, { pips: group.length, unb: group.map((g) => Boolean(g.unbreakable)), cp: typeof cur.cp === 'number' ? (cur.cp as number) : undefined, color: colorOf(au, d.skill), skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 0, power: cur.power as number, anim: 'strike', pose: 'attack', reveal: true, dmgKey: curI , idx: prescriptHit(au, tu, sk?.slot) });
+    const A = mk(au, { pips: group.length, unb: group.map((g) => Boolean(g.unbreakable)), cp: typeof cur.cp === 'number' ? (cur.cp as number) : undefined, color: colorOf(au, d.skill), skillId: typeof d.skill === 'string' ? d.skill : undefined, slot: sk?.slot, coins, coinDelay: 0, power: cur.power as number, anim: typeof d.skill === 'string' && SKILLFX[d.skill] ? 'strike fxatk' : 'strike', fx: typeof d.skill === 'string' && SKILLFX[d.skill] ? { id: d.skill, n: group.length, rate: attackRate(group.length) } : undefined, pose: 'attack', reveal: true, dmgKey: curI , idx: prescriptHit(au, tu, sk?.slot) });
     const hasT = tu && tu.uid !== au?.uid;
     const T = hasT ? mk(tu, { anim: cur.head ? 'struck-hard' : 'struck-soft', dmg: typeof d.dmg === 'number' && d.dmg > 0 ? (d.dmg as number) : undefined, dmgKey: curI }) : null;
     const aoeT = d.aoeTargets as { uid: string; head: boolean; dmg?: number }[] | undefined;

@@ -1065,3 +1065,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .reveal .btn.big{background:linear-gradient(90deg,#7a1418,#c8342f);border-color:#ff6a5f;color:#fff;letter-spacing:.16em;box-shadow:0 0 24px #c8342f88}
 .reveal .btn.big:hover:not(:disabled){background:#fff;color:#7a1418}
 @media(max-width:1100px){.draft-main{grid-template-columns:1fr}.char-card{grid-template-columns:120px 1fr}.cc-art .portrait{width:130px;height:130px}}
+
+/* ---- Animation de compétence (planche d'images) qui remplace le sprite pendant l'attaque ---- */
+.portrait.has-fx{position:relative;overflow:visible!important;background:none!important;border:0!important}
+.portrait.has-fx .skill-fx{position:absolute;bottom:-2px;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 6px 6px #000c)}
+.fgt .portrait.has-fx::after{display:none}

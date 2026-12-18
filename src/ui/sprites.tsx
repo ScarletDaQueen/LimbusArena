@@ -1,3 +1,5 @@
+import { SKILLFX } from '../data/skillfx';
+import type { SkillFx } from '../data/skillfx';
 import type { CharacterDef, Unit } from '../engine/types';
 
 // =====================================================================
@@ -84,16 +86,43 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
 }
 
 /** Portrait : sprite si disponible, sinon initiale colorée. */
-export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size = 'md', className = '', bare }: {
-  def: CharacterDef; unit?: Unit | null; pose?: Pose; skillId?: string | null; slot?: string; flip?: boolean; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string; bare?: boolean;
+const fxStyled = new Set<string>();
+/** Injecte (une fois) les keyframes d'une animation de compétence : une image de la planche par étape. */
+function ensureFx(id: string, fx: SkillFx): void {
+  if (fxStyled.has(id) || typeof document === 'undefined') return;
+  fxStyled.add(id);
+  const total = fx.delays.reduce((a, b) => a + b, 0);
+  let t = 0; const kf: string[] = [];
+  fx.delays.forEach((d, i) => {
+    const x = fx.cols > 1 ? ((i % fx.cols) / (fx.cols - 1)) * 100 : 0, y = fx.rows > 1 ? (Math.floor(i / fx.cols) / (fx.rows - 1)) * 100 : 0;
+    kf.push(`${((t / total) * 100).toFixed(3)}%{background-position:${x}% ${y}%}`); t += d;
+  });
+  kf.push(`100%{background-position:${((fx.delays.length - 1) % fx.cols) / Math.max(1, fx.cols - 1) * 100}% ${Math.floor((fx.delays.length - 1) / fx.cols) / Math.max(1, fx.rows - 1) * 100}%}`);
+  const el = document.createElement('style'); el.textContent = `@keyframes fx-${id}{${kf.join('')}}`; document.head.appendChild(el);
+}
+export function SkillFxView({ id, ms, flip }: { id: string; ms: number; flip?: boolean }) {
+  const fx = SKILLFX[id]; if (!fx) return null;
+  ensureFx(id, fx);
+  return (
+    <div className="skill-fx" style={{
+      width: `${fx.scale}%`, aspectRatio: `${fx.w} / ${fx.h}`, left: `${50 - fx.cx * fx.scale}%`,
+      backgroundImage: `url(${asset(fx.sheet)})`, backgroundSize: `${fx.cols * 100}% ${fx.rows * 100}%`,
+      animation: `fx-${id} ${Math.max(300, ms)}ms steps(1,end) forwards`,
+      transform: flip ? 'scaleX(-1)' : undefined, transformOrigin: `${fx.cx * 100}% 100%`,
+    }} />
+  );
+}
+
+export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size = 'md', className = '', bare, fx }: {
+  def: CharacterDef; unit?: Unit | null; pose?: Pose; skillId?: string | null; slot?: string; flip?: boolean; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string; bare?: boolean; fx?: { id: string; ms: number } | null;
 }) {
   const url = spriteUrl(def.id, pose, unit, skillId, slot);
   const lum = (() => { const h = def.color.replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; })();
   const base = lum < 0.25 ? '#6a6a7a' : def.color; // fond plus clair pour les sprites sombres (Roland)
   const style = { background: `linear-gradient(135deg, ${base}aa, #0c0c0f)` };
   return (
-    <div data-char={def.id} className={`portrait p-${size} ${url ? 'has-sprite' : ''} ${bare && url ? 'bare' : ''} ${className}`} style={style}>
-      {url ? <img src={url} alt={def.name} className={flip ? 'flip' : ''} draggable={false} /> : def.name[0]}
+    <div data-char={def.id} className={`portrait p-${size} ${url ? 'has-sprite' : ''} ${bare && url ? 'bare' : ''} ${fx ? 'has-fx' : ''} ${className}`} style={style}>
+      {fx && SKILLFX[fx.id] ? <SkillFxView id={fx.id} ms={fx.ms} flip={flip} /> : url ? <img src={url} alt={def.name} className={flip ? 'flip' : ''} draggable={false} /> : def.name[0]}
     </div>
   );
 }
