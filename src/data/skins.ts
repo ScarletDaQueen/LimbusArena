@@ -10,7 +10,7 @@ export interface SkinSet {
   idleBurn?: SkinClip;
   /** Échelle (px d'écran pour 1 px d'image, dans une case de 230 px). */
   k: number;
-  /** Les images regardent vers la gauche à l'origine : on inverse l'orientation. */
+  /** L'animation d'attente (hors combat) regarde vers la gauche à l'origine : on inverse son orientation. */
   rev?: boolean;
   /** Animations de compétence : s1, s2, s3, s4… ; chaque entrée est une suite de parties jouées dans l'ordre. */
   skills: Record<string, SkinClip[]>;

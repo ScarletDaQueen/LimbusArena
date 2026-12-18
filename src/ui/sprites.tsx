@@ -161,7 +161,7 @@ function SkinView({ set, charId, pose, skillId, flip, burn }: { set: (typeof SKI
     return () => clearTimeout(t);
   }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
   const c = parts[Math.min(i, parts.length - 1)];
-  const f = !!flip !== !!set.rev; // orientation finale (les images « rev » regardent à gauche)
+  const f = !!flip !== (!!set.rev && pose === 'idle'); // « rev » : seule l'attente regarde à gauche (hors combat)
   const ax = f ? 1 - c.cx : c.cx; // point d'ancrage = position du perso au début de l'animation
   return <img key={`${sig}${i}`} className="skin-img" src={asset(c.f)} alt="" draggable={false}
     style={{ height: `calc(var(--su,1) * ${Math.round(c.h * set.k)}px)`, width: 'auto', transform: `translateX(-${(ax * 100).toFixed(1)}%)${f ? ' scaleX(-1)' : ''}` }} />;
