@@ -96,8 +96,26 @@ function Plate({ onNav }: { onNav: (v: View) => void }) {
   );
 }
 
+/** Labo de test (réservé au compte ScarletDaQueen, hors ligne contre l'IA) : choisir librement les persos des deux camps. */
+function TestLab({ start }: { start: (t: [string[], string[]]) => void }) {
+  const [open, setOpen] = useState(false);
+  const [sel, setSel] = useState<string[]>(['sonic', 'rodion', 'yisang', 'honglu']);
+  const set = (i: number, v: string) => setSel((x) => x.map((y, k) => (k === i ? v : y)));
+  const pick = (i: number, label: string) => (
+    <label className="lab-sel">{label}<select value={sel[i]} onChange={(e) => set(i, e.target.value)}>{ALL_CHARACTERS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+  );
+  if (!open) return <button className="lbm-card" onClick={() => setOpen(true)}><small>RÉSERVÉ — TEST</small><b>Labo de test</b><span>n’importe quel perso</span></button>;
+  return (
+    <div className="lbm-card lab">
+      <small>LABO DE TEST · HORS LIGNE</small>
+      <div className="lab-grid">{pick(0, 'Moi 1')}{pick(1, 'Moi 2')}{pick(2, 'IA 1')}{pick(3, 'IA 2')}</div>
+      <div className="join-row"><button className="lb-btn" onClick={() => start([[sel[0], sel[1]], [sel[2], sel[3]]])}>Lancer le combat</button><button className="lb-btn" onClick={() => setOpen(false)}>Fermer</button></div>
+    </div>
+  );
+}
+
 export interface MenuProps {
-  onNav: (v: View) => void; training: () => void; create: () => void; join: (c: string) => void;
+  onNav: (v: View) => void; training: () => void; lab: (t: [string[], string[]]) => void; create: () => void; join: (c: string) => void;
   code: string; setCode: (c: string) => void; cfg: boolean; busy: boolean; err: string | null;
   last: { code: string; role: 0 | 1 } | null; resume: () => void; newer: string | null;
 }
@@ -117,6 +135,7 @@ export function MainMenu(P: MenuProps) {
               <button className="ico" title="Radio" onClick={() => P.onNav('radio')}>♫</button>
               <button className="ico" title="Paramètres" onClick={() => P.onNav('settings')}>⚙</button>
             </div>
+            {p?.username === 'ScarletDaQueen' && <TestLab start={P.lab} />}
             <button className="lbm-card hero" onClick={P.training}><small>HORS LIGNE</small><b>Entraînement</b><span>contre l’IA</span></button>
             <button className="lbm-card" disabled={!P.cfg || P.busy} onClick={P.create}><small>EN LIGNE</small><b>Créer un salon</b></button>
             <div className="lbm-card join">

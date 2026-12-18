@@ -113,6 +113,14 @@ export class GameCore {
     return this.sent.slice(n);
   }
 
+  /** MODE TEST (entraînement hors ligne uniquement) : saute graine et draft et lance directement le combat. */
+  devStart(teams: [string[], string[]], seed: number): void {
+    this.seed = seed >>> 0;
+    this.battle = createBattle(teams, hashSeed(`battle:${this.seed}`));
+    this.phase = 'battle';
+    this.onChange?.();
+  }
+
   // ---------- Actions du joueur local ----------
   start(): void {
     if (this.sent.length) return;

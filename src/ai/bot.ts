@@ -15,7 +15,7 @@ export class Bot {
   private rng: { rng: number };
   private timer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(transport: Transport, seed = (Math.random() * 2 ** 32) >>> 0, private delay = 500, role: 0 | 1 = 1) {
+  constructor(transport: Transport, seed = (Math.random() * 2 ** 32) >>> 0, private delay = 500, role: 0 | 1 = 1, autoStart = true) {
     this.core = new GameCore(role);
     this.rng = { rng: seed };
     this.session = new Session(this.core, transport);
@@ -23,7 +23,7 @@ export class Bot {
       this.session.flush();
       this.schedule();
     };
-    this.session.start();
+    if (autoStart) this.session.start();
   }
 
   private schedule(): void {

@@ -1091,3 +1091,7 @@ div.portrait.has-aura img.aura.aura.back{z-index:0}
 div.portrait.has-skin>img.skin-img{position:absolute;left:50%;bottom:0;z-index:1;max-width:none}
 div.portrait.has-aura img.aura.aura.a-grace{height:62%;bottom:0}
 div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
+.lbm-card.lab{display:flex;flex-direction:column;gap:8px}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lab-sel{display:flex;flex-direction:column;font-size:11px;gap:2px;color:#cfc8b0}
+.lab-sel select{background:#15161c;color:#fff;border:1px solid #fff3;padding:4px}

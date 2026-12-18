@@ -100,6 +100,7 @@ function AppInner() {
   const create = () => connect(newRoomCode(), 0);
   const join = (c: string) => connect(c.trim().toUpperCase(), 1);
   const training = () => { setReady(false); setH(startTraining()); };
+  const lab = (t: [string[], string[]]) => { setReady(false); setH(startTraining(t)); };
   const leave = () => {
     if (h) { h.close(); if (h.code) clearSaved(h.code, h.me); }
     writeLast(null); history.replaceState(null, '', location.pathname); setH(null); setErr(null);
@@ -119,7 +120,7 @@ function AppInner() {
   if (!h && view === 'radio') return <RadioScreen onBack={back} />;
   if (!h && view === 'settings') return <SettingsScreen onBack={back} onNav={setView} />;
   if (!h) {
-    return <MainMenu onNav={setView} training={training} create={create} join={join} code={code} setCode={setCode} cfg={supabaseConfigured()} busy={busy} err={err}
+    return <MainMenu onNav={setView} training={training} lab={lab} create={create} join={join} code={code} setCode={setCode} cfg={supabaseConfigured()} busy={busy} err={err}
       last={last.current} resume={() => connect(last.current!.code, last.current!.role)} newer={newer} />;
   }
 

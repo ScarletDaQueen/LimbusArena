@@ -18,14 +18,19 @@ export interface Handle {
   close(): void;
 }
 
-export function startTraining(): Handle {
+export function startTraining(teams?: [string[], string[]]): Handle {
   const [ta, tb] = LoopbackTransport.pair();
   const core = new GameCore(0);
   core.mySkins = localSkinMap();
   const session = new Session(core, ta);
-  const bot = new Bot(tb, undefined, 700);
+  const bot = new Bot(tb, undefined, 700, 1, !teams);
   const h: Handle = { mode: 'training', core, session, me: 0, peerPresent: true, close: () => { ta.close(); tb.close(); void bot; } };
-  session.start();
+  if (teams) {
+    // Labo de test : combat direct avec les équipes choisies (les deux pairs partagent la même graine).
+    const seed = (Math.random() * 2 ** 32) >>> 0;
+    core.devStart(teams, seed); bot.core.devStart(teams, seed);
+    setTimeout(() => bot.kick(), 300);
+  } else session.start();
   return h;
 }
 
