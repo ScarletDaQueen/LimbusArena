@@ -1070,3 +1070,9 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .portrait.has-fx{position:relative;overflow:visible!important;background:none!important;border:0!important}
 .portrait.has-fx .skill-fx{position:absolute;bottom:-2px;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 6px 6px #000c)}
 .fgt .portrait.has-fx::after{display:none}
+
+/* ---- Auras de statut (GIF animés posés sur les persos) ---- */
+.portrait.has-aura{overflow:visible!important}
+div.portrait.has-aura img.aura.aura{position:absolute;left:50%;bottom:-20%;height:100%;width:auto;max-width:none;transform:translateX(-50%);object-fit:fill;object-position:center;pointer-events:none;filter:none;mix-blend-mode:normal;z-index:2}
+div.portrait.has-aura img.aura.aura.back{z-index:0}
+.portrait.has-aura>img:not(.aura){position:relative;z-index:1}

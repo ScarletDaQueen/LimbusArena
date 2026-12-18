@@ -3,6 +3,7 @@ import { Portrait } from './sprites';
 import { getChar } from '../engine';
 import { PICK_ORDER, draftActor } from '../draft/draft';
 import { CharModal } from './CharModal';
+import { playSfx } from './sfx';
 import type { Handle } from './handle';
 
 export function CharCard({ id, onClick, state, delay = 0, onInfo }: { id: string; onClick?: () => void; state?: 'banned' | 'mine' | 'enemy' | 'picked'; delay?: number; onInfo?: () => void }) {
@@ -29,6 +30,7 @@ function Dice({ rolls, tie, final }: { rolls: [number, number]; tie: boolean; fi
   const [rolling, setRolling] = useState(true);
   useEffect(() => {
     setRolling(true);
+    playSfx('dice');
     const iv = setInterval(() => setShown([1 + Math.floor(Math.random() * 20), 1 + Math.floor(Math.random() * 20)]), 70);
     const t = setTimeout(() => { clearInterval(iv); setShown(rolls); setRolling(false); }, 1400);
     return () => { clearInterval(iv); clearTimeout(t); };

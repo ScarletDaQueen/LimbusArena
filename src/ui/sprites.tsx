@@ -1,4 +1,6 @@
+import { createContext, useContext } from 'react';
 import { SKILLFX } from '../data/skillfx';
+import { aurasOf } from '../data/auras';
 import type { SkillFx } from '../data/skillfx';
 import type { CharacterDef, Unit } from '../engine/types';
 
@@ -86,6 +88,8 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
 }
 
 /** Portrait : sprite si disponible, sinon initiale colorée. */
+/** Unités désignées par une Prescript (fleur de l'Index) : fourni par l'écran de combat. */
+export const MarkedCtx = createContext<ReadonlySet<string>>(new Set());
 const fxStyled = new Set<string>();
 /** Injecte (une fois) les keyframes d'une animation de compétence : une image de la planche par étape. */
 function ensureFx(id: string, fx: SkillFx): void {
@@ -117,12 +121,16 @@ export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size =
   def: CharacterDef; unit?: Unit | null; pose?: Pose; skillId?: string | null; slot?: string; flip?: boolean; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string; bare?: boolean; fx?: { id: string; ms: number } | null;
 }) {
   const url = spriteUrl(def.id, pose, unit, skillId, slot);
+  const marked = useContext(MarkedCtx);
+  const auras = aurasOf(unit, marked);
   const lum = (() => { const h = def.color.replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; })();
   const base = lum < 0.25 ? '#6a6a7a' : def.color; // fond plus clair pour les sprites sombres (Roland)
   const style = { background: `linear-gradient(135deg, ${base}aa, #0c0c0f)` };
   return (
-    <div data-char={def.id} className={`portrait p-${size} ${url ? 'has-sprite' : ''} ${bare && url ? 'bare' : ''} ${fx ? 'has-fx' : ''} ${className}`} style={style}>
+    <div data-char={def.id} className={`portrait p-${size} ${url ? 'has-sprite' : ''} ${bare && url ? 'bare' : ''} ${fx ? 'has-fx' : ''} ${auras.length ? 'has-aura' : ''} ${className}`} style={style}>
+      {auras.filter((a) => a.layer === 'back').map((a) => <img key={a.id} className="aura back" src={asset(a.file)} alt="" draggable={false} />)}
       {fx && SKILLFX[fx.id] ? <SkillFxView id={fx.id} ms={fx.ms} flip={flip} /> : url ? <img src={url} alt={def.name} className={flip ? 'flip' : ''} draggable={false} /> : def.name[0]}
+      {auras.filter((a) => a.layer === 'front').map((a) => <img key={a.id} className="aura front" src={asset(a.file)} alt="" draggable={false} />)}
     </div>
   );
 }

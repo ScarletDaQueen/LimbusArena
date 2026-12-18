@@ -4,9 +4,13 @@ import { asset } from './sprites';
  * Effets sonores (coin, stagger, message de l'Index) via Web Audio : chargement unique, lectures superposables
  * (plusieurs pièces à la suite) et déblocage de l'audio au premier clic (règle d'autoplay des navigateurs).
  */
-export type Sfx = 'coin' | 'stagger' | 'index';
-const FILES: Record<Sfx, string> = { coin: 'sounds/coin.mp3', stagger: 'sounds/stagger.mp3', index: 'sounds/index.mp3' };
-const VOL: Record<Sfx, number> = { coin: 0.6, stagger: 0.9, index: 0.9 };
+export type Sfx = 'coin' | 'stagger' | 'index' | 'sizzling' | 'reload' | 'startturn' | 'duel' | 'duelwin' | 'win' | 'lose' | 'dice';
+const FILES: Record<Sfx, string> = {
+  coin: 'sounds/coin.mp3', stagger: 'sounds/stagger.mp3', index: 'sounds/index.mp3',
+  sizzling: 'sounds/fx/sizzling.mp3', reload: 'sounds/fx/reload.mp3', startturn: 'sounds/fx/startturn.mp3', duel: 'sounds/fx/duel.mp3',
+  duelwin: 'sounds/fx/duelwin.mp3', win: 'sounds/fx/win.mp3', lose: 'sounds/fx/lose.mp3', dice: 'sounds/fx/dice.mp3',
+};
+const VOL: Record<Sfx, number> = { coin: 0.6, stagger: 0.9, index: 0.9, sizzling: 0.9, reload: 0.9, startturn: 0.5, duel: 0.6, duelwin: 0.6, win: 0.8, lose: 0.8, dice: 0.7 };
 
 let ctx: AudioContext | null = null;
 const buffers: Partial<Record<Sfx, AudioBuffer>> = {};
@@ -15,7 +19,7 @@ let muted = false;
 try { muted = localStorage.getItem('sfx-muted') === '1'; } catch { /* stockage indisponible */ }
 
 /** Compteur de lectures (diagnostic / tests). */
-export const sfxStats: Record<Sfx, number> = { coin: 0, stagger: 0, index: 0 };
+export const sfxStats = Object.fromEntries(Object.keys(FILES).map((k) => [k, 0])) as Record<Sfx, number>;
 if (typeof window !== 'undefined') (window as unknown as { __sfx?: typeof sfxStats }).__sfx = sfxStats;
 
 export type VolKind = 'music' | 'sfx';

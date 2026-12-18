@@ -1,4 +1,4 @@
-import { CountBadge, Portrait, asset, coinImg } from './sprites';
+import { CountBadge, MarkedCtx, Portrait, asset, coinImg } from './sprites';
 import { SKILLFX } from '../data/skillfx';
 import { STAGES } from '../data/stages';
 import { useSettings } from './settings';
@@ -532,7 +532,11 @@ export function BattleScreen({ h }: { h: Handle }) {
     else if (ev.kind === 'clashRound') {
       const n = Math.max(((d.aHeads as unknown[]) ?? []).length, ((d.bHeads as unknown[]) ?? []).length);
       for (let i = 0; i < n; i++) at(CLASH_T0 + i * CLASH_GAP + 350, 'coin');
-    } else if (ev.kind === 'stagger' && !d.recover) at(0, 'stagger');
+      if (d.loser) at(CLASH_T0 + n * CLASH_GAP + 500, 'duelwin');
+    } else if (ev.kind === 'clash' && d.a && d.b) at(0, 'duel');
+    else if (ev.kind === 'status' && d.status === 'sizzling_wound' && !d.next) at(0, 'sizzling');
+    else if (ev.kind === 'win' && typeof d.winner === 'number') at(300, d.winner === me ? 'win' : 'lose');
+    else if (ev.kind === 'stagger' && !d.recover) at(0, 'stagger');
     return () => ts.forEach(clearTimeout);
   }, [rp?.i]); // eslint-disable-line react-hooks/exhaustive-deps
   // Message de l'Index : joué au début de la phase de choix, avant de lancer le tour
@@ -541,6 +545,9 @@ export function BattleScreen({ h }: { h: Handle }) {
     if (rp || battle.winner !== null || indexTurn.current === battle.turn) return;
     indexTurn.current = battle.turn;
     if (battle.units.some((u) => u.alive && u.charId === 'yisang' && u.flags['prescriptTarget'])) playSfx('index');
+    // Rodion : tour de Disposal (Reload) → son de recharge ; sinon début de tour classique
+    if (battle.units.some((u) => u.alive && u.charId === 'rodion' && Number(u.flags['disposal'] ?? 0) > 0)) playSfx('reload');
+    else if (battle.turn > 1) playSfx('startturn');
   }, [rp, battle.turn]); // eslint-disable-line react-hooks/exhaustive-deps
   const [muted, setMutedState] = useState(isMuted());
   useEffect(() => { setMusic('battle'); }, []);
@@ -679,7 +686,9 @@ export function BattleScreen({ h }: { h: Handle }) {
     return () => window.removeEventListener('resize', compute);
   }, [plan, rp, committed, battle.turn, live.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const marked = useMemo(() => new Set(battle.units.filter((u) => u.alive && u.charId === 'yisang' && typeof u.flags['prescriptTarget'] === 'string' && u.flags['prescriptTarget']).map((u) => String(u.flags['prescriptTarget']))), [battle]);
   return (
+    <MarkedCtx.Provider value={marked}>
     <div className="battle">
       <div className="topbar">
         <b>TOUR {shown.turn}</b>
@@ -780,6 +789,7 @@ export function BattleScreen({ h }: { h: Handle }) {
       {info && (() => { const [cid, uid] = info.split('|'); return <CharModal def={getChar(cid)} unit={uid ? live.find((x) => x.uid === uid) : undefined} onClose={() => setInfo(null)} />; })()}
       {core.phase === 'over' && !rp && <ResultScreen h={h} />}
     </div>
+    </MarkedCtx.Provider>
   );
 }
 
