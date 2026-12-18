@@ -11,7 +11,7 @@ export interface SkinSet {
 export const SKINS: Record<string, SkinSet> = {
  "thumb": {
   "char": "rodion",
-  "name": "Thumb Father",
+  "name": "Valencina",
   "idle": {
    "f": "skins/Thumb_Father/Thumb_Father_Animation_Copy07.webp",
    "w": 214,
@@ -79,7 +79,7 @@ export const SKINS: Record<string, SkinSet> = {
  },
  "ring": {
   "char": "honglu",
-  "name": "Ring Finger Father",
+  "name": "Callisto",
   "idle": {
    "f": "skins/Ring_Finger_Father/Ring_Finger_Father_Animation_Copy09.webp",
    "w": 545,
@@ -165,7 +165,7 @@ export const SKINS: Record<string, SkinSet> = {
  },
  "middle": {
   "char": "outis",
-  "name": "Middle Finger Father",
+  "name": "Matthias",
   "idle": {
    "f": "skins/Middle_Finger_Father/Middle_Finger_Father_Animation_Copy10.webp",
    "w": 257,
@@ -225,7 +225,7 @@ export const SKINS: Record<string, SkinSet> = {
  },
  "index2": {
   "char": "yisang",
-  "name": "Index Father (Phase 2)",
+  "name": "Rien",
   "idle": {
    "f": "skins/Index_Father_Phase2/Index_Father_Phase2_Animation_Copy03.webp",
    "w": 125,
