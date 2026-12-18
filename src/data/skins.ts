@@ -1,11 +1,13 @@
 /** Skins animés (apparences Limbus). Généré à partir des GIF, recadrés sur le personnage : chemins, dimensions (px), durée (ms)
- *  et cx = position horizontale du perso (0–1) au début de l'animation, fy = hauteur de ses pieds (0–1, depuis le haut) : points d'ancrage. */
+ *  et cx = position horizontale du perso (0–1) au début de l'animation, sc = facteur d'échelle propre au clip (images exportées à une autre résolution), fy = hauteur de ses pieds (0–1, depuis le haut) : points d'ancrage. */
 import type { SkillDef } from '../engine/types';
 
-export interface SkinClip { f: string; w: number; h: number; ms: number; cx: number; fy: number }
+export interface SkinClip { f: string; w: number; h: number; ms: number; cx: number; fy: number; sc?: number }
 export interface SkinSet {
   char: string; name: string;
   idle: SkinClip; move: SkinClip; damaged: SkinClip; guard: SkinClip; evade: SkinClip;
+  /** Compétence (id) → animation (clé de `skills`), prioritaire sur la correspondance par emplacement. */
+  map?: Record<string, string>;
   /** Attente alternative quand l'unité est sous Sizzling Wound (si fournie). */
   idleBurn?: SkinClip;
   /** Échelle (px d'écran pour 1 px d'image, dans une case de 230 px). */
@@ -295,69 +297,63 @@ export const SKINS: Record<string, SkinSet> = {
  "index2": {
   "char": "yisang",
   "name": "Rien",
+  "k": 0.893,
   "idle": {
-   "f": "skins/Index_Father_Phase2/Index_Father_Phase2_Animation_Copy11.webp",
-   "w": 129,
-   "h": 233,
-   "ms": 780,
-   "cx": 0.643,
-   "fy": 0.957
-  },
-  "idleBurn": {
-   "f": "skins/Index_Father_Phase2/Index_Father_Phase2_Animation_Copy03.webp",
-   "w": 70,
-   "h": 223,
-   "ms": 30,
-   "cx": 0.5,
-   "fy": 1.0
+   "f": "skins/Index_Father/idle.webp",
+   "w": 116,
+   "h": 372,
+   "ms": 2680,
+   "cx": 0.504,
+   "fy": 1.0,
+   "sc": 0.605
   },
   "move": {
-   "f": "skins/Index_Father_Phase2/Index_Father_Phase2_Animation_Copy09.webp",
-   "w": 179,
-   "h": 169,
+   "f": "skins/Index_Father/move.webp",
+   "w": 180,
+   "h": 170,
    "ms": 30,
    "cx": 0.5,
-   "fy": 0.911
+   "fy": 0.906
   },
   "damaged": {
-   "f": "skins/Index_Father_Phase2/Index_Father_Phase2_Animation.webp",
+   "f": "skins/Index_Father/damaged.webp",
    "w": 191,
-   "h": 226,
+   "h": 225,
    "ms": 30,
    "cx": 0.5,
    "fy": 0.973
   },
-  "evade": {
-   "f": "skins/Index_Father_Phase2/Index_Father_Phase2_Animation_Copy05.webp",
-   "w": 125,
-   "h": 220,
-   "ms": 30,
-   "cx": 0.5,
-   "fy": 1.0
-  },
   "guard": {
-   "f": "skins/Index_Father_Phase2/Index_Father_Phase2_Animation_Copy07.webp",
-   "w": 202,
+   "f": "skins/Index_Father/guard.webp",
+   "w": 206,
    "h": 239,
    "ms": 30,
    "cx": 0.5,
    "fy": 1.0
   },
-  "k": 0.858,
+  "evade": {
+   "f": "skins/Index_Father/evade.webp",
+   "w": 125,
+   "h": 220,
+   "ms": 30,
+   "cx": 0.5,
+   "fy": 1.0,
+   "sc": 0.605
+  },
   "skills": {
    "s1": [
     {
-     "f": "skins/Index_Father_Phase2/Index_Father_Phase2_1.webp",
+     "f": "skins/Index_Father/s1.webp",
      "w": 447,
      "h": 381,
      "ms": 2130,
-     "cx": 0.53,
+     "cx": 0.529,
      "fy": 0.919
     }
    ],
    "s2": [
     {
-     "f": "skins/Index_Father_Phase2/Index_Father_Phase2_2.webp",
+     "f": "skins/Index_Father/s2.webp",
      "w": 380,
      "h": 282,
      "ms": 830,
@@ -367,24 +363,80 @@ export const SKINS: Record<string, SkinSet> = {
    ],
    "s3": [
     {
-     "f": "skins/Index_Father_Phase2/Index_Father_Phase2_3.webp",
+     "f": "skins/Index_Father/s3.webp",
      "w": 771,
      "h": 583,
      "ms": 1310,
      "cx": 0.581,
-     "fy": 0.866
+     "fy": 0.864
     }
    ],
    "s4": [
     {
-     "f": "skins/Index_Father_Phase2/Index_Father_Phase2_4.webp",
+     "f": "skins/Index_Father/s4.webp",
      "w": 566,
      "h": 395,
      "ms": 1230,
      "cx": 0.447,
      "fy": 0.992
     }
+   ],
+   "s5": [
+    {
+     "f": "skins/Index_Father/s5.webp",
+     "w": 511,
+     "h": 270,
+     "ms": 1090,
+     "cx": 0.451,
+     "fy": 0.859
+    }
+   ],
+   "s6": [
+    {
+     "f": "skins/Index_Father/s6.webp",
+     "w": 727,
+     "h": 270,
+     "ms": 1090,
+     "cx": 0.422,
+     "fy": 0.859
+    }
+   ],
+   "s7": [
+    {
+     "f": "skins/Index_Father/s7.webp",
+     "w": 413,
+     "h": 354,
+     "ms": 830,
+     "cx": 0.58,
+     "fy": 1.0
+    }
+   ],
+   "s8": [
+    {
+     "f": "skins/Index_Father/s8.webp",
+     "w": 666,
+     "h": 395,
+     "ms": 2050,
+     "cx": 0.514,
+     "fy": 0.886
+    }
+   ],
+   "s9": [
+    {
+     "f": "skins/Index_Father/s9.webp",
+     "w": 1247,
+     "h": 411,
+     "ms": 1310,
+     "cx": 0.584,
+     "fy": 0.8
+    }
    ]
+  },
+  "map": {
+   "yisang_s1": "s7",
+   "yisang_s2": "s4",
+   "yisang_s3": "s3",
+   "yisang_furioso": "s8"
   }
  },
  "pinky": {
@@ -618,6 +670,7 @@ export const SKIN_ITEMS: Record<string, string> = {
 export function skinSkillKey(set: SkinSet, charId: string, sk: SkillDef | undefined): string | null {
   if (!sk || sk.kind === 'evade') return null;
   const has = (k: string) => !!set.skills[k];
+  const forced = set.map?.[sk.id]; if (forced && has(forced)) return forced;
   if (charId === 'rodion') { // Disposal = anim. 3, Sezionatura di Elefante = anim. 4
     if (sk.id === 'rodion_disposal') return 's3';
     if (sk.id === 'rodion_s3') return 's4';
