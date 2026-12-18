@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { localSkinMap } from '../net/account';
 import { Bot } from '../ai/bot';
 import { GameCore } from '../net/core';
 import { Session, loadSaved } from '../net/session';
@@ -20,6 +21,7 @@ export interface Handle {
 export function startTraining(): Handle {
   const [ta, tb] = LoopbackTransport.pair();
   const core = new GameCore(0);
+  core.mySkins = localSkinMap();
   const session = new Session(core, ta);
   const bot = new Bot(tb, undefined, 700);
   const h: Handle = { mode: 'training', core, session, me: 0, peerPresent: true, close: () => { ta.close(); tb.close(); void bot; } };
@@ -42,6 +44,7 @@ export function clientId(): string {
 
 export function startOnline(code: string, role: PlayerId, transport: SupabaseTransport): Handle {
   const core = new GameCore(role);
+  core.mySkins = localSkinMap();
   const key = `limbus:game:${code}:${role}`;
   const session = new Session(core, transport, key);
   const restored = loadSaved(core, key);

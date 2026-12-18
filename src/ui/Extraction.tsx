@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { SKINS, SKIN_ITEMS } from '../data/skins';
 import { ALL_CHARACTERS } from '../data';
 import { extractItems, useAccount, useCatalog } from '../net/account';
 import type { Drop, ShopItem } from '../net/account';
@@ -17,6 +18,8 @@ const KIND_LABEL: Record<ShopItem['kind'], string> = { pfp: 'Image de profil', s
 export function ItemArt({ it, size = 64 }: { it: ShopItem; size?: number }) {
   if (it.kind === 'pfp') return <Avatar id={`item:${it.id}`} size={size} />;
   if (it.kind === 'deco') return <img className="deco-img" src={asset(`decos/${it.file}`)} alt="" draggable={false} loading="lazy" />;
+  const set = SKINS[SKIN_ITEMS[it.id]];
+  if (set) return <div className="item-skin" style={{ width: size, height: size }}><img src={asset(set.idle.f)} alt={set.name} draggable={false} style={{ height: Math.round(set.idle.h * size * 0.9 / Math.max(set.idle.h, set.idle.w * 0.9)) }} /></div>;
   const ch = ALL_CHARACTERS.find((c) => c.id === it.char_id);
   return <div className="skin-ph">{ch ? <Avatar id={`char:${ch.id}`} size={size} /> : '?'}<span>SKIN</span></div>;
 }
@@ -26,7 +29,7 @@ type Kind = ShopItem['kind'];
 const BANNERS: { kind: Kind; title: string; tag: string; sub: string; ranked: boolean }[] = [
   { kind: 'pfp', title: 'Images de profil', tag: 'BANNIÈRE 1', sub: 'Tous les portraits, au même taux', ranked: false },
   { kind: 'deco', title: 'Bannières de profil', tag: 'BANNIÈRE 2', sub: 'Décorations de ta carte de profil', ranked: true },
-  { kind: 'skin', title: 'Skins', tag: 'BANNIÈRE 3', sub: 'Bientôt disponible', ranked: true },
+  { kind: 'skin', title: 'Skins', tag: 'BANNIÈRE 3', sub: 'Skins animés Limbus', ranked: true },
 ];
 
 export function ExtractionScreen({ onBack }: { onBack: () => void }) {

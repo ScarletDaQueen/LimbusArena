@@ -1,4 +1,4 @@
-import { CountBadge, MarkedCtx, Portrait, asset, coinImg } from './sprites';
+import { CountBadge, MarkedCtx, SkinCtx, Portrait, asset, coinImg } from './sprites';
 import { SKILLFX } from '../data/skillfx';
 import { STAGES } from '../data/stages';
 import { useSettings } from './settings';
@@ -256,7 +256,7 @@ function PowerBadge({ base, steps, cp: cpIn }: { base: number; steps: number[]; 
 // ---------- Scène de combat (style Limbus) ----------
 interface ArenaFighter {
   u: Unit; def: ReturnType<typeof getChar>; skillId?: string; slot?: string; tag?: string; power?: number | string; pips?: number;
-  anim?: string; pose?: 'idle' | 'attack'; reveal?: boolean; dmg?: number; coinDelay?: number; cp?: number; base?: number; steps?: number[]; losePips?: number; fx?: { id: string; n: number; rate: number }; color?: string; count?: number; unb?: boolean[]; dmgKey?: number; idx?: boolean;
+  anim?: string; pose?: 'idle' | 'attack' | 'hurt'; reveal?: boolean; dmg?: number; coinDelay?: number; cp?: number; base?: number; steps?: number[]; losePips?: number; fx?: { id: string; n: number; rate: number }; color?: string; count?: number; unb?: boolean[]; dmgKey?: number; idx?: boolean;
   coins?: { head: boolean | null; unb?: boolean; done?: boolean; cur?: boolean }[];
 }
 const HpCtx = createContext<Record<string, number> | null>(null);
@@ -275,6 +275,7 @@ function FightHp({ u }: { u: Unit }) {
   );
 }
 function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1, tick = 0 }: { tv?: number; tick?: number; rate?: number; r2?: ArenaFighter | null; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
+  const skinCtx = useContext(SkinCtx);
   const one = (f: ArenaFighter | null, side: 'l' | 'r', extra = '') => {
     if (!f) return null;
     const mine = f.u.owner === me;
@@ -294,7 +295,7 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
         ))}
         {f.idx && <img className="idx-icon" src={asset('ui/index.png')} alt="Prescript" title="Prescript exécuté : cible désignée par l'Index" draggable={false} />}
         {shieldOf(f.u) > 0 && <div className="shield-fx" title="Shield"><b>🛡 {shieldOf(f.u)}</b></div>}
-        <Portrait key={f.fx ? 'fx' : `pt${f.dmgKey ?? 0}`} fx={f.fx ? { id: f.fx.id, ms: (f.fx.n * (DUR.coin ?? 700)) / f.fx.rate / spd } : null} def={f.def} unit={f.u} pose={f.pose ?? 'idle'} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
+        <Portrait key={f.fx ? 'fx' : skinCtx[`${f.u.owner}:${f.def.id}`] && f.pose === 'attack' ? `sk${f.skillId}` : `pt${f.dmgKey ?? 0}`} fx={f.fx ? { id: f.fx.id, ms: (f.fx.n * (DUR.coin ?? 700)) / f.fx.rate / spd } : null} def={f.def} unit={f.u} pose={f.pose ?? (f.anim?.startsWith('struck') || f.anim === 'rd-lost' ? 'hurt' : 'idle')} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
         <FightHp u={f.u} />
         {(
           <div className="foot">
@@ -686,9 +687,15 @@ export function BattleScreen({ h }: { h: Handle }) {
     return () => window.removeEventListener('resize', compute);
   }, [plan, rp, committed, battle.turn, live.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const skinMap = useMemo(() => {
+    const m: Record<string, string> = {};
+    for (const [c, k] of Object.entries(core.mySkins)) m[`${me}:${c}`] = k;
+    for (const [c, k] of Object.entries(core.peerSkins)) m[`${1 - me}:${c}`] = k;
+    return m;
+  }, [core, me, battle.turn]);
   const marked = useMemo(() => new Set(battle.units.filter((u) => u.alive && u.charId === 'yisang' && typeof u.flags['prescriptTarget'] === 'string' && u.flags['prescriptTarget']).map((u) => String(u.flags['prescriptTarget']))), [battle]);
   return (
-    <MarkedCtx.Provider value={marked}>
+    <SkinCtx.Provider value={skinMap}><MarkedCtx.Provider value={marked}>
     <div className="battle">
       <div className="topbar">
         <b>TOUR {shown.turn}</b>
@@ -789,7 +796,7 @@ export function BattleScreen({ h }: { h: Handle }) {
       {info && (() => { const [cid, uid] = info.split('|'); return <CharModal def={getChar(cid)} unit={uid ? live.find((x) => x.uid === uid) : undefined} onClose={() => setInfo(null)} />; })()}
       {core.phase === 'over' && !rp && <ResultScreen h={h} />}
     </div>
-    </MarkedCtx.Provider>
+    </MarkedCtx.Provider></SkinCtx.Provider>
   );
 }
 

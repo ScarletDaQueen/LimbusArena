@@ -1076,3 +1076,14 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 div.portrait.has-aura img.aura.aura{position:absolute;left:50%;bottom:-20%;height:100%;width:auto;max-width:none;transform:translateX(-50%);object-fit:fill;object-position:center;pointer-events:none;filter:none;mix-blend-mode:normal;z-index:2}
 div.portrait.has-aura img.aura.aura.back{z-index:0}
 .portrait.has-aura>img:not(.aura){position:relative;z-index:1}
+
+/* ---- Skins animés ---- */
+.portrait{--su:.33}.portrait.p-sm{--su:.16}.portrait.p-md{--su:.24}.portrait.p-lg{--su:.33}.portrait.p-xl{--su:.65}
+.hud-sprite.portrait{--su:.87}.fgt .portrait.sprite{--su:1}
+.portrait.has-skin{position:relative;overflow:visible}
+.portrait.has-skin .skin-img{position:absolute;left:50%;bottom:0;max-width:none;object-fit:initial;pointer-events:none;image-rendering:auto}
+.portrait.has-skin.bare{overflow:visible}
+.portrait.has-skin:not(.bare){overflow:hidden}
+.skin-ph video,.skin-art{max-width:100%}
+.item-skin{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.item-skin img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:none}

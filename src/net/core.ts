@@ -1,5 +1,6 @@
 import '../data';
 import { CHARACTER_IDS } from '../data';
+import { SKINS } from '../data/skins';
 import { createBattle, hashSeed, resolveTurn, validateActions } from '../engine';
 import type { Action, BattleEvent, BattleState, PlayerId } from '../engine';
 import { createDraft, draftBan, draftPick } from '../draft/draft';
@@ -15,8 +16,15 @@ import { randomHex, sha256 } from './sha256';
 //   - actions de combat par commit–reveal (impossible d'adapter son choix à celui de l'autre),
 //   - hash d'état à chaque tour pour détecter toute désynchronisation ou triche.
 // =====================================================================
+/** Ne garde que des skins connus et cohérents avec le personnage (donnée du pair = non fiable). */
+function cleanSkins(sk: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!sk || typeof sk !== 'object') return out;
+  for (const [c, k] of Object.entries(sk as Record<string, unknown>)) if (typeof k === 'string' && SKINS[k]?.char === c) out[c] = k;
+  return out;
+}
 export type Msg =
-  | { t: 'seedCommit'; h: string }
+  | { t: 'seedCommit'; h: string; sk?: Record<string, string> }
   | { t: 'seedReveal'; part: number; nonce: string }
   | { t: 'pick'; c: string }
   | { t: 'ban'; c: string }
@@ -55,6 +63,9 @@ export class GameCore {
   nextRecv: [number, number] = [0, 0];
   onChange: (() => void) | null = null;
 
+  /** Skins cosmétiques : les miens (annoncés au pair) et ceux du pair (jamais utilisés par les règles). */
+  mySkins: Record<string, string> = {};
+  peerSkins: Record<string, string> = {};
   private seedCommit: [string | null, string | null] = [null, null];
   private seedPart: [number | null, number | null] = [null, null];
   private myPart = 0;
@@ -107,7 +118,7 @@ export class GameCore {
     if (this.sent.length) return;
     this.myPart = (parseInt(randomHex(4), 16) >>> 0) || 1;
     this.myNonce = randomHex(8);
-    this.emit({ t: 'seedCommit', h: sha256(`${this.myPart}:${this.myNonce}`) });
+    this.emit({ t: 'seedCommit', h: sha256(`${this.myPart}:${this.myNonce}`), sk: this.mySkins });
   }
 
   pick(c: string): string | null {
@@ -167,6 +178,7 @@ export class GameCore {
       case 'seedCommit': {
         if (this.phase !== 'seed' || this.seedCommit[from] !== null) return this.fail('Engagement de graine invalide.');
         this.seedCommit[from] = msg.h;
+        if (from !== this.me) this.peerSkins = cleanSkins(msg.sk);
         break;
       }
       case 'seedReveal': {

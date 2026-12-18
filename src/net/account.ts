@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SKINS, SKIN_ITEMS } from '../data/skins';
 import { getSupabase, supabaseConfigured } from './supabaseTransport';
 import { USERNAME_RE } from '../data/profile';
 
@@ -204,4 +205,11 @@ export async function extractItems(n: 1 | 10, kind: 'pfp' | 'deco' | 'skin'): Pr
   const d = data as { status?: string; items?: Drop[]; refund?: number } | null;
   if (d?.status === 'ok' && Array.isArray(d.items)) return { items: d.items, refund: d.refund ?? 0 };
   return EXTRACT_MSG[String(d?.status)] ?? 'Erreur inattendue, réessaie.';
+}
+
+/** Skins équipés par le joueur local : persoId → clé de skin animé (cosmétique). */
+export function localSkinMap(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [c, item] of Object.entries(state.profile?.skins ?? {})) { const k = SKIN_ITEMS[item]; if (k && SKINS[k]?.char === c) out[c] = k; }
+  return out;
 }

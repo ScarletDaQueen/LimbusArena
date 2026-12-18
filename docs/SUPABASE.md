@@ -48,3 +48,8 @@ Migration `extraction_gacha` : colonnes `shop_items.rarity` (1–3) et `shop_ite
 - Taux : ★★★ 5 %, ★★ 25 %, ★ 70 %.
 - Ajouter un objet tirable : `insert into shop_items (id, kind, name, price, char_id, file, rarity, gacha) values (...)` avec `gacha = true` (image dans `public/avatars/` pour un pfp, `public/decos/` pour une bannière ; un skin sans fichier = placeholder).
 - Les anciens portraits `img:` déjà équipés restent affichés ; on ne peut plus en choisir de nouveaux (ils sont tirables sous forme d'objets `pfp_*`).
+
+## Skins animés (déc. 2026)
+Migration additive `add_animated_skins` : 6 lignes dans `shop_items` (kind `skin`, gacha=true) :
+`skin_thumb`→rodion, `skin_ring`→honglu, `skin_middle`→outis, `skin_index2`→yisang, `skin_pinky`→ryoshu, `skin_vergilius`→surtr.
+Aucune donnée existante modifiée. Les animations sont dans `public/skins/` (définies dans `src/data/skins.ts`).

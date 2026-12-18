@@ -1,8 +1,11 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { SKINS, skinSkillKey } from '../data/skins';
+import type { SkinClip } from '../data/skins';
 import { SKILLFX } from '../data/skillfx';
 import { aurasOf } from '../data/auras';
 import type { SkillFx } from '../data/skillfx';
 import type { CharacterDef, Unit } from '../engine/types';
+import { getChar } from '../engine';
 
 // =====================================================================
 //  SPRITES & VISUELS — fichiers dans /public/sprites/<perso>/<pose>.png
@@ -28,7 +31,9 @@ export const SPRITES: Record<string, string[]> = {
   subaru: ['idle', 'attack', 'defense', 'shamak', 'hand', 'beatrice_idle', 'beatrice_attack', 'beatrice_cast'],
 };
 
-export type Pose = 'idle' | 'attack' | 'defense' | 'special';
+export type Pose = 'idle' | 'attack' | 'defense' | 'special' | 'hurt';
+/** Skins actifs : clé « propriétaire:persoId » → clé de skin (cosmétique uniquement). */
+export const SkinCtx = createContext<Record<string, string>>({});
 
 /** Choisit le fichier de sprite selon l'état de l'unité (forme, ressources) et la compétence utilisée. */
 export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?: string | null, slot?: string): string | null {
@@ -120,20 +125,47 @@ export function SkillFxView({ id, ms, flip }: { id: string; ms: number; flip?: b
 export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size = 'md', className = '', bare, fx }: {
   def: CharacterDef; unit?: Unit | null; pose?: Pose; skillId?: string | null; slot?: string; flip?: boolean; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string; bare?: boolean; fx?: { id: string; ms: number } | null;
 }) {
-  const url = spriteUrl(def.id, pose, unit, skillId, slot);
+  const skins = useContext(SkinCtx);
+  const skinKey = unit ? skins[`${unit.owner}:${def.id}`] : undefined;
+  const skin = skinKey ? SKINS[skinKey] : undefined;
+  const url = skin ? null : spriteUrl(def.id, pose === 'hurt' ? 'idle' : pose, unit, skillId, slot);
   const marked = useContext(MarkedCtx);
   const auras = aurasOf(unit, marked);
   const lum = (() => { const h = def.color.replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; })();
   const base = lum < 0.25 ? '#6a6a7a' : def.color; // fond plus clair pour les sprites sombres (Roland)
   const style = { background: `linear-gradient(135deg, ${base}aa, #0c0c0f)` };
   return (
-    <div data-char={def.id} className={`portrait p-${size} ${url ? 'has-sprite' : ''} ${bare && url ? 'bare' : ''} ${fx ? 'has-fx' : ''} ${auras.length ? 'has-aura' : ''} ${className}`} style={style}>
+    <div data-char={def.id} className={`portrait p-${size} ${url || skin ? 'has-sprite' : ''} ${bare && (url || skin) ? 'bare' : ''} ${skin ? 'has-skin' : ''} ${fx ? 'has-fx' : ''} ${auras.length ? 'has-aura' : ''} ${className}`} style={style}>
       {auras.filter((a) => a.layer === 'back').map((a) => <img key={a.id} className="aura back" src={asset(a.file)} alt="" draggable={false} />)}
-      {fx && SKILLFX[fx.id] ? <SkillFxView id={fx.id} ms={fx.ms} flip={flip} /> : url ? <img src={url} alt={def.name} className={flip ? 'flip' : ''} draggable={false} /> : def.name[0]}
+      {skin ? <SkinView set={skin} charId={def.id} pose={pose} skillId={skillId} flip={flip} /> : fx && SKILLFX[fx.id] ? <SkillFxView id={fx.id} ms={fx.ms} flip={flip} /> : url ? <img src={url} alt={def.name} className={flip ? 'flip' : ''} draggable={false} /> : def.name[0]}
       {auras.filter((a) => a.layer === 'front').map((a) => <img key={a.id} className="aura front" src={asset(a.file)} alt="" draggable={false} />)}
     </div>
   );
 }
+
+/** Joue l'animation du skin selon la pose ; les compétences à plusieurs parties s'enchaînent. */
+function SkinView({ set, charId, pose, skillId, flip }: { set: (typeof SKINS)[string]; charId: string; pose: Pose; skillId?: string | null; flip?: boolean }) {
+  const sk = skillId ? getSkill(charId, skillId) : undefined;
+  let parts: SkinClip[] = [set.idle];
+  if (pose === 'attack') { const k = skinSkillKey(set, charId, sk); if (k && set.skills[k]) parts = set.skills[k]; }
+  else if (pose === 'hurt') parts = [set.damaged];
+  else if (pose === 'defense') parts = [sk?.kind === 'evade' ? set.evade : set.guard];
+  const sig = parts.map((c) => c.f).join('|');
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    setI(0);
+    if (parts.length < 2) return;
+    let k = 0; let t: ReturnType<typeof setTimeout>;
+    const next = () => { if (k >= parts.length - 1) return; t = setTimeout(() => { k++; setI(k); next(); }, parts[k].ms); };
+    next();
+    return () => clearTimeout(t);
+  }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
+  const c = parts[Math.min(i, parts.length - 1)];
+  const k = 190 / set.damaged.h;
+  return <img key={`${sig}${i}`} className="skin-img" src={asset(c.f)} alt="" draggable={false}
+    style={{ height: `calc(var(--su,1) * ${Math.round(c.h * k)}px)`, width: 'auto', transform: `translateX(-50%)${flip ? ' scaleX(-1)' : ''}` }} />;
+}
+function getSkill(charId: string, id: string) { return getChar(charId).skills.find((x) => x.id === id); }
 
 /** Pièce : Head = or, Tails = bronze, Unbreakable = rouge (les deux faces). */
 export function coinImg(face: 'heads' | 'tails' | 'unbreakable'): string { return asset(`coins/${face}.png`); }
