@@ -164,7 +164,7 @@ function SkinView({ set, charId, pose, skillId, flip, burn }: { set: (typeof SKI
   const f = !!flip !== (!!set.rev && pose === 'idle'); // « rev » : seule l'attente regarde à gauche (hors combat)
   const ax = f ? 1 - c.cx : c.cx; // point d'ancrage = position du perso au début de l'animation
   return <img key={`${sig}${i}`} className="skin-img" src={asset(c.f)} alt="" draggable={false}
-    style={{ height: `calc(var(--su,1) * ${Math.round(c.h * set.k)}px)`, width: 'auto', transform: `translateX(-${(ax * 100).toFixed(1)}%)${f ? ' scaleX(-1)' : ''}` }} />;
+    style={{ height: `calc(var(--su,1) * ${Math.round(c.h * set.k)}px)`, width: 'auto', bottom: `calc(var(--su,1) * ${-Math.round((1 - c.fy) * c.h * set.k)}px)`, transform: `translateX(-${(ax * 100).toFixed(1)}%)${f ? ' scaleX(-1)' : ''}` }} />;
 }
 function getSkill(charId: string, id: string) { return getChar(charId).skills.find((x) => x.id === id); }
 
