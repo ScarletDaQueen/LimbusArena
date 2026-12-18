@@ -45,7 +45,7 @@ export function RadioScreen({ onBack }: { onBack: () => void }) {
           <h3>{c.label}<small>{c.desc}</small></h3>
           <div className="radio-list">
             {c.id === 'battle' && <div className={`radio-item ${prefs[c.id] === RANDOM_TRACK ? 'on' : ''}`}><button className="radio-pick" onClick={() => setRadioChoice(c.id, RANDOM_TRACK, !!profile)}>{prefs[c.id] === RANDOM_TRACK ? '◉' : '○'} 🔀 Aléatoire (toutes les musiques de combat)</button></div>}
-            {TRACKS.filter((t) => c.id === 'battle' ? true : t.id === 'menu' || t.id === 'battle').map((t) => (
+            {TRACKS.filter((t) => c.id === 'battle' ? true : t.id === 'menu' || t.id === 'battle' || t.id === 'neutral').map((t) => (
               <div key={t.id} className={`radio-item ${prefs[c.id] === t.id ? 'on' : ''}`}>
                 <button className="radio-pick" onClick={() => setRadioChoice(c.id, t.id, !!profile)}>{prefs[c.id] === t.id ? '◉' : '○'} {t.name}</button>
                 <button className="lb-btn small" title="Écouter" onClick={() => { const n = playing === t.id ? null : t.id; setPlaying(n); previewTrack(n); }}>{playing === t.id ? '■' : '▶'}</button>

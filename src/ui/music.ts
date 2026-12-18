@@ -48,7 +48,7 @@ export function syncMusic(): void {
   const cur = currentTrack();
   TRACKS.forEach((t) => {
     const a = audio(t.id); if (!a) return;
-    if (cur === t.id && !isMuted()) void a.play().then(() => fadeTo(t.id, VOL * getVol('music'))).catch(() => undefined);
+    if (cur === t.id && !isMuted()) void a.play().then(() => fadeTo(t.id, VOL * (t.gain ?? 1) * getVol('music'))).catch(() => undefined);
     else fadeTo(t.id, 0, () => a.pause());
   });
 }
@@ -56,7 +56,7 @@ export function syncMusic(): void {
 export function setMusic(c: Category | null): void { if (c !== wanted && c === 'battle') roll(); wanted = c; syncMusic(); }
 /** Écoute d'une piste isolée depuis la Radio (aperçu). */
 export function previewTrack(id: string | null): void {
-  TRACKS.forEach((t) => { const a = audio(t.id); if (!a) return; if (t.id === id && !isMuted()) { void a.play().then(() => fadeTo(t.id, VOL * getVol('music'))).catch(() => undefined); } else if (t.id !== id) fadeTo(t.id, 0, () => a.pause()); });
+  TRACKS.forEach((t) => { const a = audio(t.id); if (!a) return; if (t.id === id && !isMuted()) { void a.play().then(() => fadeTo(t.id, VOL * (t.gain ?? 1) * getVol('music'))).catch(() => undefined); } else if (t.id !== id) fadeTo(t.id, 0, () => a.pause()); });
 }
 
 if (typeof window !== 'undefined') {

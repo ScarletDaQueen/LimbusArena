@@ -1,8 +1,9 @@
 /** Musiques disponibles pour la Radio. Pour en ajouter : déposer le mp3 dans public/sounds/ puis l'ajouter ici (et relancer le build). */
-export interface Track { id: string; name: string; file: string }
+export interface Track { id: string; name: string; file: string; /** Réglage de volume propre à la piste (1 = normal). */ gain?: number }
 export const TRACKS: Track[] = [
   { id: 'menu', name: 'Thème du menu', file: 'sounds/menu.mp3' },
   { id: 'battle', name: 'Lei Heng theme', file: 'sounds/battle.mp3' },
+  { id: 'neutral', name: 'Lobotomy Corporation – Neutral 01', file: 'sounds/ost/neutral.mp3', gain: 0.5 },
   { id: 'giratina', name: 'Pokémon Platinum – Battle Giratina (Symphonic Metal Cover)', file: 'sounds/ost/giratina.mp3' },
   { id: 'execution', name: 'Execution Clap – Kasane Teto', file: 'sounds/ost/execution.mp3' },
   { id: 'irisout', name: 'Kenshi Yonezu – IRIS OUT', file: 'sounds/ost/irisout.mp3' },
@@ -17,7 +18,7 @@ export const TRACKS: Track[] = [
 export const NO_TRACK = 'off';
 /** Choix « Aléatoire » : une piste du pool de combat est tirée au début de chaque combat. */
 export const RANDOM_TRACK = 'random';
-export const BATTLE_POOL = TRACKS.filter((t) => t.id !== 'menu').map((t) => t.id);
+export const BATTLE_POOL = TRACKS.filter((t) => t.id !== 'menu' && t.id !== 'neutral').map((t) => t.id);
 
 /** Les trois moments où la musique change. */
 export type Category = 'menu' | 'bans' | 'battle';
@@ -26,4 +27,4 @@ export const CATEGORIES: { id: Category; label: string; desc: string }[] = [
   { id: 'bans', label: 'Bans', desc: 'Sélection et bans des personnages' },
   { id: 'battle', label: 'Combat', desc: 'Pendant les combats' },
 ];
-export const DEFAULT_RADIO: Record<Category, string> = { menu: 'menu', bans: 'menu', battle: RANDOM_TRACK };
+export const DEFAULT_RADIO: Record<Category, string> = { menu: 'menu', bans: 'neutral', battle: RANDOM_TRACK };
