@@ -13,10 +13,13 @@ import { goku } from './characters/goku';
 import { surtr } from './characters/surtr';
 import { roland } from './characters/roland';
 import { ragna } from './characters/ragna';
+import { teto } from './characters/teto';
+import { miku } from './characters/miku';
+import { ironmouse } from './characters/ironmouse';
 import { applyBalance } from './balance';
 
 /** Pour ajouter un personnage : créer son fichier dans ./characters puis l'ajouter à cette liste. */
-export const ALL_CHARACTERS: CharacterDef[] = [sonic, rodion, yisang, honglu, outis, ryoshu, megumin, subaru, goku, surtr, roland, ragna];
+export const ALL_CHARACTERS: CharacterDef[] = [sonic, rodion, yisang, honglu, outis, ryoshu, megumin, subaru, goku, surtr, roland, ragna, teto, miku, ironmouse];
 applyBalance(ALL_CHARACTERS);
 ALL_CHARACTERS.forEach(registerCharacter);
 export { BALANCE, applyBalance } from './balance';

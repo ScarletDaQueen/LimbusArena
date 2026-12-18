@@ -1,7 +1,7 @@
 import type { CharacterDef } from '../engine/types';
 
 // =====================================================================
-//  ÉQUILIBRAGE CENTRALISÉ — un seul endroit pour ajuster la force relative des 12 personnages.
+//  ÉQUILIBRAGE CENTRALISÉ — un seul endroit pour ajuster la force relative des personnages.
 //  hp  : multiplicateur des PV de base du personnage.
 //  dmg : multiplicateur des dégâts infligés (appliqué après tous les autres bonus).
 //  Ces valeurs ont été réglées par simulation (npm run tune / npm run simulate).
@@ -20,6 +20,9 @@ export const BALANCE: Record<string, { hp: number; dmg: number }> = {
   surtr: { hp: 1.28, dmg: 1.62 },
   roland: { hp: 1.13, dmg: 1.26 },
   ragna: { hp: 1.31, dmg: 1.72 },
+  teto: { hp: 2.0, dmg: 3.0 },
+  miku: { hp: 2.0, dmg: 4.4 },
+  ironmouse: { hp: 2.6, dmg: 3.6 },
 };
 
 /** Buff global de PV (×2 pour tous, ×3 pour Yi Sang), appliqué en plus de BALANCE. */
