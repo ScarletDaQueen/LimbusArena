@@ -58,3 +58,4 @@ Aucune donnée existante modifiée. Les animations sont dans `public/skins/` (d�
 Ajout additif dans `shop_items` : `skin_miku_cooking`, `skin_miku_crazy`, `skin_miku_white` (rareté 1) et `skin_miku_bunny` (rareté 2), `gacha=true`. Rien d'existant modifié.
 
 Skin Teto : `skin_teto_synth` (Synth V Teto, rareté 2, gacha) — ajout additif.
+Skin Teto : `skin_teto_plush` (Teto Plush, rareté 1, gacha) — ajout additif.
