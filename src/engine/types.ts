@@ -214,6 +214,8 @@ export interface CharacterDef {
   hooks?: CharacterHooks;
   /** Sanity de départ (défaut 0). */
   startSp?: number;
+  /** Plancher de Sanity propre au personnage (défaut CONFIG.SP_MIN). */
+  spMin?: number;
   /** Multiplicateur global de dégâts infligés (équilibrage centralisé, voir src/data/balance.ts). */
   dmgMult?: number;
   /** Texte libre pour le panneau de détails. */

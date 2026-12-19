@@ -120,7 +120,7 @@ function doStagger(s: BattleState, u: Unit): void {
 function applySp(s: BattleState, u: Unit, delta: number, reason?: string): void {
   if (!delta) return;
   const before = u.sp;
-  u.sp = clampSp(u.sp + delta);
+  u.sp = Math.max(defOf(u).spMin ?? CONFIG.SP_MIN, clampSp(u.sp + delta));
   const real = u.sp - before;
   if (real !== 0) {
     pushEvent(s, 'sanity', `${nameOf(u)} ${real > 0 ? '+' : ''}${real} SP${reason ? ` (${reason})` : ''} → ${u.sp}`, { uid: u.uid, delta: real, sp: u.sp });
