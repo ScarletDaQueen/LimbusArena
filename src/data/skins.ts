@@ -437,7 +437,8 @@ export const SKINS: Record<string, SkinSet> = {
    "yisang_s2": "s4",
    "yisang_s3": "s3",
    "yisang_furioso": "s8"
-  }
+  },
+  "rev": true
  },
  "pinky": {
   "char": "ryoshu",
