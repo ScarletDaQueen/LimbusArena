@@ -1106,7 +1106,7 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .ex-peek-it{background:#0007;border:1px solid var(--br3);padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .ex-peek-it b{font-size:11px;line-height:1.15}.ex-peek-it small{color:#a99872;font-size:10px}
 .portrait[data-char=ironmouse] img{image-rendering:pixelated}
-.portrait[data-char=miku] img,img.skin-img.px{image-rendering:pixelated}
+.portrait[data-char=miku] img,.portrait[data-char=goku] img,img.skin-img.px{image-rendering:pixelated}
 .item-skin img.px{image-rendering:pixelated}
 .portrait[data-char=teto] img{image-rendering:pixelated}
 
