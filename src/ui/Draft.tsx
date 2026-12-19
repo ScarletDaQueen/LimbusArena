@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Portrait } from './sprites';
 import { getChar } from '../engine';
-import { PICK_ORDER, draftActor } from '../draft/draft';
+import { draftActor, pickOrder } from '../draft/draft';
+import { MODES } from '../draft/modes';
 import { CharModal } from './CharModal';
 import { playSfx } from './sfx';
 import type { Handle } from './handle';
@@ -25,7 +26,8 @@ export function CharCard({ id, onClick, state, delay = 0, onInfo }: { id: string
   );
 }
 
-function Dice({ rolls, tie, final }: { rolls: [number, number]; tie: boolean; final: boolean }) {
+function Dice({ rolls: rollsIn, tie, final }: { rolls: number[]; tie: boolean; final: boolean }) {
+  const rolls = rollsIn as [number, number];
   const [shown, setShown] = useState<[number, number] | null>(null);
   const [rolling, setRolling] = useState(true);
   useEffect(() => {
@@ -53,27 +55,30 @@ export function DraftScreen({ h }: { h: Handle }) {
   const [err, setErr] = useState<string | null>(null);
   const [diceDone, setDiceDone] = useState(false);
   const lastBans = useRef(0);
-  useEffect(() => { if (d && d.phase === 'ban') { setDiceDone(false); const t = setTimeout(() => setDiceDone(true), 2200 + (d.dice.length - 1) * 1700); return () => clearTimeout(t); } }, [d?.phase, d?.dice.length]);
+  useEffect(() => { if (d && d.phase === 'ban' && d.dice.length === 0) { setDiceDone(true); return; }
+    if (d && d.phase === 'ban') { setDiceDone(false); const t = setTimeout(() => setDiceDone(true), 2200 + (d.dice.length - 1) * 1700); return () => clearTimeout(t); } }, [d?.phase, d?.dice.length]);
   if (!d) return <div className="center-msg">Négociation de la graine aléatoire commune…</div>;
   const actor = draftActor(d);
   const myTurn = actor === me;
-  const opp = (1 - me) as 0 | 1;
+  const mode = MODES[d.mode];
+  const target = mode.banTarget(me);
+  const others = mode.teamOf.map((_, i) => i).filter((i) => i !== me);
   const act = (fn: () => string | null) => { const e = fn(); setErr(e); h.session.flush(); };
   lastBans.current = d.bans.length;
   const bannedSet = new Set(d.bans.map((b) => b.target));
   const lastDice = d.dice[d.dice.length - 1];
 
-  const slots = (p: 0 | 1) => (
-    <div className={`team-col ${p === me ? 'mine' : 'enemy'}`}>
-      <h3>{p === me ? 'Ton équipe' : 'Équipe adverse'} <span className="muted small">(Joueur {p + 1})</span></h3>
-      {[0, 1, 2].map((i) => {
+  const slots = (p: number) => (
+    <div key={p} className={`team-col ${p === me ? 'mine' : mode.teamOf[p] === mode.teamOf[me] ? 'ally' : 'enemy'}`}>
+      <h3>{p === me ? 'Ton équipe' : mode.players === 2 ? 'Équipe adverse' : mode.teamOf[p] === mode.teamOf[me] ? 'Allié' : 'Adversaire'} <span className="muted small">(Joueur {p + 1})</span></h3>
+      {Array.from({ length: mode.picks }, (_, i) => i).map((i) => {
         const id = d.picks[p][i];
         if (!id) return <div key={i} className="slot empty">?</div>;
         // Pick de l'adversaire PRIVÉ : caché tant que la phase de sélection n'est pas terminée.
         if (p !== me && d.phase === 'pick') return <div key={i} className="slot hidden"><span>🔒</span><small>Choix de l'adversaire (secret jusqu'aux bans)</small></div>;
         const banned = bannedSet.has(id);
-        const canBan = d.phase === 'ban' && diceDone && myTurn && p === opp && !banned;
-        return <CharCard key={id} id={id} state={banned ? 'banned' : p === me ? 'mine' : 'enemy'} onClick={canBan ? () => act(() => core.ban(id)) : undefined} onInfo={() => setInfo(id)} />;
+        const canBan = d.phase === 'ban' && diceDone && myTurn && p === target && !banned;
+        return <CharCard key={id} id={id} state={banned ? 'banned' : p === me || mode.teamOf[p] === mode.teamOf[me] ? 'mine' : 'enemy'} onClick={canBan ? () => act(() => core.ban(id)) : undefined} onInfo={() => setInfo(id)} />;
       })}
     </div>
   );
@@ -84,14 +89,14 @@ export function DraftScreen({ h }: { h: Handle }) {
         <div className="phase-steps">
           {(['pick', 'ban', 'done'] as const).map((ph, i) => <span key={ph} className={d.phase === ph || (ph === 'done' && d.phase !== 'pick' && d.phase !== 'ban') ? 'on' : ''}><b>{i + 1}</b>{ph === 'pick' ? 'Sélection' : ph === 'ban' ? 'Bannissement' : 'Équipes'}</span>)}
         </div>
-        <h2 className="phase-title">{d.phase === 'pick' ? `Sélection — manche ${Math.floor(d.step / 2) + 1}/3` : d.phase === 'ban' ? 'Bannissement' : 'Équipes finales'}</h2>
+        <h2 className="phase-title">{d.phase === 'pick' ? `Sélection — manche ${Math.min(mode.picks, Math.floor(d.step / mode.players) + 1)}/${mode.picks}` : d.phase === 'ban' ? 'Bannissement' : 'Équipes finales'}</h2>
         <div className="muted small">
-          {d.phase === 'pick' && (myTurn ? 'À toi de choisir un personnage parmi les 3 proposés.' : `Le Joueur ${(actor ?? 0) + 1} choisit… (ordre : ${PICK_ORDER.map((x) => 'J' + (x + 1)).join(' → ')})`)}
-          {d.phase === 'ban' && (diceDone ? (myTurn ? 'Bannis un personnage de l’équipe ADVERSE (clique dessus).' : `Le Joueur ${(actor ?? 0) + 1} bannit…`) : 'Lancer des D20 pour déterminer qui bannit en premier…')}
+          {d.phase === 'pick' && (myTurn ? 'À toi de choisir un personnage parmi les 3 proposés.' : `Le Joueur ${(actor ?? 0) + 1} choisit… (ordre : ${pickOrder(mode).slice(0, mode.players).map((x) => 'J' + (x + 1)).join(' → ')}, en boucle)`)}
+          {d.phase === 'ban' && (diceDone ? (myTurn ? (mode.players === 2 ? 'Bannis un personnage de l’équipe ADVERSE (clique dessus).' : `Bannis un personnage du Joueur ${target + 1} (clique dessus).`) : `Le Joueur ${(actor ?? 0) + 1} bannit…`) : 'Lancer des D20 pour déterminer qui bannit en premier…')}
         </div>
         {err && <div className="error">{err}</div>}
       </div>
-      <div className="draft-main">
+      <div className={`draft-main ${mode.players > 2 ? 'multi' : ''}`}>
         {slots(me)}
         <div className="draft-center"><div className="vs-mark"><span>VS</span></div>
           {d.phase === 'pick' && (
@@ -104,6 +109,7 @@ export function DraftScreen({ h }: { h: Handle }) {
               </div>
             </>
           )}
+          {d.phase === 'ban' && !lastDice && <div className="ban-order">{d.bans.map((b, i) => <div key={i}>Ban {i + 1} : J{b.by + 1} → <b>{getChar(b.target).name}</b></div>)}</div>}
           {d.phase === 'ban' && lastDice && (
             <>
               <h3>Jets de D20</h3>
@@ -117,7 +123,7 @@ export function DraftScreen({ h }: { h: Handle }) {
             {d.offerHistory.filter((o) => o.picked && (o.player === me || d.phase !== 'pick')).map((o, i) => <div key={i}>J{o.player + 1} : {o.offers.map((x) => getChar(x).name).join(' / ')} → <b>{getChar(o.picked!).name}</b></div>)}
           </div>
         </div>
-        {slots(opp)}
+        {mode.players === 2 ? slots(others[0]) : <div className="others-col">{others.map((p) => slots(p))}</div>}
       </div>
       {info && <CharModal def={getChar(info)} onClose={() => setInfo(null)} />}
     </div>
@@ -128,20 +134,24 @@ export function TeamsReveal({ h, onStart }: { h: Handle; onStart: () => void }) 
   const d = h.core.draft!;
   const { me } = h;
   const [info, setInfo] = useState<string | null>(null);
-  const opp = (1 - me) as 0 | 1;
+  const mode = MODES[d.mode];
+  const order = [me, ...mode.teamOf.map((_, i) => i).filter((i) => i !== me)];
   return (
     <div className="draft reveal">
       <h2>ÉQUIPES FINALES</h2>
       <div className="reveal-teams">
-        {[me, opp].map((p) => (
-          <div key={p} className={`team-col ${p === me ? 'mine' : 'enemy'}`}>
-            <h3>{p === me ? 'Ton équipe' : 'Adversaire'}</h3>
-            {d.picks[p].map((id, i) => <CharCard key={id} id={id} delay={i * 250} state={d.teams![p].includes(id) ? (p === me ? 'mine' : 'enemy') : 'banned'} onInfo={() => setInfo(id)} />)}
+        {order.map((p) => {
+          const ally = p === me || mode.teamOf[p] === mode.teamOf[me];
+          return (
+          <div key={p} className={`team-col ${ally ? 'mine' : 'enemy'}`}>
+            <h3>{p === me ? 'Ton équipe' : mode.players === 2 ? 'Adversaire' : `${ally ? 'Allié' : 'Adversaire'} (J${p + 1})`}</h3>
+            {d.picks[p].map((id, i) => <CharCard key={id} id={id} delay={i * 250} state={d.teams![p].includes(id) ? (ally ? 'mine' : 'enemy') : 'banned'} onInfo={() => setInfo(id)} />)}
           </div>
-        ))}
+          );
+        })}
       </div>
       <div className="ban-order">{d.bans.map((b, i) => <span key={i}>Ban {i + 1} : J{b.by + 1} → <b>{getChar(b.target).name}</b>&nbsp;&nbsp;</span>)}</div>
-      <button className="btn big" onClick={onStart}>⚔ COMMENCER LE COMBAT 2 contre 2</button>
+      <button className="btn big" onClick={onStart}>⚔ COMMENCER LE COMBAT</button>
       {info && <CharModal def={getChar(info)} onClose={() => setInfo(null)} />}
     </div>
   );

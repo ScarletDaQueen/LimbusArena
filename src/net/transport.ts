@@ -7,13 +7,15 @@ export interface Transport {
   onPeerJoin(cb: () => void): void;
   onPeerLeave(cb: () => void): void;
   onSyncRequest(cb: (have: number) => void): void;
-  requestSync(have: number): void;
+  /** Demande au joueur `peer` de renvoyer ses messages à partir du n° `have`. */
+  requestSync(peer: number, have: number): void;
   close(): void;
 }
 
-/** Transport en mémoire (entraînement contre le bot, et tests de synchronisation). */
+/** Transport en mémoire (entraînement contre le bot, et tests de synchronisation). Maillage complet : N joueurs possibles. */
 export class LoopbackTransport implements Transport {
-  peer: LoopbackTransport | null = null;
+  peers = new Map<number, LoopbackTransport>();
+  role = 0;
   private cb: ((e: Envelope) => void) | null = null;
   private sync: ((n: number) => void) | null = null;
   private join: (() => void) | null = null;
@@ -23,30 +25,35 @@ export class LoopbackTransport implements Transport {
   /** Simule une coupure : les messages sont perdus. */
   offline = false;
 
+  static mesh(n: number): LoopbackTransport[] {
+    const ts = Array.from({ length: n }, (_, i) => { const t = new LoopbackTransport(); t.role = i; return t; });
+    for (const a of ts) for (const b of ts) if (a !== b) a.peers.set(b.role, b);
+    return ts;
+  }
   static pair(): [LoopbackTransport, LoopbackTransport] {
-    const a = new LoopbackTransport();
-    const b = new LoopbackTransport();
-    a.peer = b;
-    b.peer = a;
+    const [a, b] = LoopbackTransport.mesh(2);
     return [a, b];
   }
+  /** Premier pair (compat. tests 1v1). */
+  get peer(): LoopbackTransport | null { return this.peers.values().next().value ?? null; }
   send(env: Envelope): void {
-    const p = this.peer;
-    if (!p || this.offline || p.offline) return;
-    const run = () => p.cb?.(structuredClone(env));
-    if (this.delay) setTimeout(run, this.delay);
-    else queueMicrotask(run);
+    for (const p of this.peers.values()) {
+      if (this.offline || p.offline) continue;
+      const run = () => p.cb?.(structuredClone(env));
+      if (this.delay) setTimeout(run, this.delay);
+      else queueMicrotask(run);
+    }
   }
   onMessage(cb: (e: Envelope) => void): void { this.cb = cb; }
   onPeerJoin(cb: () => void): void { this.join = cb; }
   onPeerLeave(cb: () => void): void { this.leave = cb; }
   onSyncRequest(cb: (n: number) => void): void { this.sync = cb; }
-  requestSync(have: number): void {
-    const p = this.peer;
+  requestSync(peer: number, have: number): void {
+    const p = this.peers.get(peer);
     if (p && !this.offline && !p.offline) queueMicrotask(() => p.sync?.(have));
   }
   /** Déclenche manuellement les événements de présence (tests). */
   firePeerJoin(): void { this.join?.(); }
   firePeerLeave(): void { this.leave?.(); }
-  close(): void { this.peer = null; }
+  close(): void { this.peers.clear(); }
 }

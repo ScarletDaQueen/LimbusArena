@@ -21,7 +21,7 @@ export class Session {
     transport.onSyncRequest((have) => this.sendSince(have));
     transport.onPeerJoin(() => {
       // Le pair (re)vient : on lui demande ce qui nous manque et on lui renvoie notre historique.
-      transport.requestSync(this.core.nextRecv[(1 - this.core.me) as 0 | 1]);
+      for (let p = 0; p < this.core.n; p++) if (p !== this.core.me) transport.requestSync(p, this.core.nextRecv[p]);
     });
     core.onChange = () => {
       this.flush();
@@ -31,7 +31,7 @@ export class Session {
 
   private handle(env: Envelope): void {
     const r = this.core.receive(env);
-    if (r === 'gap') this.transport.requestSync(this.core.nextRecv[env.from]);
+    if (r === 'gap') this.transport.requestSync(env.from, this.core.nextRecv[env.from]);
     this.flush();
     this.listeners.forEach((f) => f());
   }

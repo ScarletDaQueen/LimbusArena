@@ -227,7 +227,7 @@ const s12: SkillDef = {
   conditionText: 'Non sélectionnable. Nécessite un allié House of Spiders vivant.',
   available: () => false,
   onUse(c, sk) {
-    if (c.target && c.target.owner === c.self.owner) {
+    if (c.target && c.target.team === c.self.team) {
       // Aucun dégât « normal » : les dégâts sont fixes (voir onHit).
       sk.base = -99;
       sk.coins[0].power = 0;
@@ -238,7 +238,7 @@ const s12: SkillDef = {
       headText: 'Allié HoS : dégâts fixes, +SP, +20 Dihui, +1 Entanglement, Entangled Life.',
       onHit(c) {
         const t = c.target;
-        if (!t || t.owner !== c.self.owner) return;
+        if (!t || t.team !== c.self.team) return;
         const dmg = Math.round(t.maxHp * T.tianshaAllyPct);
         c.damageFixed(t, dmg, c.self, 'Tiansha', { type: 'slash' });
         c.changeSp(c.self, T.tianshaSp, 'Tiansha');
@@ -370,7 +370,7 @@ export const ryoshu: CharacterDef = {
   hooks: {
     onBattleStart(c) {
       const u = c.self;
-      const n = c.state.units.filter((x) => x.owner === u.owner && (x.uid === u.uid || isHos(x))).length;
+      const n = c.state.units.filter((x) => x.team === u.team && (x.uid === u.uid || isHos(x))).length;
       u.flags['entCap'] = Math.min(6, T.entCapBase + Math.floor(n / T.entCapPerHos));
       u.flags['echoRaises'] = 0;
     },
@@ -452,7 +452,7 @@ export const ryoshu: CharacterDef = {
     },
     onAnyDeath(c, dead) {
       const u = c.self;
-      if (dead.owner !== u.owner || dead.uid === u.uid || !isHos(dead)) return;
+      if (dead.team !== u.team || dead.uid === u.uid || !isHos(dead)) return;
       addEnt(c, 1);
       c.addRes(u, 'severance', 1);
       u.flags[dead.charId] = true;

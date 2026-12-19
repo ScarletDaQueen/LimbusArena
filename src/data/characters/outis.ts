@@ -298,7 +298,7 @@ export const outis: CharacterDef = {
       if (!c.self.flags['firstStagger']) { c.self.flags['firstStagger'] = true; c.self.flags['recover'] = true; }
     },
     onKill(c, victim) {
-      if (victim.owner === c.self.owner && victim.charId === 'outis') return;
+      if (victim.team === c.self.team && victim.charId === 'outis') return;
     },
     onTurnEnd(c) {
       const u = c.self;

@@ -8,7 +8,8 @@ export type Sin = 'wrath' | 'lust' | 'sloth' | 'gluttony' | 'gloom' | 'pride' | 
 export const SINS: Sin[] = ['wrath', 'lust', 'sloth', 'gluttony', 'gloom', 'pride', 'envy'];
 export type DamageType = 'slash' | 'pierce' | 'blunt';
 export const DAMAGE_TYPES: DamageType[] = ['slash', 'pierce', 'blunt'];
-export type PlayerId = 0 | 1;
+/** Index de joueur (0..N-1). */
+export type PlayerId = number;
 
 /** Multiplicateurs de résistance (Fatal x2, Weak x1.5, Normal x1, Endure x0.5, Ineffective x0.25) */
 export const RES = { fatal: 2, weak: 1.5, normal: 1, endure: 0.5, ineffective: 0.25 } as const;
@@ -227,6 +228,8 @@ export interface Unit {
   uid: string;
   charId: string;
   owner: PlayerId;
+  /** Équipe (alliés = même équipe). En chacun-pour-soi, équipe = joueur. */
+  team: number;
   slot: number;
   hp: number;
   maxHp: number;
@@ -301,8 +304,12 @@ export interface BattleState {
   turn: number;
   rng: number;
   units: Unit[];
-  teams: [TeamState, TeamState];
-  winner: PlayerId | 'draw' | null;
+  /** Résonance par équipe. */
+  teams: TeamState[];
+  /** teamOf[joueur] = équipe. */
+  teamOf: number[];
+  /** Équipe gagnante (= joueur en chacun-pour-soi). */
+  winner: number | 'draw' | null;
   /** Événements du DERNIER tour résolu (pour l'animation). */
   events: BattleEvent[];
   /** Historique complet (textes). */

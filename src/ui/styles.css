@@ -1109,3 +1109,24 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .portrait[data-char=miku] img,img.skin-img.px{image-rendering:pixelated}
 .item-skin img.px{image-rendering:pixelated}
 .portrait[data-char=teto] img{image-rendering:pixelated}
+
+/* ---- Modes multijoueurs : draft ---- */
+.draft-main.multi{flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:12px}
+.draft-main.multi .others-col{display:flex;flex-wrap:wrap;gap:12px;flex:1 1 360px;justify-content:center}
+.draft-main.multi .team-col{flex:1 1 200px;min-width:200px}
+.draft-main.multi .team-col.ally h3{color:#7fd6a0}
+.draft-main.multi .char-card{transform:scale(.88);transform-origin:top center;margin-bottom:-6px}
+.reveal-teams{flex-wrap:wrap;gap:14px}
+
+/* ---- Choix du mode (création de salon) ---- */
+.mode-pick{max-width:520px;width:92vw;display:flex;flex-direction:column;gap:12px;padding:18px}
+.mode-pick h2{margin:0;text-align:center}
+.mode-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode-btn{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px;border:1px solid #5a4a2a;background:rgba(20,14,6,.85);color:#f0e6c8;cursor:pointer;border-radius:6px}
+.mode-btn:hover{border-color:#e6c229;background:rgba(60,44,10,.9)}
+.mode-btn b{font-size:1.4rem;color:#e6c229;letter-spacing:.05em}
+.mode-btn span{font-size:.8rem;opacity:.85}
+.mode-btn small{opacity:.6}
+@media (max-width:480px){.mode-list{grid-template-columns:1fr}}
+.hud-side{zoom:var(--hz,1)}
+.hud-side .hud-unit{flex-shrink:0}

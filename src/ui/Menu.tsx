@@ -7,6 +7,8 @@ import { loadMails, syncEnk, useAccount } from '../net/account';
 import { Avatar } from './Profile';
 import { asset, spriteUrl } from './sprites';
 import type { View } from './Screens';
+import { MODES, MODE_LIST } from '../draft/modes';
+import type { ModeId } from '../draft/modes';
 
 /** Enkephalin affiché : solde du serveur + temps écoulé (+1 / 5 min, plafonné au maximum, même hors ligne). Se met à jour chaque seconde. */
 export function useEnkInfo(): EnkInfo | null {
@@ -96,31 +98,38 @@ function Plate({ onNav }: { onNav: (v: View) => void }) {
   );
 }
 
-/** Labo de test (réservé au compte ScarletDaQueen, hors ligne contre l'IA) : choisir librement les persos des deux camps. */
-function TestLab({ start }: { start: (t: [string[], string[]]) => void }) {
+/** Labo de test (réservé au compte ScarletDaQueen, hors ligne contre l'IA) : choisir librement les persos de chaque joueur, dans tous les modes. */
+const LAB_DEFAULT = ['sonic', 'rodion', 'yisang', 'honglu', 'outis', 'ryoshu', 'megumin', 'subaru'];
+function TestLab({ start }: { start: (t: string[][], mode: ModeId) => void }) {
   const [open, setOpen] = useState(false);
-  const [sel, setSel] = useState<string[]>(['sonic', 'rodion', 'yisang', 'honglu']);
+  const [mode, setMode] = useState<ModeId>('1v1');
+  const [sel, setSel] = useState<string[]>(LAB_DEFAULT);
+  const m = MODES[mode];
+  const cpp = mode === '2v2' ? 1 : 2;
   const set = (i: number, v: string) => setSel((x) => x.map((y, k) => (k === i ? v : y)));
   const pick = (i: number, label: string) => (
-    <label className="lab-sel">{label}<select value={sel[i]} onChange={(e) => set(i, e.target.value)}>{ALL_CHARACTERS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+    <label key={i} className="lab-sel">{label}<select value={sel[i]} onChange={(e) => set(i, e.target.value)}>{ALL_CHARACTERS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
   );
-  if (!open) return <button className="lbm-card" onClick={() => setOpen(true)}><small>RÉSERVÉ — TEST</small><b>Labo de test</b><span>n’importe quel perso</span></button>;
+  if (!open) return <button className="lbm-card" onClick={() => setOpen(true)}><small>RÉSERVÉ — TEST</small><b>Labo de test</b><span>n’importe quel perso, tous les modes</span></button>;
+  const slots = Array.from({ length: m.players * cpp }, (_, i) => i);
   return (
     <div className="lbm-card lab">
       <small>LABO DE TEST · HORS LIGNE</small>
-      <div className="lab-grid">{pick(0, 'Moi 1')}{pick(1, 'Moi 2')}{pick(2, 'IA 1')}{pick(3, 'IA 2')}</div>
-      <div className="join-row"><button className="lb-btn" onClick={() => start([[sel[0], sel[1]], [sel[2], sel[3]]])}>Lancer le combat</button><button className="lb-btn" onClick={() => setOpen(false)}>Fermer</button></div>
+      <label className="lab-sel">Mode<select value={mode} onChange={(e) => setMode(e.target.value as ModeId)}>{MODE_LIST.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
+      <div className="lab-grid">{slots.map((i) => pick(i, `${Math.floor(i / cpp) === 0 ? 'Moi' : 'IA ' + Math.floor(i / cpp)} ${cpp > 1 ? (i % cpp) + 1 : ''}`))}</div>
+      <div className="join-row"><button className="lb-btn" onClick={() => start(Array.from({ length: m.players }, (_, p) => slots.slice(p * cpp, p * cpp + cpp).map((i) => sel[i])), mode)}>Lancer le combat</button><button className="lb-btn" onClick={() => setOpen(false)}>Fermer</button></div>
     </div>
   );
 }
 
 export interface MenuProps {
-  onNav: (v: View) => void; training: () => void; lab: (t: [string[], string[]]) => void; create: () => void; join: (c: string) => void;
+  onNav: (v: View) => void; training: () => void; lab: (t: string[][], mode: ModeId) => void; create: (mode: ModeId) => void; join: (c: string) => void;
   code: string; setCode: (c: string) => void; cfg: boolean; busy: boolean; err: string | null;
-  last: { code: string; role: 0 | 1 } | null; resume: () => void; newer: string | null;
+  last: { code: string; role: number; mode?: ModeId } | null; resume: () => void; newer: string | null;
 }
 export function MainMenu(P: MenuProps) {
   const { profile: p } = useAccount();
+  const [pick, setPick] = useState(false);
   const mails = useMailBadge();
   useEffect(() => { if (p) void syncEnk(); }, [p?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -137,7 +146,7 @@ export function MainMenu(P: MenuProps) {
             </div>
             {p?.username === 'ScarletDaQueen' && <TestLab start={P.lab} />}
             <button className="lbm-card hero" onClick={P.training}><small>HORS LIGNE</small><b>Entraînement</b><span>contre l’IA</span></button>
-            <button className="lbm-card" disabled={!P.cfg || P.busy} onClick={P.create}><small>EN LIGNE</small><b>Créer un salon</b></button>
+            <button className="lbm-card" disabled={!P.cfg || P.busy} onClick={() => setPick(true)}><small>EN LIGNE</small><b>Créer un salon</b></button>
             <div className="lbm-card join">
               <small>EN LIGNE</small>
               <div className="join-row">
@@ -162,6 +171,21 @@ export function MainMenu(P: MenuProps) {
           </nav>
         </div>
       </div>
+      {pick && (
+        <div className="modal-back" onClick={() => setPick(false)}>
+          <div className="modal mode-pick" onClick={(e) => e.stopPropagation()}>
+            <h2>Mode de jeu</h2>
+            <div className="mode-list">
+              {MODE_LIST.map((m) => (
+                <button key={m.id} className="mode-btn" onClick={() => { setPick(false); P.create(m.id); }}>
+                  <b>{m.label}</b><span>{m.desc}</span><small>{m.players} joueurs</small>
+                </button>
+              ))}
+            </div>
+            <button className="lb-btn" onClick={() => setPick(false)}>Annuler</button>
+          </div>
+        </div>
+      )}
       <p className="lbm-foot">build {typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'} · 12 personnages · draft + bans · combat 2v2 à coins, clashes et Sanity</p>
     </div>
   );

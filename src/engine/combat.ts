@@ -19,8 +19,8 @@ export const unitById = (s: BattleState, uid: string): Unit => {
   if (!u) throw new Error(`Unité inconnue ${uid}`);
   return u;
 };
-export const enemiesOf = (s: BattleState, u: Unit): Unit[] => s.units.filter((x) => x.owner !== u.owner && x.alive);
-export const alliesOf = (s: BattleState, u: Unit): Unit[] => s.units.filter((x) => x.owner === u.owner && x.alive);
+export const enemiesOf = (s: BattleState, u: Unit): Unit[] => s.units.filter((x) => x.team !== u.team && x.alive);
+export const alliesOf = (s: BattleState, u: Unit): Unit[] => s.units.filter((x) => x.team === u.team && x.alive);
 
 export function pushEvent(s: BattleState, kind: EventKind, text: string, data?: Record<string, unknown>): void {
   const e: BattleEvent = { kind, text, data };
@@ -140,11 +140,11 @@ export function checkDeath(s: BattleState, u: Unit, source: Unit | null): void {
   u.alive = false;
   u.staggered = false;
   pushEvent(s, 'death', `${nameOf(u)} est éliminé !`, { uid: u.uid });
-  if (source && source.alive && source.owner !== u.owner) {
+  if (source && source.alive && source.team !== u.team) {
     applySp(s, source, CONFIG.SP_EVENTS.killEnemy, 'élimination');
   }
   for (const a of s.units) {
-    if (a.alive && a.owner === u.owner) applySp(s, a, CONFIG.SP_EVENTS.allyDeath, 'allié éliminé');
+    if (a.alive && a.team === u.team) applySp(s, a, CONFIG.SP_EVENTS.allyDeath, 'allié éliminé');
   }
   for (const x of s.units) {
     if (!x.alive && x.uid !== u.uid) continue;
@@ -260,7 +260,7 @@ export function buildRuntime(s: BattleState, u: Unit, def: SkillDef, target: Uni
 
 /** Résonance : chaîne de même affinité (par équipe, persistante). */
 function registerUse(s: BattleState, u: Unit, rt: SkillRuntime): void {
-  const team = s.teams[u.owner];
+  const team = s.teams[u.team];
   const sin = rt.def.sin;
   team.sinCount[sin] = (team.sinCount[sin] ?? 0) + 1;
   if (team.chainSin === sin) team.chainLen += 1;

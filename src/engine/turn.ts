@@ -19,15 +19,16 @@ const emptySinCount = (): Record<(typeof SINS)[number], number> =>
 /** Toute esquive (kind 'evade') fonctionne comme Precognition : sa pièce est relancée contre chaque pièce adverse. */
 const isDodge = (d: { dodge?: boolean; kind: string }): boolean => !!d.dodge || d.kind === 'evade';
 
-export function createBattle(teams: [string[], string[]], seed: number): BattleState {
+export function createBattle(teams: string[][], seed: number, teamOfIn?: number[]): BattleState {
   const units: Unit[] = [];
-  ([0, 1] as PlayerId[]).forEach((owner) => {
-    teams[owner].forEach((charId, slot) => {
+  const teamOf = teamOfIn ?? teams.map((_, i) => i);
+  teams.forEach((chars, owner) => {
+    chars.forEach((charId, slot) => {
       const d = defOfId(charId);
       const res: Record<string, number> = {};
       for (const r of d.resources) res[r.key] = r.initial;
       units.push({
-        uid: `p${owner}-${slot}`, charId, owner, slot, hp: d.hp, maxHp: d.hp, sp: d.startSp ?? 0, alive: true,
+        uid: `p${owner}-${slot}`, charId, owner, team: teamOf[owner], slot, hp: d.hp, maxHp: d.hp, sp: d.startSp ?? 0, alive: true,
         staggered: false, staggerLeft: 0, staggerBroken: [], thresholdBonus: 0, statuses: {}, pending: {}, res,
         flags: {}, speed: 0, deck: [], hand: [], lastSkill: null, usedThisTurn: false, invulnerable: false,
         stats: { dealt: 0, taken: 0, clashWon: 0, clashLost: 0 },
@@ -36,10 +37,8 @@ export function createBattle(teams: [string[], string[]], seed: number): BattleS
   });
   const s: BattleState = {
     turn: 0, rng: seed >>> 0, units, winner: null, events: [], history: [],
-    teams: [
-      { chainSin: null, chainLen: 0, sinCount: emptySinCount() },
-      { chainSin: null, chainLen: 0, sinCount: emptySinCount() },
-    ],
+    teams: [...new Set(teamOf)].map(() => ({ chainSin: null, chainLen: 0, sinCount: emptySinCount() })),
+    teamOf,
   };
   for (const u of units) defOf(u).hooks?.onBattleStart?.(makeCtx(s, u));
   startTurn(s);
@@ -127,7 +126,7 @@ export function validateAction(s: BattleState, player: PlayerId, a: Action): str
   if (!sk) return "Compétence indisponible.";
   if (sk.target === 'single') {
     const t = s.units.find((x) => x.uid === a.target);
-    if (!t || !t.alive || t.owner === player) return 'Cible invalide.';
+    if (!t || !t.alive || t.team === u.team) return 'Cible invalide.';
   }
   return null;
 }
@@ -169,7 +168,7 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
     const u = s.units.find((x) => x.uid === a.unit);
     if (u && canAct(u)) plans.set(a.unit, a);
   }
-  for (const p of ([0, 1] as PlayerId[])) {
+  for (const p of s.teamOf.map((_, i) => i)) {
     for (const a of fillMissing(s, p, [...plans.values()].filter((x) => unitById(s, x.unit).owner === p))) {
       if (!plans.has(a.unit)) plans.set(a.unit, a);
     }
@@ -195,17 +194,17 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
     }
   }
 
-  const aliveTeams = () => ([0, 1] as PlayerId[]).map((p) => s.units.some((u) => u.owner === p && u.alive));
+  const teamsAlive = () => new Set(s.units.filter((u) => u.alive).map((u) => u.team)).size;
 
   for (const u of order) {
-    if (!aliveTeams()[0] || !aliveTeams()[1]) break;
+    if (teamsAlive() < 2) break;
     runUnit(u.uid);
   }
 
   function resolveTarget(u: Unit, plan: Action, targetKind: 'single' | 'all' | 'self'): Unit | null {
     if (targetKind === 'self') return null;
     let t = plan.target ? s.units.find((x) => x.uid === plan.target) ?? null : null;
-    if (!t || !t.alive || t.owner === u.owner) t = enemiesOf(s, u)[0] ?? null;
+    if (!t || !t.alive || t.team === u.team) t = enemiesOf(s, u)[0] ?? null;
     if (targetKind === 'single' && t) {
       // Aggro : redirige les attaques à cible unique.
       const agg = enemiesOf(s, u).find((e) => (e.statuses['aggro']?.potency ?? 0) > 0);
@@ -318,13 +317,22 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
 // ---------------------------------------------------------------------
 //  Fin de tour
 // ---------------------------------------------------------------------
+/** Élimine toutes les unités d'un joueur (abandon en partie à plusieurs). */
+export function eliminatePlayer(s: BattleState, player: PlayerId): void {
+  for (const u of s.units) {
+    if (u.owner !== player || !u.alive) continue;
+    u.hp = 0; u.alive = false; u.staggered = false;
+    pushEvent(s, 'death', `${defOf(u).name} quitte la partie (abandon).`, { uid: u.uid });
+  }
+  checkWinner(s);
+}
+
 export function checkWinner(s: BattleState): void {
   if (s.winner !== null) return;
-  const a0 = s.units.some((u) => u.owner === 0 && u.alive);
-  const a1 = s.units.some((u) => u.owner === 1 && u.alive);
-  if (a0 && a1) return;
-  s.winner = a0 ? 0 : a1 ? 1 : 'draw';
-  pushEvent(s, 'win', s.winner === 'draw' ? 'ÉGALITÉ !' : `JOUEUR ${s.winner + 1} REMPORTE LA PARTIE !`, { winner: s.winner });
+  const alive = [...new Set(s.units.filter((u) => u.alive).map((u) => u.team))];
+  if (alive.length > 1) return;
+  s.winner = alive.length === 1 ? alive[0] : 'draw';
+  pushEvent(s, 'win', s.winner === 'draw' ? 'ÉGALITÉ !' : `${s.teamOf.filter((t) => t === s.winner).length > 1 ? 'ÉQUIPE' : 'JOUEUR'} ${s.winner + 1} REMPORTE LA PARTIE !`, { winner: s.winner });
 }
 
 export function endTurn(s: BattleState): void {
@@ -368,10 +376,10 @@ export function endTurn(s: BattleState): void {
   }
   checkWinner(s);
   if (s.winner === null && s.turn >= CONFIG.MAX_TURNS) {
-    const pct = (o: PlayerId) => s.units.filter((u) => u.owner === o).reduce((a, u) => a + u.hp, 0);
-    const h0 = pct(0);
-    const h1 = pct(1);
-    s.winner = h0 === h1 ? 'draw' : h0 > h1 ? 0 : 1;
+    const hp = s.teams.map((_, tm) => s.units.filter((u) => u.team === tm).reduce((a, u) => a + u.hp, 0));
+    const best = Math.max(...hp);
+    const top = hp.map((h, i) => (h === best ? i : -1)).filter((i) => i >= 0);
+    s.winner = top.length === 1 ? top[0] : 'draw';
     pushEvent(s, 'win', 'Limite de tours atteinte : victoire aux PV restants.', { winner: s.winner });
   }
 }

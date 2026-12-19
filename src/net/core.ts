@@ -1,10 +1,12 @@
 import '../data';
 import { CHARACTER_IDS } from '../data';
 import { SKINS } from '../data/skins';
-import { createBattle, hashSeed, resolveTurn, validateActions } from '../engine';
+import { createBattle, eliminatePlayer, hashSeed, resolveTurn, validateActions } from '../engine';
 import type { Action, BattleEvent, BattleState, PlayerId } from '../engine';
 import { createDraft, draftBan, draftPick } from '../draft/draft';
 import type { DraftState } from '../draft/draft';
+import { MODES } from '../draft/modes';
+import type { ModeDef, ModeId } from '../draft/modes';
 import { randomHex, sha256 } from './sha256';
 
 // =====================================================================
@@ -30,7 +32,7 @@ export type Msg =
   | { t: 'ban'; c: string }
   | { t: 'commit'; turn: number; h: string; prev: string }
   | { t: 'reveal'; turn: number; actions: Action[]; nonce: string }
-  | { t: 'forfeit' };
+  | { t: 'forfeit'; turn?: number };
 
 export interface Envelope {
   from: PlayerId;
@@ -56,22 +58,28 @@ export class GameCore {
   resolved = 0;
   fault: string | null = null;
   forfeited: PlayerId | null = null;
+  /** Mode multi-joueurs : tour à partir duquel un joueur a abandonné. */
+  forfeitTurn = new Map<PlayerId, number>();
+  readonly mode: ModeDef;
+  /** Nombre de joueurs. */
+  readonly n: number;
 
   readonly sent: Envelope[] = [];
   outbox: Envelope[] = [];
   /** Prochain n attendu de chaque joueur. */
-  nextRecv: [number, number] = [0, 0];
+  nextRecv: number[];
   onChange: (() => void) | null = null;
 
   /** Skins cosmétiques : les miens (annoncés au pair) et ceux du pair (jamais utilisés par les règles). */
   mySkins: Record<string, string> = {};
-  peerSkins: Record<string, string> = {};
-  private seedCommit: [string | null, string | null] = [null, null];
-  private seedPart: [number | null, number | null] = [null, null];
+  /** Skins annoncés par chaque autre joueur (index = joueur). */
+  skinsOf: Record<number, Record<string, string>> = {};
+  private seedCommit: (string | null)[];
+  private seedPart: (number | null)[];
   private myPart = 0;
   private myNonce = '';
-  private commits = new Map<number, [string | null, string | null]>();
-  private reveals = new Map<number, [Action[] | null, Action[] | null]>();
+  private commits = new Map<number, (string | null)[]>();
+  private reveals = new Map<number, (Action[] | null)[]>();
   private myPlan = new Map<number, { actions: Action[]; nonce: string }>();
   private revealed = new Set<number>();
   private busy = false;
@@ -79,7 +87,24 @@ export class GameCore {
   readonly journal: Envelope[] = [];
   private restoring = false;
 
-  constructor(readonly me: PlayerId, private ids: string[] = CHARACTER_IDS) {}
+  constructor(readonly me: PlayerId, private ids: string[] = CHARACTER_IDS, modeId: ModeId = '1v1') {
+    this.mode = MODES[modeId];
+    this.n = this.mode.players;
+    this.nextRecv = Array(this.n).fill(0);
+    this.seedCommit = Array(this.n).fill(null);
+    this.seedPart = Array(this.n).fill(null);
+  }
+
+  /** Joueurs dont on attend encore un commit à ce tour (vivants et n'ayant pas abandonné). */
+  private active(b: BattleState): PlayerId[] {
+    const out: PlayerId[] = [];
+    for (let p = 0; p < this.n; p++) {
+      const ft = this.forfeitTurn.get(p);
+      if (ft !== undefined && ft <= b.turn) continue;
+      if (b.units.some((u) => u.owner === p && u.alive)) out.push(p);
+    }
+    return out;
+  }
 
   // ---------- Émission / réception ----------
   private emit(msg: Msg): void {
@@ -92,7 +117,7 @@ export class GameCore {
 
   /** Reçoit une enveloppe de l'adversaire. Renvoie 'gap' si des messages manquent (demander une resynchro). */
   receive(env: Envelope): 'ok' | 'dup' | 'gap' | 'invalid' {
-    if (env.from === this.me || (env.from !== 0 && env.from !== 1)) return 'invalid';
+    if (env.from === this.me || !(env.from >= 0 && env.from < this.n)) return 'invalid';
     const exp = this.nextRecv[env.from];
     if (env.n < exp) return 'dup';
     if (env.n > exp) return 'gap';
@@ -114,13 +139,13 @@ export class GameCore {
   }
 
   /** MODE TEST (entraînement hors ligne uniquement) : saute graine et draft et lance directement le combat. */
-  devStart(teams: [string[], string[]], seed: number): void {
+  devStart(teams: string[][], seed: number): void {
     this.seed = seed >>> 0;
     // Draft factice déjà terminé : l'interface lit les équipes dedans.
-    const d = createDraft(hashSeed(`draft:${this.seed}`), this.ids);
-    d.phase = 'done'; d.picks = [teams[0].slice(), teams[1].slice()]; d.teams = [teams[0].slice(), teams[1].slice()]; d.offers = [];
+    const d = createDraft(hashSeed(`draft:${this.seed}`), this.ids, this.mode.id);
+    d.phase = 'done'; d.picks = teams.map((x) => x.slice()); d.teams = teams.map((x) => x.slice()); d.offers = [];
     this.draft = d;
-    this.battle = createBattle(teams, hashSeed(`battle:${this.seed}`));
+    this.battle = createBattle(teams, hashSeed(`battle:${this.seed}`), this.mode.teamOf);
     this.phase = 'battle';
     this.onChange?.();
   }
@@ -166,16 +191,24 @@ export class GameCore {
 
   forfeit(): void {
     if (this.phase === 'over') return;
-    this.emit({ t: 'forfeit' });
+    const turn = this.battle ? this.battle.turn + (this.myPlan.has(this.battle.turn) ? 1 : 0) : 0;
+    this.emit({ t: 'forfeit', turn });
   }
 
   hasCommitted(): boolean {
     return !!this.battle && this.myPlan.has(this.battle.turn);
   }
+  /** Tous les autres joueurs encore en jeu ont-ils engagé leurs actions ? */
   opponentCommitted(): boolean {
     if (!this.battle) return false;
     const c = this.commits.get(this.battle.turn);
-    return !!c && c[(1 - this.me) as PlayerId] !== null;
+    return this.active(this.battle).filter((p) => p !== this.me).every((p) => !!c && c[p] !== null);
+  }
+  /** Joueurs dont on attend encore l'engagement. */
+  waitingFor(): PlayerId[] {
+    if (!this.battle) return [];
+    const c = this.commits.get(this.battle.turn);
+    return this.active(this.battle).filter((p) => p !== this.me && (!c || c[p] === null));
   }
 
   // ---------- Application (identique chez les deux joueurs) ----------
@@ -190,16 +223,16 @@ export class GameCore {
       case 'seedCommit': {
         if (this.phase !== 'seed' || this.seedCommit[from] !== null) return this.fail('Engagement de graine invalide.');
         this.seedCommit[from] = msg.h;
-        if (from !== this.me) this.peerSkins = cleanSkins(msg.sk);
+        if (from !== this.me) this.skinsOf[from] = cleanSkins(msg.sk);
         break;
       }
       case 'seedReveal': {
         if (this.phase !== 'seed' || this.seedCommit[from] === null || this.seedPart[from] !== null) return this.fail('Révélation de graine invalide.');
         if (sha256(`${msg.part}:${msg.nonce}`) !== this.seedCommit[from]) return this.fail('Triche détectée : la graine ne correspond pas à l’engagement.');
         this.seedPart[from] = msg.part >>> 0;
-        if (this.seedPart[0] !== null && this.seedPart[1] !== null) {
-          this.seed = hashSeed(`${this.seedPart[0]}:${this.seedPart[1]}`);
-          this.draft = createDraft(hashSeed(`draft:${this.seed}`), this.ids);
+        if (this.seedPart.every((x) => x !== null)) {
+          this.seed = hashSeed(this.seedPart.join(':'));
+          this.draft = createDraft(hashSeed(`draft:${this.seed}`), this.ids, this.mode.id);
           this.phase = 'draft';
         }
         break;
@@ -210,15 +243,16 @@ export class GameCore {
         const err = msg.t === 'pick' ? draftPick(this.draft, from, msg.c) : draftBan(this.draft, from, msg.c);
         if (err) return this.fail(`Action de draft invalide de J${from + 1} : ${err}`);
         if (this.draft.phase === 'done' && this.draft.teams) {
-          this.battle = createBattle(this.draft.teams, hashSeed(`battle:${this.seed}`));
+          this.battle = createBattle(this.draft.teams, hashSeed(`battle:${this.seed}`), this.mode.teamOf);
           this.phase = 'battle';
         }
         break;
       }
       case 'commit': {
         if (this.phase !== 'battle' || !this.battle) return this.fail('Commit hors combat.');
+        if (msg.turn < this.battle.turn && this.n > 2) break; // retardataire (joueur éliminé ou parti)
         if (msg.turn !== this.battle.turn) return this.fail('Commit pour un mauvais tour.');
-        const c = this.commits.get(msg.turn) ?? [null, null];
+        const c = this.commits.get(msg.turn) ?? Array(this.n).fill(null);
         if (c[from] !== null) return this.fail('Double commit.');
         if (msg.prev !== hashState(this.battle)) return this.fail('DÉSYNCHRONISATION : les états de partie diffèrent (triche ou bug).');
         c[from] = msg.h;
@@ -227,10 +261,11 @@ export class GameCore {
       }
       case 'reveal': {
         if (this.phase !== 'battle' || !this.battle) return this.fail('Reveal hors combat.');
+        if (msg.turn < this.battle.turn && this.n > 2 && !this.commits.get(msg.turn)?.[from]) break;
         const c = this.commits.get(msg.turn);
         if (!c || c[from] === null) return this.fail('Reveal sans commit.');
         if (actionsHash(msg.turn, msg.actions, msg.nonce) !== c[from]) return this.fail(`Triche détectée : les actions de J${from + 1} ne correspondent pas à son engagement.`);
-        const r = this.reveals.get(msg.turn) ?? [null, null];
+        const r = this.reveals.get(msg.turn) ?? Array(this.n).fill(null);
         if (r[from] !== null) return this.fail('Double reveal.');
         r[from] = msg.actions;
         this.reveals.set(msg.turn, r);
@@ -238,8 +273,12 @@ export class GameCore {
         break;
       }
       case 'forfeit': {
-        this.forfeited = from;
-        this.phase = 'over';
+        if (this.n === 2 || !this.battle) {
+          this.forfeited = from;
+          this.phase = 'over';
+        } else if (this.phase === 'battle' && !this.forfeitTurn.has(from)) {
+          this.forfeitTurn.set(from, Math.max(this.battle.turn, Number(msg.turn) || 0));
+        }
         break;
       }
       default:
@@ -255,26 +294,34 @@ export class GameCore {
     this.busy = true;
     try {
       // Révélation de graine dès que les deux engagements sont connus.
-      if (!this.restoring && this.phase === 'seed' && this.seedCommit[0] && this.seedCommit[1] && this.seedPart[this.me] === null && !this.fault) {
+      if (!this.restoring && this.phase === 'seed' && this.seedCommit.every((x) => x) && this.seedPart[this.me] === null && !this.fault) {
         this.emit({ t: 'seedReveal', part: this.myPart, nonce: this.myNonce });
       }
       // Combat : révélation puis résolution.
       while (this.phase === 'battle' && this.battle && !this.fault) {
         const turn = this.battle.turn;
+        const act = this.active(this.battle);
         const c = this.commits.get(turn);
-        if (!this.restoring && c && c[0] && c[1] && this.myPlan.has(turn) && !this.revealed.has(turn)) {
+        if (!this.restoring && c && act.every((p) => c[p]) && this.myPlan.has(turn) && !this.revealed.has(turn)) {
           this.revealed.add(turn);
           const plan = this.myPlan.get(turn)!;
           this.emit({ t: 'reveal', turn, actions: plan.actions, nonce: plan.nonce });
         }
         const r = this.reveals.get(turn);
-        if (!r || !r[0] || !r[1]) break;
-        for (const p of [0, 1] as PlayerId[]) {
+        if (!r || !act.every((p) => r[p])) break;
+        for (const p of act) {
           const err = validateActions(this.battle, p, r[p]!);
           if (err) return this.fail(`Actions invalides de J${p + 1} : ${err}`);
         }
         this.prevBattle = this.battle;
-        this.battle = resolveTurn(this.battle, [...r[0], ...r[1]]);
+        let cur = this.battle;
+        // Joueurs ayant abandonné : leurs unités sont éliminées avant la résolution (déterministe chez tous).
+        const gone = [...this.forfeitTurn].filter(([p, ft]) => ft <= turn && cur.units.some((u) => u.owner === p && u.alive)).map(([p]) => p).sort((a, b) => a - b);
+        if (gone.length) {
+          cur = structuredClone(cur);
+          for (const p of gone) eliminatePlayer(cur, p);
+        }
+        this.battle = cur.winner !== null ? cur : resolveTurn(cur, act.flatMap((p) => r[p]!));
         this.lastEvents = this.battle.events;
         this.resolved += 1;
         this.myPlan.delete(turn);

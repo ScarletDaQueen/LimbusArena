@@ -4,8 +4,10 @@ import { Bot } from '../ai/bot';
 import { GameCore } from '../net/core';
 import { Session, loadSaved } from '../net/session';
 import { LoopbackTransport } from '../net/transport';
+import { MODES } from '../draft/modes';
 import { SupabaseTransport } from '../net/supabaseTransport';
 import type { PlayerId } from '../engine';
+import type { ModeId } from '../draft/modes';
 
 export interface Handle {
   mode: 'training' | 'online';
@@ -14,22 +16,26 @@ export interface Handle {
   me: PlayerId;
   code?: string;
   transport?: SupabaseTransport;
+  /** Tous les autres joueurs sont présents. */
   peerPresent: boolean;
+  /** Nombre d'AUTRES joueurs présents. */
+  others: number;
   close(): void;
 }
 
-export function startTraining(teams?: [string[], string[]]): Handle {
-  const [ta, tb] = LoopbackTransport.pair();
-  const core = new GameCore(0);
+export function startTraining(teams?: string[][], mode: ModeId = '1v1'): Handle {
+  const n = MODES[mode].players;
+  const ts = LoopbackTransport.mesh(n);
+  const core = new GameCore(0, undefined, mode);
   core.mySkins = localSkinMap();
-  const session = new Session(core, ta);
-  const bot = new Bot(tb, undefined, 700, 1, !teams);
-  const h: Handle = { mode: 'training', core, session, me: 0, peerPresent: true, close: () => { ta.close(); tb.close(); void bot; } };
+  const session = new Session(core, ts[0]);
+  const bots = ts.slice(1).map((tr, i) => new Bot(tr, undefined, 700, i + 1, !teams, mode));
+  const h: Handle = { mode: 'training', core, session, me: 0, peerPresent: true, others: n - 1, close: () => { ts.forEach((x) => x.close()); void bots; } };
   if (teams) {
-    // Labo de test : combat direct avec les équipes choisies (les deux pairs partagent la même graine).
+    // Labo de test : combat direct avec les équipes choisies (tous les pairs partagent la même graine).
     const seed = (Math.random() * 2 ** 32) >>> 0;
-    core.devStart(teams, seed); bot.core.devStart(teams, seed);
-    setTimeout(() => bot.kick(), 300);
+    core.devStart(teams, seed); bots.forEach((b) => b.core.devStart(teams, seed));
+    setTimeout(() => bots.forEach((b) => b.kick()), 300);
   } else session.start();
   return h;
 }
@@ -47,14 +53,14 @@ export function clientId(): string {
   }
 }
 
-export function startOnline(code: string, role: PlayerId, transport: SupabaseTransport): Handle {
-  const core = new GameCore(role);
+export function startOnline(code: string, role: PlayerId, transport: SupabaseTransport, mode: ModeId = '1v1'): Handle {
+  const core = new GameCore(role, undefined, mode);
   core.mySkins = localSkinMap();
   const key = `limbus:game:${code}:${role}`;
   const session = new Session(core, transport, key);
   const restored = loadSaved(core, key);
-  const h: Handle = { mode: 'online', core, session, me: role, code, transport, peerPresent: false, close: () => transport.close() };
-  transport.onPeer = (p) => { h.peerPresent = p; session.notify(); };
+  const h: Handle = { mode: 'online', core, session, me: role, code, transport, peerPresent: false, others: 0, close: () => transport.close() };
+  transport.onPeer = (n) => { h.others = n; h.peerPresent = n >= core.n - 1; session.notify(); };
   transport.onStatus = () => session.notify();
   if (!restored) session.start();
   else session.flush();

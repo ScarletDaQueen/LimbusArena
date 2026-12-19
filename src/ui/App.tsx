@@ -15,13 +15,15 @@ import { BattleScreen } from './Battle';
 import { DraftScreen, TeamsReveal } from './Draft';
 import { clearSaved, clientId, startOnline, startTraining, useGame } from './handle';
 import type { Handle } from './handle';
+import type { ModeId } from '../draft/modes';
+import { MODES } from '../draft/modes';
 import { SupabaseTransport, newRoomCode, supabaseConfigured } from '../net/supabaseTransport';
 
 const LAST = 'limbus:last';
-const readLast = (): { code: string; role: 0 | 1 } | null => {
+const readLast = (): { code: string; role: number; mode?: ModeId } | null => {
   try { const v = localStorage.getItem(LAST); return v ? JSON.parse(v) : null; } catch { return null; }
 };
-const writeLast = (v: { code: string; role: 0 | 1 } | null) => {
+const writeLast = (v: { code: string; role: number; mode?: ModeId } | null) => {
   try { v ? localStorage.setItem(LAST, JSON.stringify(v)) : localStorage.removeItem(LAST); } catch { /* ignore */ }
 };
 const hashCode = (): string => (location.hash.match(/room=([A-Za-z0-9]{4,8})/)?.[1] ?? '').toUpperCase();
@@ -87,20 +89,20 @@ function AppInner() {
   const inFight = !!h && !!h.core.battle && !drafting;
   useEffect(() => { if (!h) setMusic('menu'); else if (!inFight) setMusic(drafting ? 'bans' : 'menu'); }, [h, drafting, inFight]);
 
-  const connect = async (c: string, role: 0 | 1) => {
+  const connect = async (c: string, role: number | null, mode?: ModeId) => {
     setBusy(true); setErr(null);
-    const r = await SupabaseTransport.connect(c, role, clientId());
+    const r = await SupabaseTransport.connect(c, role, clientId(), mode);
     setBusy(false);
     if (!r.ok) { setErr(r.error); return; }
-    writeLast({ code: c, role });
+    writeLast({ code: c, role: r.role, mode: r.mode });
     history.replaceState(null, '', `#room=${c}`);
     setReady(false);
-    setH(startOnline(c, role, r.transport));
+    setH(startOnline(c, r.role, r.transport, r.mode));
   };
-  const create = () => connect(newRoomCode(), 0);
-  const join = (c: string) => connect(c.trim().toUpperCase(), 1);
+  const create = (mode: ModeId) => connect(newRoomCode(), 0, mode);
+  const join = (c: string) => connect(c.trim().toUpperCase(), null);
   const training = () => { setReady(false); setH(startTraining()); };
-  const lab = (t: [string[], string[]]) => { setReady(false); setH(startTraining(t)); };
+  const lab = (t: string[][], mode: ModeId) => { setReady(false); setH(startTraining(t, mode)); };
   const leave = () => {
     if (h) { h.close(); if (h.code) clearSaved(h.code, h.me); }
     writeLast(null); history.replaceState(null, '', location.pathname); setH(null); setErr(null);
@@ -121,7 +123,7 @@ function AppInner() {
   if (!h && view === 'settings') return <SettingsScreen onBack={back} onNav={setView} />;
   if (!h) {
     return <MainMenu onNav={setView} training={training} lab={lab} create={create} join={join} code={code} setCode={setCode} cfg={supabaseConfigured()} busy={busy} err={err}
-      last={last.current} resume={() => connect(last.current!.code, last.current!.role)} newer={newer} />;
+      last={last.current} resume={() => connect(last.current!.code, last.current!.role, last.current!.mode ?? '1v1')} newer={newer} />;
   }
 
   const { core } = h;
@@ -135,10 +137,11 @@ function AppInner() {
   if (core.phase === 'seed' && h.mode === 'online' && !h.peerPresent) {
     body = (
       <div className="center-msg waiting-room">
-        <h2>Salon {h.code}</h2>
-        <p>Envoie ce lien à ton adversaire :</p>
+        <h2>Salon {h.code} — {core.mode.label}</h2>
+        <p>Envoie ce lien {core.n > 2 ? 'aux autres joueurs' : 'à ton adversaire'} :</p>
         <div className="share"><code>{url}</code><button className="btn" onClick={copy}>{copied ? 'Copié ✔' : 'Copier'}</button></div>
-        <p className="muted">En attente de l’adversaire…</p>
+        <p className="muted">{core.n > 2 ? `Joueurs : ${h.others + 1} / ${core.n} — la partie démarre quand le salon est complet.` : 'En attente de l’adversaire…'}</p>
+        {core.n > 2 && <p className="muted small">{MODES[core.mode.id].desc}</p>}
       </div>
     );
   } else if (core.phase === 'seed' || (core.phase === 'draft' && !core.draft)) {

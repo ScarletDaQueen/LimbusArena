@@ -164,6 +164,9 @@ export function Coin({ head, label, sub, unbreakable, done, delay }: { head: boo
   );
 }
 
+/** Équipe du joueur local (alliés à gauche, tous les autres à droite). */
+const MyTeamCtx = createContext(0);
+
 // ---------- Carte d'unité ----------
 type Role = 'clash' | 'attack' | 'target' | null;
 const ROLE_LABEL: Record<Exclude<Role, null>, string> = { clash: '⚔ EN CLASH', attack: '➤ ATTAQUE', target: '◎ CIBLE' };
@@ -175,6 +178,7 @@ function UnitCard({ upgraded, u, view, selected, targetable, onClick, onInfo, fl
   onClick: () => void; onInfo: () => void; floats: { key: string; text: string; cls: string }[];
   role?: Role; aim?: string | null; incoming?: string[];
 }) {
+  const tm = useContext(MyTeamCtx);
   const d = getChar(u.charId);
   const hpPct = Math.max(0, (view.hp / u.maxHp) * 100);
   const spPct = ((view.sp + 45) / 90) * 100;
@@ -188,10 +192,10 @@ function UnitCard({ upgraded, u, view, selected, targetable, onClick, onInfo, fl
       {u.statuses['prescript_target'] && <img className="idx-badge" src={asset('ui/index.png')} alt="Prescript" title="Cible du Prescript de Yi Sang ce tour" draggable={false} />}
       <div className="floats">{floats.map((f) => <span key={f.key} className={`float ${f.cls}`}>{f.text}</span>)}</div>
       <div className="unit-top">
-        <Portrait def={d} unit={u} pose={acting ? 'attack' : 'idle'} flip={u.owner !== me} size="lg" />
+        <Portrait def={d} unit={u} pose={acting ? 'attack' : 'idle'} flip={u.team !== tm} size="lg" />
         <div className="unit-name">
           <b>{d.name}{u.flags['super'] ? ' ✦SUPER' : ''}</b>
-          <span className="muted small">{u.owner === 0 ? 'J1' : 'J2'} · Speed <b className="speed">{u.speed}</b>{u.hand.length > 0 && !view.dead ? <> · main {u.hand.map((x, i) => <b key={i} className={`tier t-${x}`}>{x.toUpperCase()}</b>)}</> : null}</span>
+          <span className="muted small">{`J${u.owner + 1}`}{u.owner !== me && u.team === tm ? ' (allié)' : ''} · Speed <b className="speed">{u.speed}</b>{u.hand.length > 0 && !view.dead ? <> · main {u.hand.map((x, i) => <b key={i} className={`tier t-${x}`}>{x.toUpperCase()}</b>)}</> : null}</span>
         </div>
         <button className="info" onClick={(e) => { e.stopPropagation(); onInfo(); }} title="Stats et compétences">ⓘ</button>
       </div>
@@ -290,9 +294,10 @@ function holdStyle(skins: Record<string, string>, f: { u: Unit; def: CharacterDe
 
 function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1, tick = 0 }: { tv?: number; tick?: number; rate?: number; r2?: ArenaFighter | null; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
   const skinCtx = useContext(SkinCtx);
+  const tm = useContext(MyTeamCtx);
   const one = (f: ArenaFighter | null, side: 'l' | 'r', extra = '') => {
     if (!f) return null;
-    const mine = f.u.owner === me;
+    const mine = f.u.team === tm;
     return (
       <div className={`fgt ${side} ${extra} ${f.anim ?? ''} ${mine ? 'mine' : 'enemy'}`} style={{ ...(f.color ? { ['--c' as string]: f.color } : {}), ...holdStyle(skinCtx, f) }}>
         {f.coins && (
@@ -347,7 +352,7 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
       <div className="ground" />
       {title && <div className="clash-title">{title}</div>}
       {one(l, 'l')}
-      {one(r2 ?? null, r2 && r2.u.owner !== me ? 'r' : 'l', 'b2')}
+      {one(r2 ?? null, r2 && r2.u.team !== tm ? 'r' : 'l', 'b2')}
       {one(r, 'r')}
       {spark && <i className="spark big" />}
       {slash && <i key={`sl${tick}`} className={`slash on-${slash}`} />}
@@ -368,7 +373,7 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     return <div className={`stage banner ${ev.kind}`} key={ev.text}><div className="big-text">{ev.text}</div></div>;
   }
   const U = (uid: unknown) => battle.units.find((x) => x.uid === uid);
-  const sideOf = (u?: Unit): 'l' | 'r' => (u && u.owner === me ? 'l' : 'r');
+  const sideOf = (u?: Unit): 'l' | 'r' => (u && u.team === battle.teamOf[me] ? 'l' : 'r');
   const skOf = (u: Unit | undefined, id: unknown) => (u ? getChar(u.charId).skills.find((k) => k.id === id) : undefined);
   const colorOf = (u: Unit | undefined, id: unknown) => { const k = skOf(u, id); return k ? SIN_COLOR[k.sin as keyof typeof SIN_COLOR] : undefined; };
   const mk = (u: Unit | undefined, o: Partial<ArenaFighter> = {}): ArenaFighter | null => (u ? { u, def: getChar(u.charId), ...o } : null);
@@ -550,7 +555,7 @@ export function BattleScreen({ h }: { h: Handle }) {
       if (d.loser) at(CLASH_T0 + n * CLASH_GAP + 500, 'duelwin');
     } else if (ev.kind === 'clash' && d.a && d.b) at(0, 'duel');
     else if (ev.kind === 'status' && d.status === 'sizzling_wound' && !d.next) at(0, 'sizzling');
-    else if (ev.kind === 'win' && typeof d.winner === 'number') at(300, d.winner === me ? 'win' : 'lose');
+    else if (ev.kind === 'win' && typeof d.winner === 'number') at(300, d.winner === battle.teamOf[me] ? 'win' : 'lose');
     else if (ev.kind === 'stagger' && !d.recover) at(0, 'stagger');
     return () => ts.forEach(clearTimeout);
   }, [rp?.i]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -577,6 +582,13 @@ export function BattleScreen({ h }: { h: Handle }) {
   }, [chain !== null]);
   const [logOpen, setLogOpen] = useState(false);
   const fieldRef = useRef<HTMLDivElement>(null);
+  // Beaucoup d'unités (modes à 3-4 joueurs) : on réduit les colonnes pour que tout tienne dans le champ.
+  const [hz, setHz] = useState(1);
+  const nUnits = battle.units.length;
+  useEffect(() => {
+    const fit = () => { const w = fieldRef.current?.clientWidth ?? window.innerWidth; setHz(nUnits > 4 ? Math.max(0.36, Math.min(1, (w - 40) / (nUnits * 232))) : 1); };
+    fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit);
+  }, [nUnits]);
   const dieRefs = useRef<Record<string, HTMLElement | null>>({});
   const [arrows, setArrows] = useState<{ x1: number; y1: number; x2: number; y2: number }[]>([]);
   const stepOnce = () => setRp((r) => (r && r.i < r.events.length ? stepReplay(r) : null));
@@ -590,15 +602,16 @@ export function BattleScreen({ h }: { h: Handle }) {
     return { ...u, statuses: st };
   }) } : shown0;
   const upgradesOf = (u: Unit): SkillDef[] => (u.alive ? getChar(u.charId).skills.filter((k) => k.replaces && k.slot !== 'hidden' && (!k.available || k.available(u, shown)) && (!k.cost || (u.res[k.cost.res] ?? 0) >= k.cost.amount)) : []);
-  const myUnits = shown.units.filter((u) => u.owner === me);
-  const foes = shown.units.filter((u) => u.owner !== me);
+  const myTeam = battle.teamOf[me];
+  const myUnits = shown.units.filter((u) => u.team === myTeam);
+  const foes = shown.units.filter((u) => u.team !== myTeam);
   const live = battle.units; // état courant réel (pour la planification)
   const actors = live.filter((u) => u.owner === me && canAct(u));
   const committed = core.hasCommitted();
 
   // Auto-passe si aucune unité ne peut agir.
   useEffect(() => {
-    if (!rp && core.phase === 'battle' && !core.hasCommitted() && battle.units.filter((u) => u.owner === me && canAct(u)).length === 0) {
+    if (!rp && core.phase === 'battle' && !core.hasCommitted() && battle.units.some((u) => u.owner === me && u.alive) && battle.units.filter((u) => u.owner === me && canAct(u)).length === 0) {
       core.submitActions([]);
       h.session.flush();
     }
@@ -646,7 +659,7 @@ export function BattleScreen({ h }: { h: Handle }) {
     !planning ? [] : actors.filter((a) => plan[a.uid]?.target === uid).map((a) => getChar(a.charId).name);
   const pickSkill = (u: Unit, s: SkillDef) => {
     setPreview(s.id);
-    const foesAlive = live.filter((x) => x.owner !== me && x.alive);
+    const foesAlive = live.filter((x) => x.team !== myTeam && x.alive);
     const target = s.target === 'single' ? (plan[u.uid]?.target && foesAlive.some((f) => f.uid === plan[u.uid].target) ? plan[u.uid].target : foesAlive[0]?.uid ?? null) : null;
     setPlan((p) => ({ ...p, [u.uid]: { skillId: s.id, target } }));
   };
@@ -654,6 +667,7 @@ export function BattleScreen({ h }: { h: Handle }) {
     const openInfo = () => setInfo(u.charId + '|' + u.uid);
     if (rp || committed) { openInfo(); return; }
     if (u.owner === me) { if (u.alive && canAct(u)) setSelected(u.uid); openInfo(); return; }
+    if (u.team === myTeam) { openInfo(); return; }
     const waiting = sel && plan[sel.uid] && getChar(sel.charId).skills.find((s) => s.id === plan[sel.uid].skillId)?.target === 'single' && u.alive;
     if (waiting) setPlan((p) => ({ ...p, [sel.uid]: { ...p[sel.uid], target: u.uid } }));
     else openInfo();
@@ -691,7 +705,7 @@ export function BattleScreen({ h }: { h: Handle }) {
         const pl = plan[a.uid]; if (!pl) continue;
         const sk = getChar(a.charId).skills.find((k) => k.id === pl.skillId); if (!sk) continue;
         const from = ctr(a.uid); if (!from) continue;
-        const tgts = sk.target === 'all' ? live.filter((x) => x.owner !== me && x.alive).map((x) => x.uid) : sk.target === 'single' && pl.target ? [pl.target] : [];
+        const tgts = sk.target === 'all' ? live.filter((x) => x.team !== myTeam && x.alive).map((x) => x.uid) : sk.target === 'single' && pl.target ? [pl.target] : [];
         for (const t of tgts) { const to = ctr(t); if (to) out.push({ x1: from.x, y1: from.y, x2: to.x - 16 * Math.sign(to.x - from.x), y2: to.y }); }
       }
       setArrows(out);
@@ -704,12 +718,12 @@ export function BattleScreen({ h }: { h: Handle }) {
   const skinMap = useMemo(() => {
     const m: Record<string, string> = {};
     for (const [c, k] of Object.entries(core.mySkins)) m[`${me}:${c}`] = k;
-    for (const [c, k] of Object.entries(core.peerSkins)) m[`${1 - me}:${c}`] = k;
+    for (const [p, sk] of Object.entries(core.skinsOf)) for (const [c, k] of Object.entries(sk)) m[`${p}:${c}`] = k;
     return m;
   }, [core, me, battle.turn]);
   const marked = useMemo(() => new Set(battle.units.filter((u) => u.alive && u.charId === 'yisang' && typeof u.flags['prescriptTarget'] === 'string' && u.flags['prescriptTarget']).map((u) => String(u.flags['prescriptTarget']))), [battle]);
   return (
-    <SkinCtx.Provider value={skinMap}><MarkedCtx.Provider value={marked}>
+    <MyTeamCtx.Provider value={myTeam}><SkinCtx.Provider value={skinMap}><MarkedCtx.Provider value={marked}>
     <div className="battle">
       <div className="topbar">
         <b>TOUR {shown.turn}</b>
@@ -723,11 +737,11 @@ export function BattleScreen({ h }: { h: Handle }) {
         {[1, 2, 4, 99].map((s) => <button key={s} className={`chip ${speed === s ? 'on' : ''}`} onClick={() => { setSpeed(s); setPaused(false); }}>{s === 99 ? 'Passer' : `×${s}`}</button>)}
         <button className="chip" onClick={() => { if (confirm('Abandonner la partie ?')) { core.forfeit(); h.session.flush(); } }}>Abandonner</button>
       </div>
-      <div className={`hud-field ${rp ? 'replay' : ''} ${rp?.stage ? 'staging' : ''}`} ref={fieldRef} style={grade}>
+      <div className={`hud-field ${rp ? 'replay' : ''} ${rp?.stage ? 'staging' : ''}`} ref={fieldRef} style={{ ...grade, ['--hz' as string]: hz }}>
         <div className={`hud-bg ${stageUrl ? 'has-stage' : ''}`} style={stageUrl ? { backgroundImage: `url(${stageUrl})` } : undefined} />
         <div className="hud-side l">
           {myUnits.map((u) => <FieldUnit key={u.uid} u={u} me={me} side="l" view={view(u)} selected={selected === u.uid} targetable={false} isTarget={false}
-            acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} planColor={planColorOf(u)} plan={!rp && !committed && u.alive && canAct(u) ? { skill: plan[u.uid] ? getChar(u.charId).skills.find((x) => x.id === plan[u.uid].skillId) ?? null : null } : undefined} upgraded={upgradesOf(u)} floats={floatsFor(u.uid)} shield={shieldOf(u)} prescriptTarget={!!u.statuses['prescript_target']}
+            acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} planColor={planColorOf(u)} plan={!rp && !committed && u.owner === me && u.alive && canAct(u) ? { skill: plan[u.uid] ? getChar(u.charId).skills.find((x) => x.id === plan[u.uid].skillId) ?? null : null } : undefined} upgraded={upgradesOf(u)} floats={floatsFor(u.uid)} shield={shieldOf(u)} prescriptTarget={!!u.statuses['prescript_target']}
             dieRef={(el) => { dieRefs.current[u.uid] = el; }} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} />)}
         </div>
         <div className="hud-side r">
@@ -751,7 +765,7 @@ export function BattleScreen({ h }: { h: Handle }) {
         {logOpen && <div className="hud-log log" ref={logRef}>{logLines.map((e, i) => <div key={i} className={`ll ${e.kind}`}>{e.text}</div>)}</div>}
       </div>
       <div className="hud-bottom">
-        {myUnits.map((u) => {
+        {myUnits.filter((u) => u.owner === me).map((u) => {
           const lu = live.find((x) => x.uid === u.uid) ?? u;
           const can = !rp && !committed && lu.alive && canAct(lu);
           const av = can ? getAvailableSkills(battle, lu) : [];
@@ -786,7 +800,7 @@ export function BattleScreen({ h }: { h: Handle }) {
           <div className="turn-lab">TOUR {shown.turn}</div>
           {rp ? <div className="muted small">Résolution du tour…<br />« Passer » pour accélérer</div>
             : core.phase === 'over' ? null
-            : committed ? <div className="waiting small">✔ Verrouillé.<br />{core.opponentCommitted() ? 'Résolution…' : 'En attente de l’adversaire…'}</div>
+            : committed ? <div className="waiting small">✔ Verrouillé.<br />{core.opponentCommitted() ? 'Résolution…' : core.n > 2 ? `En attente de ${core.waitingFor().map((p) => 'J' + (p + 1)).join(', ')}…` : 'En attente de l’adversaire…'}</div>
             : (
               <>
                 <button className="btn ready-btn" disabled={!ready} onClick={submit}>PRÊT</button>
@@ -810,14 +824,14 @@ export function BattleScreen({ h }: { h: Handle }) {
       {info && (() => { const [cid, uid] = info.split('|'); return <CharModal def={getChar(cid)} unit={uid ? live.find((x) => x.uid === uid) : undefined} onClose={() => setInfo(null)} />; })()}
       {core.phase === 'over' && !rp && <ResultScreen h={h} />}
     </div>
-    </MarkedCtx.Provider></SkinCtx.Provider>
+    </MarkedCtx.Provider></SkinCtx.Provider></MyTeamCtx.Provider>
   );
 }
 
 function ResultScreen({ h }: { h: Handle }) {
   const { core, me } = h;
   const b = core.battle!;
-  const iWon = core.forfeited !== null ? core.forfeited !== me : b.winner === me;
+  const iWon = core.forfeited !== null ? core.forfeited !== me : b.winner === b.teamOf[me];
   const draw = core.forfeited === null && b.winner === 'draw';
   return (
     <div className="modal-back result">
@@ -825,7 +839,7 @@ function ResultScreen({ h }: { h: Handle }) {
         <h1 className={draw ? '' : iWon ? 'win' : 'lose'}>{draw ? 'ÉGALITÉ' : iWon ? 'VICTOIRE' : 'DÉFAITE'}</h1>
         {core.forfeited !== null && <p className="muted">{core.forfeited === me ? 'Tu as abandonné.' : 'L’adversaire a abandonné.'}</p>}
         <table className="stats"><thead><tr><th>Personnage</th><th>Dégâts</th><th>Subis</th><th>Clashs ±</th></tr></thead>
-          <tbody>{b.units.map((u) => <tr key={u.uid} className={u.owner === me ? 'mine' : 'enemy'}><td>{u.owner === me ? '▶ ' : ''}{getChar(u.charId).name} {u.alive ? '' : '☠'}</td><td>{u.stats.dealt}</td><td>{u.stats.taken}</td><td>{u.stats.clashWon}/{u.stats.clashLost}</td></tr>)}</tbody></table>
+          <tbody>{b.units.map((u) => <tr key={u.uid} className={u.team === b.teamOf[me] ? 'mine' : 'enemy'}><td>{u.owner === me ? '▶ ' : `J${u.owner + 1} · `}{getChar(u.charId).name} {u.alive ? '' : '☠'}</td><td>{u.stats.dealt}</td><td>{u.stats.taken}</td><td>{u.stats.clashWon}/{u.stats.clashLost}</td></tr>)}</tbody></table>
         <p className="muted small">Partie jouée en {b.turn} tours. Les deux clients ont vérifié le même état final (hash identique).</p>
         <button className="btn big" onClick={() => location.reload()}>Retour au menu</button>
       </div>

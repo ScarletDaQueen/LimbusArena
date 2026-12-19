@@ -4,6 +4,8 @@ import type { Transport } from '../net/transport';
 import { chooseActions } from './ai';
 import { enemiesOf } from '../engine';
 import { draftActor } from '../draft/draft';
+import { MODES } from '../draft/modes';
+import type { ModeId } from '../draft/modes';
 
 /**
  * Adversaire contrôlé par l'IA. C'est un VRAI pair du protocole (même GameCore, même
@@ -15,8 +17,8 @@ export class Bot {
   private rng: { rng: number };
   private timer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(transport: Transport, seed = (Math.random() * 2 ** 32) >>> 0, private delay = 500, role: 0 | 1 = 1, autoStart = true) {
-    this.core = new GameCore(role);
+  constructor(transport: Transport, seed = (Math.random() * 2 ** 32) >>> 0, private delay = 500, role = 1, autoStart = true, mode: ModeId = '1v1') {
+    this.core = new GameCore(role, undefined, mode);
     this.rng = { rng: seed };
     this.session = new Session(this.core, transport);
     this.core.onChange = () => {
@@ -44,7 +46,7 @@ export class Bot {
         const choice = d.offers[Math.floor(Math.abs(Math.sin(this.rng.rng++)) * d.offers.length) % d.offers.length];
         c.pick(choice);
       } else if (d.phase === 'ban') {
-        const t = d.picks[1 - me];
+        const t = d.picks[MODES[d.mode].banTarget(me)];
         c.ban(t[Math.floor(Math.abs(Math.sin(this.rng.rng++)) * t.length) % t.length]);
       }
       this.session.flush();

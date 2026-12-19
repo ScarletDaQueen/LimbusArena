@@ -71,7 +71,7 @@ export function FieldUnit(p: FieldUnitProps) {
   const d = getChar(u.charId);
   const hpPct = Math.max(0, (view.hp / u.maxHp) * 100);
   const sts = statusList(u);
-  const mine = u.owner === p.me;
+  const mine = p.side === 'l';
   const [over, setOver] = useState(false);
   return (
     <div
@@ -95,7 +95,7 @@ export function FieldUnit(p: FieldUnitProps) {
       <div className="sprite-wrap">
         {p.prescriptTarget && <img className="idx-badge" src={asset('ui/index.png')} alt="Prescript" title="Cible du Prescript de Yi Sang ce tour" draggable={false} />}
         {p.shield > 0 && <div className="hud-shield" title="Shield"><b>🛡 {p.shield}</b></div>}
-        <Portrait def={d} unit={u} pose={p.acting ? 'attack' : 'idle'} flip={u.owner !== p.me} size="xl" bare className="hud-sprite" />
+        <Portrait def={d} unit={u} pose={p.acting ? 'attack' : 'idle'} flip={p.side === 'r'} size="xl" bare className="hud-sprite" />
         <div className="hud-shadow" />
       </div>
       <div className="hud-bars">
