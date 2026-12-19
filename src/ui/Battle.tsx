@@ -1,4 +1,5 @@
 import { CountBadge, MarkedCtx, SkinCtx, Portrait, asset, coinImg } from './sprites';
+import { SKINS, skinSkillKey } from '../data/skins';
 import type { CharacterDef } from '../engine/types';
 import { SKILLFX } from '../data/skillfx';
 import { STAGES } from '../data/stages';
@@ -279,7 +280,12 @@ function FightHp({ u }: { u: Unit }) {
 function holdStyle(skins: Record<string, string>, f: { u: Unit; def: CharacterDef; skillId?: string | null; anim?: string }): Record<string, string> {
   const key = skins[`${f.u.owner}:${f.def.id}`];
   if (!key || !f.skillId || !f.anim?.includes('strike')) return {};
-  return { ['--hold' as string]: '170px' }; // reste tout près de la cible pendant l'attaque, l'arme la touche
+  // Reste tout près de la cible pendant TOUTE l'animation (l'arme la touche), puis revient.
+  const sk = f.def.skills.find((x) => x.id === f.skillId);
+  const k = skinSkillKey(SKINS[key], f.def.id, sk);
+  const ms = k ? SKINS[key].skills[k].reduce((a, c) => a + c.ms, 0) : 1500;
+  const dur = Math.min(6, Math.max(2.2, (ms + 1000) / 1000));
+  return { ['--hold' as string]: '170px', ['--dur' as string]: `${dur.toFixed(2)}s`, ['--dly' as string]: `${Math.round(dur * 160 + 80)}ms` };
 }
 
 function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1, tick = 0 }: { tv?: number; tick?: number; rate?: number; r2?: ArenaFighter | null; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
