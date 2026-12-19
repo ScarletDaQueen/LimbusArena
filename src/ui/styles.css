@@ -1105,3 +1105,4 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .ex-peek-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .ex-peek-it{background:#0007;border:1px solid var(--br3);padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .ex-peek-it b{font-size:11px;line-height:1.15}.ex-peek-it small{color:#a99872;font-size:10px}
+.portrait[data-char=ironmouse] img{image-rendering:pixelated}

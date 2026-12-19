@@ -27,6 +27,7 @@ export const SPRITES: Record<string, string[]> = {
   rodion: ['idle.gif'],
   yisang: ['idle.gif', 'sizzling.gif'],
   surtr: ['idle.gif'],
+  ironmouse: ['idle.gif'],
   roland: ['idle.webp', 'mook.webp', 'slash.webp', 'pierce.webp', 'rangal.webp', 'rangaEND.webp', 'blunt.webp', 'zelkoval.webp', 'wheels.webp', 'atelier1.webp', 'atelierEND.webp', 'durandalSTRONG.webp', 'guard.webp'],
   subaru: ['idle', 'attack', 'defense', 'shamak', 'hand', 'beatrice_idle', 'beatrice_attack', 'beatrice_cast'],
 };
