@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { SKINS, skinSkillKey } from '../data/skins';
 import type { SkinClip } from '../data/skins';
 import { SKILLFX } from '../data/skillfx';
@@ -151,6 +151,17 @@ function SkinView({ set, charId, pose, skillId, flip, burn }: { set: (typeof SKI
   else if (pose === 'hurt') parts = [set.damaged];
   else if (pose === 'defense') parts = [sk?.kind === 'evade' ? set.evade : set.guard];
   const sig = parts.map((c) => c.f).join('|');
+  // Attaque (hors clash) : l'animation ne démarre qu'une fois l'attaquant arrivé au contact de sa cible.
+  const ref = useRef<HTMLImageElement>(null);
+  const [go, setGo] = useState(false);
+  useEffect(() => {
+    setGo(false);
+    const lunge = pose === 'attack' && !!ref.current?.closest('.fgt.strike');
+    if (!lunge) { setGo(true); return; }
+    const t = setTimeout(() => setGo(true), 800);
+    return () => clearTimeout(t);
+  }, [sig, pose]);
+  if (!go) parts = [set.idle];
   const [i, setI] = useState(0);
   useEffect(() => {
     setI(0);
@@ -159,12 +170,12 @@ function SkinView({ set, charId, pose, skillId, flip, burn }: { set: (typeof SKI
     const next = () => { if (k >= parts.length - 1) return; t = setTimeout(() => { k++; setI(k); next(); }, parts[k].ms); };
     next();
     return () => clearTimeout(t);
-  }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sig, go]); // eslint-disable-line react-hooks/exhaustive-deps
   const c = parts[Math.min(i, parts.length - 1)];
   const f = !!flip !== (!!set.rev && pose === 'idle'); // « rev » : seule l'attente regarde à gauche (hors combat)
   const kk = set.k * (c.sc ?? 1);
   const ax = f ? 1 - c.cx : c.cx; // point d'ancrage = position du perso au début de l'animation
-  return <img key={`${sig}${i}`} className="skin-img" src={asset(c.f)} alt="" draggable={false}
+  return <img ref={ref} key={`${sig}${go}${i}`} className="skin-img" src={asset(c.f)} alt="" draggable={false}
     style={{ height: `calc(var(--su,1) * ${Math.round(c.h * kk)}px)`, width: 'auto', bottom: `calc(var(--su,1) * ${-Math.round((1 - c.fy) * c.h * kk)}px)`, transform: `translateX(-${(ax * 100).toFixed(1)}%)${f ? ' scaleX(-1)' : ''}` }} />;
 }
 function getSkill(charId: string, id: string) { return getChar(charId).skills.find((x) => x.id === id); }
