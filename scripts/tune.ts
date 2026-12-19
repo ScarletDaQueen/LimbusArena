@@ -9,7 +9,7 @@ const ids = ALL_CHARACTERS.map((c) => c.id);
 let seed = 100000;
 const rnd = (n: number) => Math.floor(Math.random() * n);
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-function play(A: string[], B: string[]): 0 | 1 | 'draw' {
+function play(A: string[], B: string[]): number | 'draw' {
   let s = createBattle([A, B], seed++);
   const rng = { rng: seed * 31 };
   let n = 0;

@@ -7,7 +7,7 @@ const PER_PAIR = Number(process.argv[2] ?? 300);
 const RANDOM_GAMES = Number(process.argv[3] ?? 20000);
 const ids = ALL_CHARACTERS.map((c) => c.id);
 
-function play(t0: string[], t1: string[], seed: number): { winner: 0 | 1 | 'draw'; turns: number } {
+function play(t0: string[], t1: string[], seed: number): { winner: number | 'draw'; turns: number } {
   let s = createBattle([t0, t1], seed);
   const rng = { rng: seed ^ 0x9e3779b9 };
   let n = 0;
