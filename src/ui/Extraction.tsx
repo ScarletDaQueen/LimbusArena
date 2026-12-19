@@ -42,6 +42,7 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
   const [drops, setDrops] = useState<Drop[]>([]);
   const [refund, setRefund] = useState(0);
   const [err, setErr] = useState('');
+  const [peek, setPeek] = useState(false);
   const lock = useRef(false);
   const B = BANNERS.find((b) => b.kind === kind) ?? BANNERS[0];
   const pool = cat.filter((i) => i.gacha && i.kind === kind);
@@ -130,12 +131,40 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
                 <li>Un doublon est converti en 1 Enkephalin.</li>
               </ul>
               {err && <div className="error">{err}</div>}
+              {!empty && <button className="lb-btn ex-peek-btn" onClick={() => setPeek(true)}>Voir tout le contenu et les taux</button>}
               <div className="ex-btns">
                 <button className="lb-btn" disabled={!can(1) || phase === 'confirm'} onClick={() => ask(1)}>Extraire ×1 <span className="cost"><img src={asset('ui/enk.png')} alt="" />2</span></button>
                 <button className="lb-btn big" disabled={!can(10) || phase === 'confirm'} onClick={() => ask(10)}>Extraire ×10 <span className="cost"><img src={asset('ui/module.png')} alt="" />1</span></button>
               </div>
               {p && !can(10) && <p className="muted small">Convertis de l’Enkephalin en Module dans l’écran Enkephalin (touche la plaque du menu).</p>}
             </div>
+          </div>
+        </div>
+      )}
+      {peek && (
+        <div className="ex-modal" onClick={() => setPeek(false)}>
+          <div className="ex-dlg ex-peek" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <h3>{B.title} — contenu et taux</h3>
+            <p className="muted small">{B.ranked
+              ? 'Rareté III : 5 % · II : 25 % · I : 70 % (au moins une rareté II ou plus garantie sur un ×10). Une rareté sans objet dans la bannière est remplacée par un tirage au hasard parmi tous les objets. Doublon = 1 Enkephalin.'
+              : 'Tous les objets ont exactement le même taux. Doublon = 1 Enkephalin.'}</p>
+            {[3, 2, 1].map((r) => {
+              const items = pool.filter((i) => i.rarity === r);
+              if (!items.length) return null;
+              const emptyRate = B.ranked ? [[3, 5], [2, 25], [1, 70]].filter(([q]) => !count(q)).reduce((a, [, x]) => a + x, 0) : 0;
+              const per = B.ranked ? ({ 3: 5, 2: 25, 1: 70 } as Record<number, number>)[r] / items.length + emptyRate / pool.length : 100 / pool.length;
+              return (
+                <section key={r} className="ex-peek-grp">
+                  <h4><Rarity r={r} /> <small>{items.length} objets</small></h4>
+                  <div className="ex-peek-grid">
+                    {items.map((it) => (
+                      <div key={it.id} className="ex-peek-it"><ItemArt it={it} size={56} /><b>{it.name}</b><small>{it.kind === 'skin' && ALL_CHARACTERS.find((c) => c.id === it.char_id)?.name ? ALL_CHARACTERS.find((c) => c.id === it.char_id)?.name + ' · ' : ''}{per.toFixed(per < 1 ? 2 : 1)} %</small></div>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+            <div className="ex-actions"><button className="lb-btn" onClick={() => setPeek(false)}>Fermer</button></div>
           </div>
         </div>
       )}
