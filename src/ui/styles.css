@@ -942,7 +942,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .fgt .sprite{will-change:transform}
 .fgt.strike .sprite{animation:strikeS 1.9s ease-in-out both}
 .fgt.strike{animation:strikeT 1.9s ease-in-out both}
-@keyframes strikeT{0%{transform:none}18%{transform:translateX(calc(var(--s) * -16px))}37%{transform:translateX(calc(var(--s) * (var(--reach,90cqw) - 330px)))}55%{transform:translateX(calc(var(--s) * (var(--reach,90cqw) - 340px)))}100%{transform:none}}
+@keyframes strikeT{0%{transform:none}18%{transform:translateX(calc(var(--s) * -16px))}37%{transform:translateX(calc(var(--s) * max(0px, var(--reach,90cqw) - var(--hold,330px))))}55%{transform:translateX(calc(var(--s) * max(0px, var(--reach,90cqw) - var(--hold,330px) - 10px)))}100%{transform:none}}
 @keyframes strikeS{0%{transform:none}18%{transform:rotate(calc(var(--s) * -4deg))}37%{transform:rotate(calc(var(--s) * 3deg))}55%,100%{transform:none}}
 .fgt.rd-won,.fgt.rd-lost,.fgt.rd-tie{animation:rdInT .45s ease-out both}
 .fgt.rd-won{animation:rdInT .45s ease-out both,rdWonT 1.2s ease-in-out var(--tv) forwards}

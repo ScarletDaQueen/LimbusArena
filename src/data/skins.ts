@@ -682,3 +682,11 @@ export function skinSkillKey(set: SkinSet, charId: string, sk: SkillDef | undefi
   for (let i = n; i >= 1; i--) if (has('s' + i)) return 's' + i;
   return has('s1') ? 's1' : null;
 }
+
+/** Distance (px d'écran, dans une case de 230 px) que l'animation d'attaque atteint devant le perso : sert à l'amener au contact de sa cible. */
+export function skinAttackReach(set: SkinSet, charId: string, sk: SkillDef | undefined): number | null {
+  const k = skinSkillKey(set, charId, sk);
+  const parts = k ? set.skills[k] : undefined;
+  if (!parts) return null;
+  return Math.max(...parts.map((c) => (1 - c.cx) * c.w * set.k * (c.sc ?? 1)));
+}

@@ -1,4 +1,6 @@
 import { CountBadge, MarkedCtx, SkinCtx, Portrait, asset, coinImg } from './sprites';
+import { SKINS, skinAttackReach } from '../data/skins';
+import type { CharacterDef } from '../engine/types';
 import { SKILLFX } from '../data/skillfx';
 import { STAGES } from '../data/stages';
 import { useSettings } from './settings';
@@ -274,13 +276,21 @@ function FightHp({ u }: { u: Unit }) {
     </div>
   );
 }
+/** Skins : l'attaquant s'arrête à la portée réelle de son animation (au lieu d'une distance fixe) pour que le coup touche la cible. */
+function holdStyle(skins: Record<string, string>, f: { u: Unit; def: CharacterDef; skillId?: string | null; anim?: string }): Record<string, string> {
+  const key = skins[`${f.u.owner}:${f.def.id}`];
+  if (!key || !f.skillId || !f.anim?.includes('strike')) return {};
+  const reach = skinAttackReach(SKINS[key], f.def.id, f.def.skills.find((x) => x.id === f.skillId));
+  return reach == null ? {} : { ['--hold' as string]: `${Math.round(Math.min(700, Math.max(140, reach + 45)))}px` };
+}
+
 function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1, tick = 0 }: { tv?: number; tick?: number; rate?: number; r2?: ArenaFighter | null; cls: string; l: ArenaFighter | null; r: ArenaFighter | null; me: number; title?: string; note?: string; spark?: boolean; slash?: 'l' | 'r'; sin?: string }) {
   const skinCtx = useContext(SkinCtx);
   const one = (f: ArenaFighter | null, side: 'l' | 'r', extra = '') => {
     if (!f) return null;
     const mine = f.u.owner === me;
     return (
-      <div className={`fgt ${side} ${extra} ${f.anim ?? ''} ${mine ? 'mine' : 'enemy'}`} style={f.color ? { ['--c' as string]: f.color } : undefined}>
+      <div className={`fgt ${side} ${extra} ${f.anim ?? ''} ${mine ? 'mine' : 'enemy'}`} style={{ ...(f.color ? { ['--c' as string]: f.color } : {}), ...holdStyle(skinCtx, f) }}>
         {f.coins && (
           <div className="f-coins" style={{ ['--cs' as string]: `${f.coins.length <= 5 ? 30 : Math.max(18, Math.floor(290 / f.coins.length) - 4)}px` }}>
             {f.coins.map((c, i) => <div key={i + (c.cur ? 'c' : c.done ? 'd' : 'p')} className={`coin-slot ${c.cur ? 'cur' : ''} ${c.done ? (c.head ? 'res-h' : 'res-t') : ''}`}><Coin head={c.head} done={c.done} unbreakable={c.unb} delay={f.anim?.startsWith('rd-') ? CLASH_T0 + i * CLASH_GAP : 0} /></div>)}
