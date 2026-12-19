@@ -12,6 +12,8 @@ export interface SkinSet {
   idleBurn?: SkinClip;
   /** Échelle (px d'écran pour 1 px d'image, dans une case de 230 px). */
   k: number;
+  /** Agrandissement appliqué seulement pendant les clashs. */
+  cs?: number;
   /** L'animation d'attente (hors combat) regarde vers la gauche à l'origine : on inverse son orientation. */
   rev?: boolean;
   /** Animations de compétence : s1, s2, s3, s4… ; chaque entrée est une suite de parties jouées dans l'ordre. */
@@ -658,7 +660,8 @@ export const SKINS: Record<string, SkinSet> = {
      "fy": 0.996
     }
    ]
-  }
+  },
+  "cs": 1.35
  }
 };
 

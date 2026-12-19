@@ -1098,3 +1098,4 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 /* Skins : l'attaquant avance, reste au contact pendant que l'animation joue, puis revient */
 .fgt.strike[style*="--hold"]{animation:strikeTK var(--dur,2.2s) ease-in-out both}
 @keyframes strikeTK{0%{transform:none}8%{transform:translateX(calc(var(--s) * -16px))}16%,92%{transform:translateX(calc(var(--s) * max(0px, var(--reach,90cqw) - var(--hold,330px))))}100%{transform:none}}
+.fgt:not([class*="rd-"]) img.skin-img{--cs:1!important}
