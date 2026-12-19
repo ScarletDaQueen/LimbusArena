@@ -28,6 +28,7 @@ export const SPRITES: Record<string, string[]> = {
   yisang: ['idle.gif', 'sizzling.gif'],
   surtr: ['idle.gif'],
   ironmouse: ['idle.gif'],
+  miku: ['idle.gif'],
   roland: ['idle.webp', 'mook.webp', 'slash.webp', 'pierce.webp', 'rangal.webp', 'rangaEND.webp', 'blunt.webp', 'zelkoval.webp', 'wheels.webp', 'atelier1.webp', 'atelierEND.webp', 'durandalSTRONG.webp', 'guard.webp'],
   subaru: ['idle', 'attack', 'defense', 'shamak', 'hand', 'beatrice_idle', 'beatrice_attack', 'beatrice_cast'],
 };
@@ -176,7 +177,7 @@ function SkinView({ set, charId, pose, skillId, flip, burn }: { set: (typeof SKI
   const f = !!flip !== (!!set.rev && pose === 'idle'); // « rev » : seule l'attente regarde à gauche (hors combat)
   const kk = set.k * (c.sc ?? 1);
   const ax = f ? 1 - c.cx : c.cx; // point d'ancrage = position du perso au début de l'animation
-  return <img ref={ref} key={`${sig}${go}${i}`} className="skin-img" src={asset(c.f)} alt="" draggable={false}
+  return <img ref={ref} key={`${sig}${go}${i}`} className={`skin-img${set.pixel ? ' px' : ''}`} src={asset(c.f)} alt="" draggable={false}
     style={{ ['--cs' as string]: set.cs ?? 1, height: `calc(var(--su,1) * var(--cs,1) * ${Math.round(c.h * kk)}px)`, width: 'auto', bottom: `calc(var(--su,1) * var(--cs,1) * ${-Math.round((1 - c.fy) * c.h * kk)}px)`, transform: `translateX(-${(ax * 100).toFixed(1)}%)${f ? ' scaleX(-1)' : ''}` }} />;
 }
 function getSkill(charId: string, id: string) { return getChar(charId).skills.find((x) => x.id === id); }

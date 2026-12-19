@@ -53,3 +53,6 @@ Migration `extraction_gacha` : colonnes `shop_items.rarity` (1–3) et `shop_ite
 Migration additive `add_animated_skins` : 6 lignes dans `shop_items` (kind `skin`, gacha=true) :
 `skin_thumb`→rodion, `skin_ring`→honglu, `skin_middle`→outis, `skin_index2`→yisang, `skin_pinky`→ryoshu, `skin_vergilius`→surtr.
 Aucune donnée existante modifiée. Les animations sont dans `public/skins/` (définies dans `src/data/skins.ts`).
+
+## Skins Miku (déc. 2026)
+Ajout additif dans `shop_items` : `skin_miku_cooking`, `skin_miku_crazy`, `skin_miku_white` (rareté 1) et `skin_miku_bunny` (rareté 2), `gacha=true`. Rien d'existant modifié.

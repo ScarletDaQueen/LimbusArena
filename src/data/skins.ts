@@ -12,6 +12,8 @@ export interface SkinSet {
   idleBurn?: SkinClip;
   /** Échelle (px d'écran pour 1 px d'image, dans une case de 230 px). */
   k: number;
+  /** Pixel art : affichage net (sans lissage). */
+  pixel?: boolean;
   /** Agrandissement appliqué seulement pendant les clashs. */
   cs?: number;
   /** L'animation d'attente (hors combat) regarde vers la gauche à l'origine : on inverse son orientation. */
@@ -662,12 +664,365 @@ export const SKINS: Record<string, SkinSet> = {
    ]
   },
   "cs": 1.35
+ },
+ "miku_cooking": {
+  "char": "miku",
+  "name": "Cooking Miku",
+  "idle": {
+   "f": "skins/Miku/miku_cooking.webp",
+   "w": 81,
+   "h": 135,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "move": {
+   "f": "skins/Miku/miku_cooking.webp",
+   "w": 81,
+   "h": 135,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "damaged": {
+   "f": "skins/Miku/miku_cooking.webp",
+   "w": 81,
+   "h": 135,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "guard": {
+   "f": "skins/Miku/miku_cooking.webp",
+   "w": 81,
+   "h": 135,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "evade": {
+   "f": "skins/Miku/miku_cooking.webp",
+   "w": 81,
+   "h": 135,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "k": 1.407,
+  "pixel": true,
+  "skills": {
+   "s1": [
+    {
+     "f": "skins/Miku/miku_cooking.webp",
+     "w": 81,
+     "h": 135,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s2": [
+    {
+     "f": "skins/Miku/miku_cooking.webp",
+     "w": 81,
+     "h": 135,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s3": [
+    {
+     "f": "skins/Miku/miku_cooking.webp",
+     "w": 81,
+     "h": 135,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s4": [
+    {
+     "f": "skins/Miku/miku_cooking.webp",
+     "w": 81,
+     "h": 135,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ]
+  }
+ },
+ "miku_crazy": {
+  "char": "miku",
+  "name": "Crazy Miku",
+  "idle": {
+   "f": "skins/Miku/miku_crazy.webp",
+   "w": 81,
+   "h": 135,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "move": {
+   "f": "skins/Miku/miku_crazy.webp",
+   "w": 81,
+   "h": 135,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "damaged": {
+   "f": "skins/Miku/miku_crazy.webp",
+   "w": 81,
+   "h": 135,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "guard": {
+   "f": "skins/Miku/miku_crazy.webp",
+   "w": 81,
+   "h": 135,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "evade": {
+   "f": "skins/Miku/miku_crazy.webp",
+   "w": 81,
+   "h": 135,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "k": 1.407,
+  "pixel": true,
+  "skills": {
+   "s1": [
+    {
+     "f": "skins/Miku/miku_crazy.webp",
+     "w": 81,
+     "h": 135,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s2": [
+    {
+     "f": "skins/Miku/miku_crazy.webp",
+     "w": 81,
+     "h": 135,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s3": [
+    {
+     "f": "skins/Miku/miku_crazy.webp",
+     "w": 81,
+     "h": 135,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s4": [
+    {
+     "f": "skins/Miku/miku_crazy.webp",
+     "w": 81,
+     "h": 135,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ]
+  }
+ },
+ "miku_white": {
+  "char": "miku",
+  "name": "White Miku",
+  "idle": {
+   "f": "skins/Miku/miku_white.webp",
+   "w": 99,
+   "h": 131,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "move": {
+   "f": "skins/Miku/miku_white.webp",
+   "w": 99,
+   "h": 131,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "damaged": {
+   "f": "skins/Miku/miku_white.webp",
+   "w": 99,
+   "h": 131,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "guard": {
+   "f": "skins/Miku/miku_white.webp",
+   "w": 99,
+   "h": 131,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "evade": {
+   "f": "skins/Miku/miku_white.webp",
+   "w": 99,
+   "h": 131,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "k": 1.45,
+  "pixel": true,
+  "skills": {
+   "s1": [
+    {
+     "f": "skins/Miku/miku_white.webp",
+     "w": 99,
+     "h": 131,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s2": [
+    {
+     "f": "skins/Miku/miku_white.webp",
+     "w": 99,
+     "h": 131,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s3": [
+    {
+     "f": "skins/Miku/miku_white.webp",
+     "w": 99,
+     "h": 131,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s4": [
+    {
+     "f": "skins/Miku/miku_white.webp",
+     "w": 99,
+     "h": 131,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ]
+  }
+ },
+ "miku_bunny": {
+  "char": "miku",
+  "name": "Bunny Miku",
+  "idle": {
+   "f": "skins/Miku/miku_bunny.webp",
+   "w": 52,
+   "h": 143,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "move": {
+   "f": "skins/Miku/miku_bunny.webp",
+   "w": 52,
+   "h": 143,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "damaged": {
+   "f": "skins/Miku/miku_bunny.webp",
+   "w": 52,
+   "h": 143,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "guard": {
+   "f": "skins/Miku/miku_bunny.webp",
+   "w": 52,
+   "h": 143,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "evade": {
+   "f": "skins/Miku/miku_bunny.webp",
+   "w": 52,
+   "h": 143,
+   "ms": 500,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "k": 1.329,
+  "pixel": true,
+  "skills": {
+   "s1": [
+    {
+     "f": "skins/Miku/miku_bunny.webp",
+     "w": 52,
+     "h": 143,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s2": [
+    {
+     "f": "skins/Miku/miku_bunny.webp",
+     "w": 52,
+     "h": 143,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s3": [
+    {
+     "f": "skins/Miku/miku_bunny.webp",
+     "w": 52,
+     "h": 143,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s4": [
+    {
+     "f": "skins/Miku/miku_bunny.webp",
+     "w": 52,
+     "h": 143,
+     "ms": 500,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ]
+  }
  }
 };
 
 /** Id de l'objet (table shop_items) → clé du skin. */
 export const SKIN_ITEMS: Record<string, string> = {
   skin_thumb: 'thumb', skin_ring: 'ring', skin_middle: 'middle', skin_index2: 'index2', skin_pinky: 'pinky', skin_vergilius: 'vergilius',
+  skin_miku_cooking: 'miku_cooking', skin_miku_crazy: 'miku_crazy', skin_miku_white: 'miku_white', skin_miku_bunny: 'miku_bunny',
 };
 
 /** Quelle animation de compétence jouer pour cette compétence : clé 's1'…'s4' (ou null). */

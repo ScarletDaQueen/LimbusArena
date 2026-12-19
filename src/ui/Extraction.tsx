@@ -19,7 +19,7 @@ export function ItemArt({ it, size = 64 }: { it: ShopItem; size?: number }) {
   if (it.kind === 'pfp') return <Avatar id={`item:${it.id}`} size={size} />;
   if (it.kind === 'deco') return <img className="deco-img" src={asset(`decos/${it.file}`)} alt="" draggable={false} loading="lazy" />;
   const set = SKINS[SKIN_ITEMS[it.id]];
-  if (set) return <div className="item-skin" style={{ width: size, height: size }}><img src={asset(set.idle.f)} alt={set.name} draggable={false} style={{ height: Math.round(set.idle.h * size * 0.9 / Math.max(set.idle.h, set.idle.w * 0.9)) }} /></div>;
+  if (set) return <div className="item-skin" style={{ width: size, height: size }}><img src={asset(set.idle.f)} alt={set.name} draggable={false} className={set.pixel ? "px" : ""} style={{ height: Math.round(set.idle.h * size * 0.9 / Math.max(set.idle.h, set.idle.w * 0.9)) }} /></div>;
   const ch = ALL_CHARACTERS.find((c) => c.id === it.char_id);
   return <div className="skin-ph">{ch ? <Avatar id={`char:${ch.id}`} size={size} /> : '?'}<span>SKIN</span></div>;
 }
