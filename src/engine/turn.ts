@@ -16,6 +16,9 @@ import { SINS } from './types';
 const emptySinCount = (): Record<(typeof SINS)[number], number> =>
   Object.fromEntries(SINS.map((s) => [s, 0])) as Record<(typeof SINS)[number], number>;
 
+/** Toute esquive (kind 'evade') fonctionne comme Precognition : sa pièce est relancée contre chaque pièce adverse. */
+const isDodge = (d: { dodge?: boolean; kind: string }): boolean => !!d.dodge || d.kind === 'evade';
+
 export function createBattle(teams: [string[], string[]], seed: number): BattleState {
   const units: Unit[] = [];
   ([0, 1] as PlayerId[]).forEach((owner) => {
@@ -258,7 +261,7 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
         }
       }
       if (ev) {
-        const r = (ev.def.dodge ? resolveDodge : resolveClash)(s, { u: A, rt }, { u: main, rt: ev });
+        const r = (isDodge(ev.def) ? resolveDodge : resolveClash)(s, { u: A, rt }, { u: main, rt: ev });
         if (ev.coins.length === 0 || r.winner === 'a') {
           evades.delete(main.uid);
           done.add(main.uid);
@@ -288,7 +291,7 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
             if (autoId && rt.coins.length > 0) {
               const ev2 = buildRuntime(s, main, getSkillDef(main, autoId), null);
               pushEvent(s, 'info', `${defOf(main).name} perd le clash : Precognition se déclenche !`, { uid: main.uid, autoEvade: true });
-              const r2 = (ev2.def.dodge ? resolveDodge : resolveClash)(s, { u: A, rt }, { u: main, rt: ev2 });
+              const r2 = (isDodge(ev2.def) ? resolveDodge : resolveClash)(s, { u: A, rt }, { u: main, rt: ev2 });
               if (r2.winner === 'b') { pushEvent(s, 'info', `${defOf(main).name} ESQUIVE ${rt.def.name} !`, { uid: main.uid, evade: true }); attackMain = false; }
               else if (r2.winner === 'a') attackCoins = rt.coins.slice();
               else attackMain = false;
