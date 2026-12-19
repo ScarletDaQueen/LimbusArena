@@ -1016,13 +1016,101 @@ export const SKINS: Record<string, SkinSet> = {
     }
    ]
   }
+ },
+ "teto_synth": {
+  "char": "teto",
+  "name": "Synth V Teto",
+  "idle": {
+   "f": "skins/Teto/synth_idle.webp",
+   "w": 81,
+   "h": 124,
+   "ms": 924,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "move": {
+   "f": "skins/Teto/synth_idle.webp",
+   "w": 81,
+   "h": 124,
+   "ms": 924,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "damaged": {
+   "f": "skins/Teto/synth_s4.webp",
+   "w": 81,
+   "h": 124,
+   "ms": 504,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "guard": {
+   "f": "skins/Teto/synth_s3.webp",
+   "w": 81,
+   "h": 124,
+   "ms": 504,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "evade": {
+   "f": "skins/Teto/synth_s4.webp",
+   "w": 81,
+   "h": 124,
+   "ms": 504,
+   "cx": 0.5,
+   "fy": 1.0
+  },
+  "k": 1.532,
+  "pixel": true,
+  "skills": {
+   "s1": [
+    {
+     "f": "skins/Teto/synth_s1.webp",
+     "w": 81,
+     "h": 124,
+     "ms": 504,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s2": [
+    {
+     "f": "skins/Teto/synth_s2.webp",
+     "w": 81,
+     "h": 124,
+     "ms": 504,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s3": [
+    {
+     "f": "skins/Teto/synth_s3.webp",
+     "w": 81,
+     "h": 124,
+     "ms": 504,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ],
+   "s4": [
+    {
+     "f": "skins/Teto/synth_s4.webp",
+     "w": 81,
+     "h": 124,
+     "ms": 504,
+     "cx": 0.5,
+     "fy": 1.0
+    }
+   ]
+  }
  }
 };
 
 /** Id de l'objet (table shop_items) → clé du skin. */
 export const SKIN_ITEMS: Record<string, string> = {
   skin_thumb: 'thumb', skin_ring: 'ring', skin_middle: 'middle', skin_index2: 'index2', skin_pinky: 'pinky', skin_vergilius: 'vergilius',
-  skin_miku_cooking: 'miku_cooking', skin_miku_crazy: 'miku_crazy', skin_miku_white: 'miku_white', skin_miku_bunny: 'miku_bunny',
+  skin_miku_cooking: 'miku_cooking', skin_miku_crazy: 'miku_crazy', skin_miku_white: 'miku_white', skin_miku_bunny: 'miku_bunny', skin_teto_synth: 'teto_synth',
 };
 
 /** Quelle animation de compétence jouer pour cette compétence : clé 's1'…'s4' (ou null). */

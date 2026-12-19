@@ -29,6 +29,7 @@ export const SPRITES: Record<string, string[]> = {
   surtr: ['idle.gif'],
   ironmouse: ['idle.gif'],
   miku: ['idle.gif'],
+  teto: ['idle.webp', 'mad_idle.webp', 'attack.webp', 'attack2.webp', 'attack3.webp', 'defense.webp', 'special.webp'],
   roland: ['idle.webp', 'mook.webp', 'slash.webp', 'pierce.webp', 'rangal.webp', 'rangaEND.webp', 'blunt.webp', 'zelkoval.webp', 'wheels.webp', 'atelier1.webp', 'atelierEND.webp', 'durandalSTRONG.webp', 'guard.webp'],
   subaru: ['idle', 'attack', 'defense', 'shamak', 'hand', 'beatrice_idle', 'beatrice_attack', 'beatrice_cast'],
 };
@@ -60,6 +61,11 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
     case 'sonic':
       if (u?.flags['super']) f = pose === 'idle' ? pick('super_idle', 'idle') : slot === 's3' || slot === 'ex' ? pick('super_special', 'super_attack') : pick('super_attack');
       else f = pose === 'idle' ? pick('idle') : slot === 's3' ? pick('special', 'attack') : pick('attack');
+      break;
+    case 'teto':
+      if (pose === 'idle') f = u && u.maxHp > 0 && u.hp / u.maxHp < 0.5 ? pick('mad_idle', 'idle') : pick('idle');
+      else if (pose === 'defense') f = pick('defense');
+      else f = slot === 'ex' ? pick('special', 'attack') : slot === 's2' ? pick('attack2', 'attack') : slot === 's3' ? pick('attack3', 'attack') : pick('attack');
       break;
     case 'ragna':
       f = pose === 'idle' ? pick('idle') : slot === 'ex' ? pick('special', 'attack') : pick('attack');

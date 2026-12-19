@@ -1108,3 +1108,4 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .portrait[data-char=ironmouse] img{image-rendering:pixelated}
 .portrait[data-char=miku] img,img.skin-img.px{image-rendering:pixelated}
 .item-skin img.px{image-rendering:pixelated}
+.portrait[data-char=teto] img{image-rendering:pixelated}
