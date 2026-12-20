@@ -18,26 +18,26 @@ const tgt = (c: Ctx): Unit => c.target as Unit;
 const chaotic = (extra: Partial<CoinDef> = {}): CoinDef => ({ onTails: (c) => { c.addRes(c.self, 'chaos', 1); }, ...extra });
 
 const s1: SkillDef = {
-  id: 'im_s1', name: 'Squeak!', slot: 's1', sin: 'envy', kind: 'attack', damageType: 'blunt', basePower: 8, coinPower: -2, target: 'single',
+  id: 'im_s1', name: 'Squeak!', slot: 's1', sin: 'envy', kind: 'attack', damageType: 'blunt', basePower: 9, coinPower: -2, target: 'single',
   coins: [chaotic(), chaotic(), chaotic()],
   description: `Puissance haute, Coin Power négatif : chaque Head la réduit, donc Tails = mieux. 3 pièces, chaque Tails donne +1 Chaos. Perd ${-T.s1Sp} SP à l'usage.`,
   onUse(c) { c.changeSp(c.self, T.s1Sp, 'Squeak'); },
 };
 const s2: SkillDef = {
-  id: 'im_s2', name: 'Demon Claw', slot: 's2', sin: 'wrath', kind: 'attack', damageType: 'slash', basePower: 10, coinPower: -3, target: 'single',
+  id: 'im_s2', name: 'Demon Claw', slot: 's2', sin: 'wrath', kind: 'attack', damageType: 'slash', basePower: 12, coinPower: -3, target: 'single',
   coins: [chaotic({ onTails: (c) => { c.addRes(c.self, 'chaos', 1); c.addStatus(tgt(c), 'bleed', 2, 1); } }), chaotic({ onTails: (c) => { c.addRes(c.self, 'chaos', 1); c.addStatus(tgt(c), 'bleed', 2, 1); } }), chaotic()],
   description: `3 griffes, Coin Power négatif. Tails : +1 Chaos, et Bleed (2/1) sur les deux premières. Perd ${-T.s2Sp} SP à l'usage.`,
   onUse(c) { c.changeSp(c.self, T.s2Sp, 'Claw'); },
 };
 const s3: SkillDef = {
-  id: 'im_s3', name: 'Mousey Tantrum', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'blunt', basePower: 16, coinPower: -4, target: 'single',
+  id: 'im_s3', name: 'Mousey Tantrum', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'blunt', basePower: 18, coinPower: -4, target: 'single',
   cost: { res: 'chaos', amount: T.tantrumCost }, costText: `${T.tantrumCost} Chaos`, conditionText: `${T.tantrumCost} Chaos.`,
   coins: [chaotic(), chaotic(), chaotic()],
   description: `Crise de colère : 3 pièces lourdes (Coin Power négatif), +${T.tantrumDmg * 100} % dégâts, mais ${T.tantrumSp} SP. Coûte ${T.tantrumCost} Chaos.`,
   onUse(c, sk) { sk.dmgBonus += T.tantrumDmg; c.changeSp(c.self, T.tantrumSp, 'colère'); },
 };
 const ex: SkillDef = {
-  id: 'im_ex', name: "Demon Queen's Decree", slot: 'ex', sin: 'pride', kind: 'attack', damageType: 'slash', basePower: 14, coinPower: -3, target: 'all',
+  id: 'im_ex', name: "Demon Queen's Decree", slot: 'ex', sin: 'pride', kind: 'attack', damageType: 'slash', basePower: 16, coinPower: -3, target: 'all',
   cost: { res: 'chaos', amount: T.decreeCost }, costText: `${T.decreeCost} Chaos`, conditionText: `${T.decreeCost} Chaos.`,
   coins: [
     { onHit: (c) => { c.addStatus(tgt(c), 'burn', 3, 2); } },
@@ -48,7 +48,7 @@ const ex: SkillDef = {
   onUse(c) { c.addStatus(c.self, 'protection', T.decreeProtect, 0, { next: true }); },
 };
 const dodge: SkillDef = {
-  id: 'im_def', name: 'Skitter Away', slot: 'def', sin: 'envy', kind: 'evade', damageType: 'blunt', basePower: 9, coinPower: -3, target: 'self', coins: [{}],
+  id: 'im_def', name: 'Skitter Away', slot: 'def', sin: 'envy', kind: 'evade', damageType: 'blunt', basePower: 10, coinPower: -3, target: 'self', coins: [{}],
   description: `Défense (1 pièce). Si elle gagne le clash : +${T.dodgeChaos} Chaos et +5 SP.`,
   onClashWin(c) { c.addRes(c.self, 'chaos', T.dodgeChaos); c.changeSp(c.self, 5, 'Skitter'); },
 };

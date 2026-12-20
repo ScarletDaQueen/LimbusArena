@@ -10,11 +10,11 @@ export const SONIC_TUNING = {
   s1AdvCap: CONFIG.SPEED_ADVANTAGE_CAP,
   /** Plafond de l'avantage de Speed pour Somersault Kick (valeurs ×3 par point). */
   s3AdvCap: 2,
-  s3ClashPerPoint: 3,
+  s3ClashPerPoint: 2,
   s3CoinPerPoint: 3,
   /** High Speed Somersault Kick : ×2 par point, mais plafonné. */
   s32Mult: 2,
-  s32ClashCap: 8,
+  s32ClashCap: 5,
   s32CoinCap: 8,
   s32DmgBonus: 0.15,
   s32MinSpeed: 5,
@@ -87,7 +87,7 @@ const s3: SkillDef = {
   id: 'sonic_s3', name: 'Somersault Kick', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'blunt',
   basePower: 4, coinPower: 3, target: 'single',
   coins: [{}, {}, {}, {}],
-  description: '4 Coins. +3 Clash Power et +3 Coin Power par point de Speed d\'avance (plafonné). Clash gagné : +4 Chaos Emeralds.',
+  description: '4 Coins. +2 Clash Power et +3 Coin Power par point de Speed d\'avance (plafonné). Clash gagné : +4 Chaos Emeralds.',
   conditionText: `Avantage de Speed pris en compte : max ${SONIC_TUNING.s3AdvCap}.`,
   onUse(c, sk) {
     s3Bonuses(c, sk, 1, 99, 99);

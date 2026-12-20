@@ -439,7 +439,11 @@ export const ryoshu: CharacterDef = {
       const ally = hosAllies(c).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
       const moved = Math.floor(amount * T.transferShare);
       if (!ally || moved <= 0) return;
-      c.heal(u, moved);
+      // Le transfert ne doit JAMAIS la ressusciter : si le coup est létal même après transfert, elle tombe.
+      const before = Number(u.flags['hpBeforeHit'] ?? u.hp + amount);
+      const after = before - (amount - moved);
+      if (after <= 0) return;
+      c.heal(u, after - u.hp);
       c.damageFixed(ally, moved, null, 'Saikai (transfert)');
     },
     onLethal(c) {

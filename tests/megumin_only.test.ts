@@ -43,3 +43,20 @@ describe('Megumin : réveil après Explosion', () => {
     expect(mm().statuses['fragile']?.potency).toBe(4);
   });
 });
+
+describe('Ryoshu : plus immortelle', () => {
+  it('un coup létal la tue (dernier souffle une seule fois), même avec un allié HoS vivant', () => {
+    let s = createBattle([['ryoshu', 'rodion'], ['sonic', 'goku']], 5);
+    const r = s.units.find((u) => u.charId === 'ryoshu')!;
+    const att = s.units.find((u) => u.charId === 'sonic')!;
+    let deaths = 0;
+    for (let i = 0; i < 12 && r.alive; i++) {
+      r.hp = 1; r.invulnerable = false;
+      const st = resolveTurn(s, [{ unit: att.uid, skillId: 'sonic_s1', target: r.uid }]);
+      s = st;
+      deaths = s.units.find((u) => u.uid === r.uid)!.alive ? 0 : 1;
+      if (deaths) break;
+    }
+    expect(deaths).toBe(1);
+  });
+});

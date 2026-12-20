@@ -387,6 +387,7 @@ function damageFixedCore(s: BattleState, target: Unit, amount: number, attacker:
     pushEvent(s, 'damage', `${nameOf(target)} : Shield absorbe ${absorbed}.`, { uid: target.uid, shield: absorbed });
   }
   if (dmg > 0) {
+    target.flags['hpBeforeHit'] = target.hp; // PV avant le coup (le hp est borné à 0 ensuite)
     target.hp = Math.max(0, target.hp - dmg);
     target.stats.taken += dmg;
     attacker.stats.dealt += dmg;
