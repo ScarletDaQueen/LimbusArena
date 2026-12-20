@@ -1150,3 +1150,5 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .portrait[data-char=gilgamesh] img{image-rendering:pixelated}
 /* Gilgamesh : sprites agrandis (toutes poses), ancrés aux pieds */
 .hud-sprite.portrait[data-char=gilgamesh] img,.fgt .portrait.sprite[data-char=gilgamesh] img{transform:scale(1.5);transform-origin:50% 100%}
+/* Gilgamesh : plus grand dans l'onglet Sinners et la fiche du personnage */
+.cc-art .portrait[data-char=gilgamesh] img,.im-portrait.portrait[data-char=gilgamesh] img{transform:scale(1.7);transform-origin:50% 100%}
