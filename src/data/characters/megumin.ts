@@ -21,6 +21,8 @@ export const MEGUMIN_TUNING = {
   flareCost: 2,
   burstCost: 4,
   manaOnHit: 1,
+  /** « Megumin's only magic! » : tours de charge avant l'incantation automatique. */
+  onlyMagicTurns: 3,
 };
 const T = MEGUMIN_TUNING;
 const tgt = (c: Ctx): Unit => c.target as Unit;
@@ -70,9 +72,7 @@ const chant: SkillDef = {
   conditionText: 'Il faut assez de Mana pour lancer ensuite Explosion (8).',
   costText: `${T.chantCost} Mana`,
   onUse(c) {
-    c.addStatus(c.self, 'chant', 2, 0);
-    c.self.flags['chantTurn'] = c.state.turn;
-    c.log('Megumin entonne son incantation… « Ô lueur cramoisie, éveille-toi ! »', 'ultimate', { uid: c.self.uid, chant: true });
+    castChant(c, 'Megumin entonne son incantation… « Ô lueur cramoisie, éveille-toi ! »');
   },
 };
 const explosion: SkillDef = {
@@ -99,11 +99,26 @@ const explosion: SkillDef = {
   },
 };
 
+/** Lance l'incantation (statut + vulnérabilité du tour), sans toucher à la Mana. */
+function castChant(c: Ctx, text: string): void {
+  c.addStatus(c.self, 'chant', 2, 0);
+  c.self.flags['chantTurn'] = c.state.turn;
+  c.log(text, 'ultimate', { uid: c.self.uid, chant: true });
+}
+
 const barrier: SkillDef = {
   id: 'megu_def', name: 'Magic Barrier', slot: 'def', sin: 'sloth', kind: 'evade', damageType: 'blunt',
   basePower: 3, coinPower: 5, target: 'self', coins: [{}],
   description: "Défense (1 Coin) : gagne un Shield de 40 PV en l'invoquant. Si elle remporte le clash, récupère 3 Mana et 4 SP.",
-  onUse(c) { c.addStatus(c.self, 'shield', 40, 0); },
+  onUse(c) {
+    c.addStatus(c.self, 'shield', 40, 0);
+    // Megumin's only magic! : chargé à fond, la défense déclenche l'incantation gratuitement.
+    const u = c.self;
+    if (c.getRes(u, 'only') >= T.onlyMagicTurns && !chanted(u) && !u.statuses['exhausted']) {
+      c.setRes(u, 'only', 0);
+      castChant(c, 'Megumin\'s only magic ! L’incantation se déclenche d’elle-même… « Ô lueur cramoisie, éveille-toi ! »');
+    }
+  },
   onClashWin(c) { c.addRes(c.self, 'mana', 3); c.changeSp(c.self, 4, 'barrière'); },
 };
 
@@ -118,16 +133,19 @@ export const megumin: CharacterDef = {
   statuses,
   resources: [
     { key: 'mana', label: 'Mana', max: T.manaMax, initial: T.manaStart, color: '#6f7cff', desc: '+2 par tour. Sorts et Explosion en consomment.' },
+    { key: 'only', label: "Megumin's only magic!", max: T.onlyMagicTurns, initial: 0, color: '#ff5a3c', desc: 'Se charge de +1 par tour. À 3 : sa prochaine défense lance Chant automatiquement (gratuit).' },
   ],
   passives: [
     { id: 'mana', name: 'Réserve de Mana', description: `+${T.manaPerTurn} Mana par tour (max ${T.manaMax}). Une touche de Staff Bash rend ${T.manaOnHit} Mana.` },
     { id: 'chant', name: 'Incantation vulnérable', description: 'Le tour où elle chante, elle subit +50 % de dégâts ; un Stagger interrompt l’incantation (Mana perdue).' },
+    { id: 'only_magic', name: "Megumin's only magic!", description: `Se charge en ${T.onlyMagicTurns} tours (+1 par tour). Chargé à ${T.onlyMagicTurns}, Magic Barrier lance automatiquement Chant (sans Mana) et la charge retombe à 0. Rien ne se charge après Explosion.` },
     { id: 'exhaust', name: 'Épuisement', description: `Après Explosion : Mana à 0, Sanity ${T.exhaustSp}, Stagger pour le reste du combat.` },
   ],
   notes: ['Explosion est volontairement très puissante mais prévisible : le chant la rend fragile, et un adversaire qui survit la punit.'],
   hooks: {
     onTurnStart(c) {
       c.addRes(c.self, 'mana', T.manaPerTurn);
+      if (!c.self.statuses['exhausted']) c.addRes(c.self, 'only', 1);
     },
     damageTakenMod(c) {
       const u = c.self;
