@@ -369,6 +369,9 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
   if (!ev) return <div className="stage idle"><span className="muted">Choisis tes compétences</span></div>;
   const d = ev.data ?? {};
   const name = (uid: unknown) => (typeof uid === 'string' ? getChar(battle.units.find((u) => u.uid === uid)?.charId ?? 'sonic').name : '');
+  if (ev.kind === 'transform' && d.ssj === true && battle.units.find((u) => u.uid === d.uid)?.charId === 'goku') {
+    return <div className="stage banner transform goku-tf" key={`${ev.text}${battle.turn}`}><img className="tf-gif" src={asset('sprites/goku/v4_transform.webp')} alt="Goku se transforme" /></div>;
+  }
   if (ev.kind === 'ultimate' || ev.kind === 'transform' || ev.kind === 'revive') {
     return <div className={`stage banner ${ev.kind}`} key={ev.text}><div className="big-text">{ev.text}</div></div>;
   }

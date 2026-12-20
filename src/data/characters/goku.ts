@@ -116,7 +116,7 @@ const superSaiyan: StatusDef = {
 export const goku: CharacterDef = {
   id: 'goku', name: 'Goku', title: 'Saiyan Raised on Earth', franchise: 'Dragon Ball', color: '#ff9a1f',
   source: 'Création originale', official: false,
-  description: `Combattant polyvalent : mêlée (Blunt) et attaques de Ki (Pierce). Sa rage monte quand il frappe et encaisse ; jauge pleine = Super Saiyan (${G.ssjTurns} tours), puis épuisement. Ultime : Kamehameha.`,
+  description: `Combattant polyvalent : mêlée (Blunt) et attaques de Ki (Pierce). Sa rage monte quand il frappe et encaisse ; jauge pleine = Super Saiyan (${G.ssjTurns} tours), puis retour à la normale. Ultime : Kamehameha.`,
   hp: 250, speed: [3, 6], defense: 58, offense: 61, staggerThresholds: [50],
   res: { slash: 1, pierce: 1.5, blunt: 1 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1.25 },
@@ -129,7 +129,7 @@ export const goku: CharacterDef = {
   passives: [
     { id: 'kicontrol', name: 'Ki Control', description: `+${G.kiPerTurn} Ki au début de chaque tour (max ${G.kiMax}). Head sur Dragon Fist Barrage : +1 Ki.` },
     { id: 'saiyan', name: 'Saiyan Pride', description: 'Rage +1 par coup porté ou encaissé, +2 par clash perdu. Pleine à 8 : Super Saiyan en fin de tour.' },
-    { id: 'ssj', name: 'Super Saiyan', description: `${G.ssjTurns} tours : puissance accrue, Head → Burn, Meteor Combination devient Meteor Smash (5 Coins). Fin : épuisement (Power Down ${G.exhaustPowerDown}, Defense Level Down ${G.exhaustDefLevelDown}, Fragile ${G.exhaustFragile}).` },
+    { id: 'ssj', name: 'Super Saiyan', description: `${G.ssjTurns} tours : puissance accrue, Head → Burn, Meteor Combination devient Meteor Smash (5 Coins). Fin de la transformation : retour à la normale, sans malus.` },
   ],
   notes: [
     'Super Saiyan consomme du Ki chaque tour : mal géré, il se termine avant 3 tours.',
@@ -169,10 +169,7 @@ export const goku: CharacterDef = {
         if (!u.statuses['super_saiyan'] || c.getRes(u, 'ki') <= 0) {
           c.clearStatus(u, 'super_saiyan');
           c.setRes(u, 'rage', 0);
-          c.addStatus(u, 'power_down', G.exhaustPowerDown, 0, { next: true });
-          c.addStatus(u, 'defense_level_down', G.exhaustDefLevelDown, 0, { next: true });
-          c.addStatus(u, 'fragile', G.exhaustFragile, 0, { next: true });
-          c.log('Goku redevient normal... ÉPUISEMENT (Power Down, Defense Level Down, Fragile).', 'transform', { uid: u.uid, ssj: false });
+          c.log('Goku redevient normal.', 'transform', { uid: u.uid, ssj: false });
         }
       } else if (c.getRes(u, 'rage') >= G.rageMax) {
         c.addStatus(u, 'super_saiyan', 0, G.ssjTurns, { set: true });

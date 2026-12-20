@@ -1130,3 +1130,5 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 @media (max-width:480px){.mode-list{grid-template-columns:1fr}}
 .hud-side{zoom:var(--hz,1)}
 .hud-side .hud-unit{flex-shrink:0}
+.stage.goku-tf{display:flex;align-items:center;justify-content:center}
+.stage.goku-tf .tf-gif{height:min(92%,230px);max-height:100%;image-rendering:pixelated;filter:drop-shadow(0 0 14px #ffd23f)}
