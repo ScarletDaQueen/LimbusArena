@@ -1146,3 +1146,5 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .im-pico.img{width:46px;height:46px;border:0;background:none;object-fit:contain;padding:0}
 
 .hud-hand{display:flex;justify-content:center;gap:2px;margin-top:2px}.hud-hand .tier{background:#000a;font-weight:800}
+
+.portrait[data-char=gilgamesh] img{image-rendering:pixelated}

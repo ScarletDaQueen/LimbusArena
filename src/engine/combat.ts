@@ -733,7 +733,7 @@ export function getAvailableSkills(s: BattleState, u: Unit): SkillDef[] {
 }
 
 export function canAct(u: Unit): boolean {
-  return u.alive && !u.staggered && !u.statuses['stunned'];
+  return u.alive && !u.staggered && !u.statuses['stunned'] && !u.statuses['pride_king'];
 }
 
 export function sinOfSkill(sk: SkillDef): Sin {

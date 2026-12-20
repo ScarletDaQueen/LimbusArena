@@ -23,6 +23,7 @@ export const BALANCE: Record<string, { hp: number; dmg: number }> = {
   teto: { hp: 2.0, dmg: 3.0 },
   miku: { hp: 2.0, dmg: 4.4 },
   ironmouse: { hp: 3.4, dmg: 2.4 },
+  gilgamesh: { hp: 1.1, dmg: 1.1 },
 };
 
 /** Buff global de PV (×2 pour tous, ×3 pour Yi Sang), appliqué en plus de BALANCE. */
