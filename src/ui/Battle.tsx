@@ -752,7 +752,7 @@ export function BattleScreen({ h }: { h: Handle }) {
         <div className={`hud-bg ${stageUrl ? 'has-stage' : ''}`} style={stageUrl ? { backgroundImage: `url(${stageUrl})` } : undefined} />
         <div className="hud-side l">
           {myUnits.map((u) => <FieldUnit key={u.uid} u={u} me={me} side="l" view={view(u)} selected={selected === u.uid} targetable={false} isTarget={false}
-            acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} planColor={planColorOf(u)} plan={!rp && !committed && u.owner === me && u.alive && canAct(u) ? { skill: plan[u.uid] ? getChar(u.charId).skills.find((x) => x.id === plan[u.uid].skillId) ?? null : null } : undefined} upgraded={upgradesOf(u)} floats={floatsFor(u.uid)} shield={shieldOf(u)} prescriptTarget={!!u.statuses['prescript_target']}
+            acting={rp?.cur?.data?.uid === u.uid && rp.cur.kind === 'skill'} planColor={planColorOf(u)} plan={!rp && !committed && u.owner === me && u.alive && canAct(u) ? { skill: plan[u.uid] ? getChar(u.charId).skills.find((x) => x.id === plan[u.uid].skillId) ?? null : null } : undefined} upgraded={upgradesOf(u)} floats={floatsFor(u.uid)} shield={shieldOf(u)} hand={!rp && !committed && u.owner !== me && u.alive && canAct(u) ? u.hand : undefined} prescriptTarget={!!u.statuses['prescript_target']}
             dieRef={(el) => { dieRefs.current[u.uid] = el; }} onClick={() => clickUnit(live.find((x) => x.uid === u.uid) ?? u)} onInfo={() => setInfo(u.charId + '|' + u.uid)} />)}
         </div>
         <div className="hud-side r">

@@ -61,6 +61,8 @@ export interface FieldUnitProps {
   selected: boolean; targetable: boolean; aim?: boolean; isTarget: boolean; acting: boolean;
   planColor?: string; upgraded?: SkillDef[]; floats: { key: string; text: string; cls: string }[];
   shield: number; prescriptTarget: boolean; plan?: { skill: SkillDef | null };
+  /** Cartes en main d'une unité qui n'est pas à moi : on voit quels niveaux (S1/S2/S3) elle peut jouer, pas ce qu'elle choisit. */
+  hand?: string[];
   dieRef: (el: HTMLElement | null) => void;
   onClick: () => void; onInfo: () => void;
   onDropSkill?: (e: DragEvent) => void;
@@ -110,6 +112,7 @@ export function FieldUnit(p: FieldUnitProps) {
         <button className="hud-info" onClick={(e) => { e.stopPropagation(); p.onInfo(); }} title="Stats, résistances et compétences">ⓘ</button>
       </div>
       <div className="hud-name">{d.name}{u.flags['super'] ? ' ✦SUPER' : ''}</div>
+      {p.hand && p.hand.length > 0 && <div className="hud-hand" title="Niveaux de compétences en main ce tour (on ne voit pas laquelle sera jouée)">{p.hand.map((x, i) => <b key={i} className={`tier t-${x}`}>{x.toUpperCase()}</b>)}</div>}
       {d.resources.length > 0 && (
         <div className="hud-res">
           {d.resources.map((r) => {
