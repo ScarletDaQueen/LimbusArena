@@ -1140,3 +1140,6 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .deco-hole .pf-avatar{width:100%!important;height:100%!important;border:0;border-radius:0}
 .pf-head.has-deco{flex-direction:column;align-items:flex-start;gap:10px}
 .plate-id.has-deco{gap:10px;padding:4px 10px 4px 4px}
+
+.ex-peek-it{position:relative}.ex-peek-it.owned{border-color:#4fa84a88}
+.own-v{position:absolute;top:2px;right:3px;font-style:normal;font-size:15px;line-height:1;z-index:2;filter:drop-shadow(0 1px 2px #000)}

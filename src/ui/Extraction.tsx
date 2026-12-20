@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SKINS, SKIN_ITEMS } from '../data/skins';
 import { ALL_CHARACTERS } from '../data';
-import { extractItems, useAccount, useCatalog } from '../net/account';
+import { extractItems, loadInventory, useAccount, useCatalog } from '../net/account';
 import type { Drop, ShopItem } from '../net/account';
 import { supabaseConfigured } from '../net/supabaseTransport';
 import { Screen } from './Screens';
@@ -44,6 +44,11 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
   const [err, setErr] = useState('');
   const [peek, setPeek] = useState(false);
   const lock = useRef(false);
+  // Objets déjà possédés : affichés avec un ✅ dans la liste des taux.
+  const [owned, setOwned] = useState<string[]>([]);
+  const refreshOwned = useCallback(() => { void loadInventory().then(setOwned).catch(() => undefined); }, []);
+  useEffect(() => { if (p) refreshOwned(); }, [p?.id, refreshOwned]); // eslint-disable-line react-hooks/exhaustive-deps
+  const has = (id: string) => owned.includes(id);
   const B = BANNERS.find((b) => b.kind === kind) ?? BANNERS[0];
   const pool = cat.filter((i) => i.gacha && i.kind === kind);
   const empty = pool.length === 0;
@@ -63,7 +68,7 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
       if (typeof r === 'string') { setErr(r); setPhase('idle'); return; }
       const wait = getSettings().reduceMotion ? 0 : Math.max(0, 2600 - (Date.now() - t0));
       await new Promise((ok) => setTimeout(ok, wait));
-      setDrops(r.items); setRefund(r.refund); setPhase('result');
+      setDrops(r.items); setRefund(r.refund); setPhase('result'); refreshOwned();
     } catch { setErr('Erreur réseau, réessaie.'); setPhase('idle'); }
     finally { lock.current = false; }
   };
@@ -145,6 +150,7 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
         <div className="ex-modal" onClick={() => setPeek(false)}>
           <div className="ex-dlg ex-peek" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
             <h3>{B.title} — contenu et taux</h3>
+            {p && <p className="small own-count">✅ {pool.filter((i) => has(i.id)).length} / {pool.length} possédés</p>}
             <p className="muted small">{B.ranked
               ? 'Rareté III : 5 % · II : 25 % · I : 70 % (au moins une rareté II ou plus garantie sur un ×10). Une rareté sans objet dans la bannière est remplacée par un tirage au hasard parmi tous les objets. Doublon = 1 Enkephalin.'
               : 'Tous les objets ont exactement le même taux. Doublon = 1 Enkephalin.'}</p>
@@ -158,7 +164,7 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
                   <h4><Rarity r={r} /> <small>{items.length} objets</small></h4>
                   <div className="ex-peek-grid">
                     {items.map((it) => (
-                      <div key={it.id} className="ex-peek-it"><ItemArt it={it} size={56} /><b>{it.name}</b><small>{it.kind === 'skin' && ALL_CHARACTERS.find((c) => c.id === it.char_id)?.name ? ALL_CHARACTERS.find((c) => c.id === it.char_id)?.name + ' · ' : ''}{per.toFixed(per < 1 ? 2 : 1)} %</small></div>
+                      <div key={it.id} className={`ex-peek-it ${has(it.id) ? 'owned' : ''}`}>{has(it.id) && <i className="own-v" title="Déjà possédé">✅</i>}<ItemArt it={it} size={56} /><b>{it.name}</b><small>{it.kind === 'skin' && ALL_CHARACTERS.find((c) => c.id === it.char_id)?.name ? ALL_CHARACTERS.find((c) => c.id === it.char_id)?.name + ' · ' : ''}{per.toFixed(per < 1 ? 2 : 1)} %</small></div>
                     ))}
                   </div>
                 </section>
