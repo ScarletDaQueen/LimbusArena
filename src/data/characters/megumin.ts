@@ -4,7 +4,7 @@ import type { CharacterDef, Ctx, SkillDef, SkillRuntime, StatusDef, Unit } from 
 //  MEGUMIN — Konosuba (création originale)
 //  Archimage « tout ou rien » : Mana, magie explosive, incantation en 2 tours, EXPLOSION.
 //  Contrepartie : fragile pendant le chant, interrompue si elle est Stagger, et épuisée
-//  (Stagger permanent, Mana à 0, Sanity effondrée) après Explosion.
+//  (Stagger 3 tours, Mana à 0, Sanity effondrée, puis 4 Fragile au réveil) après Explosion.
 // =====================================================================
 export const MEGUMIN_TUNING = {
   manaMax: 12,
@@ -12,11 +12,13 @@ export const MEGUMIN_TUNING = {
   manaPerTurn: 2,
   chantCost: 2,
   explosionCost: 8,
-  explosion: { basePower: 70, coinPower: 18, burn: 5, burnCount: 3 },
+  explosion: { basePower: 54, coinPower: 14, burn: 5, burnCount: 3 },
   /** Dégâts subis en plus pendant le tour où elle chante. */
   chantVulnerability: 0.5,
   /** Tours d'immobilisation après Explosion (le tour de l'Explosion ne compte pas). */
-  exhaustTurns: 2,
+  exhaustTurns: 3,
+  /** Fragile subi au réveil. */
+  wakeFragile: 4,
   exhaustSp: -25,
   flareCost: 2,
   burstCost: 4,
@@ -33,7 +35,7 @@ const statuses: StatusDef[] = [
     desc: 'Megumin chante : elle est vulnérable (+50 % dégâts subis) ce tour. Explosion devient disponible au tour suivant.',
     onTurnEnd(c, owner) { c.removeStatus(owner, 'chant', 0, 1); } },
   { id: 'exhausted', name: 'Épuisement', kind: 'debuff', usesPotency: false, usesCount: true, maxCount: 4,
-    desc: 'Megumin est épuisée pour le reste du combat (Stagger permanent).',
+    desc: `Megumin est épuisée (Stagger) pendant ${T.exhaustTurns} tours, puis se relève avec ${T.wakeFragile} Fragile.`,
   },
 ];
 
@@ -94,7 +96,7 @@ const explosion: SkillDef = {
     c.changeSp(u, T.exhaustSp, 'Explosion');
     c.addStatus(u, 'exhausted', 1, 1);
     c.forceStagger(u);
-    u.staggerLeft = 9999; // Stagger permanent : elle ne se relève plus de tout le combat
+    u.staggerLeft = T.exhaustTurns + 1; // Stagger pendant exhaustTurns tours, puis réveil (voir onTurnStart)
     c.log('Megumin s’effondre, vidée de toute sa magie…', 'stagger', { uid: u.uid, exhausted: true });
   },
 };
@@ -125,7 +127,7 @@ const barrier: SkillDef = {
 export const megumin: CharacterDef = {
   id: 'megumin', name: 'Megumin', title: 'Archwizard of the Crimson Demon Clan', franchise: 'Konosuba', color: '#e01b24',
   source: 'Création originale', official: false,
-  description: 'Une archimage obsédée par les explosions. Elle gère sa Mana, chante un tour entière (vulnérable), puis lâche EXPLOSION : une seule pièce monstrueuse sur toute l’équipe adverse. Elle est ensuite en Stagger jusqu’à la fin du combat.',
+  description: 'Une archimage obsédée par les explosions. Elle gère sa Mana, chante un tour entière (vulnérable), puis lâche EXPLOSION : une seule pièce monstrueuse sur toute l’équipe adverse. Elle est ensuite en Stagger 3 tours, puis se relève avec 4 Fragile.',
   hp: 185, speed: [2, 5], defense: 50, offense: 62, staggerThresholds: [50],
   res: { slash: 1.5, pierce: 1.5, blunt: 1 },
   sinRes: { wrath: 0.5, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1 },
@@ -139,13 +141,19 @@ export const megumin: CharacterDef = {
     { id: 'mana', name: 'Réserve de Mana', description: `+${T.manaPerTurn} Mana par tour (max ${T.manaMax}). Une touche de Staff Bash rend ${T.manaOnHit} Mana.` },
     { id: 'chant', name: 'Incantation vulnérable', description: 'Le tour où elle chante, elle subit +50 % de dégâts ; un Stagger interrompt l’incantation (Mana perdue).' },
     { id: 'only_magic', name: "Megumin's only magic!", description: `Se charge en ${T.onlyMagicTurns} tours (+1 par tour). Chargé à ${T.onlyMagicTurns}, Magic Barrier lance automatiquement Chant (sans Mana) et la charge retombe à 0. Rien ne se charge après Explosion.` },
-    { id: 'exhaust', name: 'Épuisement', description: `Après Explosion : Mana à 0, Sanity ${T.exhaustSp}, Stagger pour le reste du combat.` },
+    { id: 'exhaust', name: 'Épuisement', description: `Après Explosion : Mana à 0, Sanity ${T.exhaustSp}, Stagger pendant ${T.exhaustTurns} tours, puis réveil avec ${T.wakeFragile} Fragile.` },
   ],
   notes: ['Explosion est volontairement très puissante mais prévisible : le chant la rend fragile, et un adversaire qui survit la punit.'],
   hooks: {
     onTurnStart(c) {
-      c.addRes(c.self, 'mana', T.manaPerTurn);
-      if (!c.self.statuses['exhausted']) c.addRes(c.self, 'only', 1);
+      const u = c.self;
+      if (u.statuses['exhausted'] && !u.staggered) {
+        c.clearStatus(u, 'exhausted');
+        c.addStatus(u, 'fragile', T.wakeFragile, 0);
+        c.log(`Megumin se relève, tremblante… (${T.wakeFragile} Fragile)`, 'info', { uid: u.uid });
+      }
+      c.addRes(u, 'mana', T.manaPerTurn);
+      if (!u.statuses['exhausted']) c.addRes(u, 'only', 1);
     },
     damageTakenMod(c) {
       const u = c.self;

@@ -1,5 +1,5 @@
 import '../src/data';
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createBattle, getChar, resolveTurn } from '../src/engine';
 
 it("Megumin's only magic! : chargé à 3, la défense lance Chant automatiquement", () => {
@@ -24,4 +24,22 @@ it("Megumin's only magic! : chargé à 3, la défense lance Chant automatiquemen
   expect(log[2][1]).toBeGreaterThan(0);
   expect(log[2][2]).toBe(3);
   expect(log[2][0]).toBe(1);
+});
+
+describe('Megumin : réveil après Explosion', () => {
+  it('reste Stagger 3 tours puis se relève avec 4 Fragile', () => {
+    let s = createBattle([['megumin', 'sonic'], ['rodion', 'goku']], 11);
+    const m = s.units[0];
+    m.statuses['chant'] = { count: 1, potency: 0 } as never;
+    m.flags['chantTurn'] = -1;
+    m.res['mana'] = 12;
+    s = resolveTurn(s, [{ unit: m.uid, skillId: 'megu_explosion', target: null }]);
+    const mm = () => s.units.find((u) => u.uid === m.uid)!;
+    expect(mm().staggered).toBe(true);
+    let t = 0;
+    while (mm().staggered && t < 8) { s = resolveTurn(s, []); t++; }
+    expect(t).toBe(3);
+    expect(mm().statuses['exhausted']).toBeUndefined();
+    expect(mm().statuses['fragile']?.potency).toBe(4);
+  });
 });
