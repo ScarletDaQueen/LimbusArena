@@ -4,7 +4,7 @@ import { ALL_CHARACTERS } from '../data';
 import { ENK_INTERVAL_MS, enkInfo, levelInfo } from '../data/levels';
 import type { EnkInfo } from '../data/levels';
 import { loadMails, syncEnk, useAccount } from '../net/account';
-import { Avatar } from './Profile';
+import { Avatar, DecoFrame } from './Profile';
 import { asset, spriteUrl } from './sprites';
 import type { View } from './Screens';
 import { MODES, MODE_LIST } from '../draft/modes';
@@ -81,9 +81,9 @@ function Plate({ onNav }: { onNav: (v: View) => void }) {
   if (!p || !E) return <button className="plate out" onClick={() => onNav('profile')}>{status === 'loading' ? 'Connexion…' : 'Non connecté — touche pour te connecter'}</button>;
   const L = levelInfo(p.exp);
   return (
-    <div className="plate" style={deco ? { backgroundImage: `linear-gradient(90deg,#150c08cc 18%,#150c0822),url(${deco})`, backgroundSize: 'cover', backgroundPosition: 'right center' } : undefined}>
-      <button className="plate-id" onClick={() => onNav('profile')} title="Ouvrir le profil">
-        <Avatar id={p.avatar} size={50} />
+    <div className="plate">
+      <button className={`plate-id ${deco ? 'has-deco' : ''}`} onClick={() => onNav('profile')} title="Ouvrir le profil">
+        {deco ? <DecoFrame deco={deco} avatar={p.avatar} width={168} /> : <Avatar id={p.avatar} size={50} />}
         <div className="plate-lv"><small>LV</small><b>{String(L.level).padStart(3, '0')}</b></div>
         <div className="plate-mid">
           <b className="plate-name">{p.username}</b>

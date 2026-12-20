@@ -24,6 +24,16 @@ export function Avatar({ id, size = 64 }: { id: string; size?: number }) {
   );
 }
 
+/** Bannière de profil : la photo de profil se place DANS le trou rond de la bannière (le cadre passe par-dessus). */
+export function DecoFrame({ deco, avatar, width }: { deco: string; avatar: string; width: number | string }) {
+  return (
+    <div className="deco-frame" style={{ width }}>
+      <div className="deco-hole"><Avatar id={avatar} size={64} /></div>
+      <img className="deco-over" src={deco} alt="" draggable={false} />
+    </div>
+  );
+}
+
 export const mostPlayed = (counts: Record<string, number>): { id: string; n: number } | null => {
   const e = Object.entries(counts).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   return e.length ? { id: e[0][0], n: e[0][1] } : null;
@@ -175,8 +185,8 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
       {p && (
         <div className="pf-cols">
           <div className="pf-left">
-            <div className="pf-card pf-head" style={deco ? { backgroundImage: `linear-gradient(90deg,#150c08d0 22%,#150c0822),url(${deco})`, backgroundSize: 'cover', backgroundPosition: 'right center' } : undefined}>
-              <Avatar id={p.avatar} size={96} />
+            <div className={`pf-card pf-head ${deco ? 'has-deco' : ''}`}>
+              {deco ? <DecoFrame deco={deco} avatar={p.avatar} width="min(100%, 440px)" /> : <Avatar id={p.avatar} size={96} />}
               <div><h1>{p.username}</h1><PhraseText p={p} /><div className="muted small">Membre depuis le {new Date(p.created_at).toLocaleDateString('fr-FR')}</div></div>
             </div>
             {L && <div className="pf-card pf-lv">
