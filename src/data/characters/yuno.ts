@@ -20,17 +20,17 @@ const tgt = (c: Ctx): Unit => c.target as Unit;
 const low = (u: Unit): boolean => u.hp < u.maxHp * T.diveBelow;
 
 const s1: SkillDef = {
-  id: 'yuno_s1', name: 'Wind Jab', slot: 's1', sin: 'envy', kind: 'attack', damageType: 'blunt',
+  id: 'yuno_s1', name: 'Wind Jab', slot: 's1', sin: 'gluttony', kind: 'attack', damageType: 'blunt',
   basePower: 4, coinPower: 3, target: 'single', coins: [{}, {}],
   description: 'Un coup de poing léger porté par le vent : 2 pièces. Chaque pièce qui touche donne 1 Gale.',
 };
 const s2: SkillDef = {
-  id: 'yuno_s2', name: 'Gale Cross', slot: 's2', sin: 'envy', kind: 'attack', damageType: 'blunt',
+  id: 'yuno_s2', name: 'Gale Cross', slot: 's2', sin: 'gluttony', kind: 'attack', damageType: 'blunt',
   basePower: 5, coinPower: 3, target: 'single', coins: [{}, {}, {}],
   description: 'Un bond et un coup de poing : 3 pièces. Chaque pièce qui touche donne 1 Gale.',
 };
 const rising: SkillDef = {
-  id: 'yuno_s22', name: 'Rising Zephyr', slot: 's2', sin: 'envy', kind: 'attack', damageType: 'blunt',
+  id: 'yuno_s22', name: 'Rising Zephyr', slot: 's2', sin: 'gluttony', kind: 'attack', damageType: 'blunt',
   basePower: 6, coinPower: 4, target: 'single', replaces: 'yuno_s2',
   coins: [{}, {}, { onHead: (c) => c.addStatus(tgt(c), 'fragile', T.risingFragile, 0, { next: true }), headText: `${T.risingFragile} Fragile (prochain tour).` }],
   available: (u) => (u.res['gale'] ?? 0) >= T.galeBonusAt,
@@ -39,7 +39,7 @@ const rising: SkillDef = {
   description: `Un uppercut propulsé par le vent : 3 pièces, la dernière Head inflige ${T.risingFragile} Fragile au prochain tour. Coûte ${T.risingCost} Gale.`,
 };
 const cutter: SkillDef = {
-  id: 'yuno_s3', name: "Sylph's Wind Cutter", slot: 's3', sin: 'envy', kind: 'attack', damageType: 'slash',
+  id: 'yuno_s3', name: "Sylph's Wind Cutter", slot: 's3', sin: 'gluttony', kind: 'attack', damageType: 'slash',
   basePower: 6, coinPower: 3, target: 'single',
   coins: [{}, {}, { onHead: (c) => c.addStatus(tgt(c), 'bleed', T.cutterBleed, T.cutterBleedCount), headText: `${T.cutterBleed} Bleed / ${T.cutterBleedCount} Count.` }],
   cost: { res: 'gale', amount: T.cutterCost }, costText: `${T.cutterCost} Gale`,
@@ -47,7 +47,7 @@ const cutter: SkillDef = {
   description: `Des lames de vent invoquées par Sylph : 3 pièces tranchantes, la dernière Head inflige ${T.cutterBleed} Bleed (${T.cutterBleedCount} Count). Coûte ${T.cutterCost} Gale.`,
 };
 const tempest: SkillDef = {
-  id: 'yuno_ex', name: "Spirit Dive: Zephyr's Tempest", slot: 'ex', sin: 'envy', kind: 'attack', damageType: 'slash',
+  id: 'yuno_ex', name: "Spirit Dive: Zephyr's Tempest", slot: 'ex', sin: 'gluttony', kind: 'attack', damageType: 'slash',
   basePower: 4, coinPower: 4, target: 'all', coins: [{}, {}, {}, {}],
   cost: { res: 'gale', amount: T.tempestCost }, costText: `${T.tempestCost} Gale`,
   conditionText: `${T.tempestCost} Gale (jauge pleine).`,
@@ -71,7 +71,7 @@ export const yuno: CharacterDef = {
   description: "L'élu de l'esprit du vent Sylph. Chaque coup nourrit sa jauge Gale : plus elle monte, plus ses attaques deviennent tranchantes, jusqu'à la tempête qui balaie tout le champ de bataille.",
   hp: 220, speed: [4, 7], defense: 52, offense: 58, staggerThresholds: [50],
   res: { slash: 1, pierce: 1, blunt: 1 },
-  sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 0.75 },
+  sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 0.75, gloom: 1, pride: 1, envy: 1 },
   skills: [s1, s2, rising, cutter, barrier, tempest],
   resources: [
     { key: 'gale', label: 'Gale', max: T.galeMax, initial: 0, color: '#58c27d', desc: `+1 par pièce qui touche. À ${T.galeBonusAt}+ : +${T.galeCoin} Coin Power. Sert de coût à Rising Zephyr, Wind Cutter et Tempest.` },
