@@ -1148,3 +1148,5 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .hud-hand{display:flex;justify-content:center;gap:2px;margin-top:2px}.hud-hand .tier{background:#000a;font-weight:800}
 
 .portrait[data-char=gilgamesh] img{image-rendering:pixelated}
+/* Gilgamesh : sprites agrandis (toutes poses), ancrés aux pieds */
+.hud-sprite.portrait[data-char=gilgamesh] img,.fgt .portrait.sprite[data-char=gilgamesh] img{transform:scale(1.5);transform-origin:50% 100%}
