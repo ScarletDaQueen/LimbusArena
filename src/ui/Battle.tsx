@@ -314,7 +314,7 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
         ))}
         {f.idx && <img className="idx-icon" src={asset('ui/index.png')} alt="Prescript" title="Prescript exécuté : cible désignée par l'Index" draggable={false} />}
         {shieldOf(f.u) > 0 && <div className="shield-fx" title="Shield"><b>🛡 {shieldOf(f.u)}</b></div>}
-        <Portrait key={f.fx ? 'fx' : skinCtx[`${f.u.owner}:${f.def.id}`] && f.pose === 'attack' ? `sk${f.skillId}` : `pt${f.dmgKey ?? 0}`} fx={f.fx ? { id: f.fx.id, ms: (f.fx.n * (DUR.coin ?? 700)) / f.fx.rate / spd } : null} def={f.def} unit={f.u} pose={f.pose ?? (f.anim?.startsWith('struck') || f.anim === 'rd-lost' ? 'hurt' : 'idle')} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
+        <Portrait key={f.fx ? 'fx' : (skinCtx[`${f.u.owner}:${f.def.id}`] || f.def.id === 'goku') && f.pose === 'attack' ? `sk${f.skillId}` : `pt${f.dmgKey ?? 0}`} fx={f.fx ? { id: f.fx.id, ms: (f.fx.n * (DUR.coin ?? 700)) / f.fx.rate / spd } : null} def={f.def} unit={f.u} pose={f.pose ?? (f.anim?.startsWith('struck') || f.anim === 'rd-lost' ? 'hurt' : 'idle')} skillId={f.skillId} slot={f.slot} flip={side === 'r'} size="xl" className="sprite" bare />
         <FightHp u={f.u} />
         {(
           <div className="foot">

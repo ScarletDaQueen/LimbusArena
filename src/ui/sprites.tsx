@@ -18,7 +18,7 @@ export const asset = (p: string) => `${BASE}${p}`.replace(/\/{2,}/g, '/');
 /** Poses disponibles par personnage (nom du fichier sans .png). */
 export const SPRITES: Record<string, string[]> = {
   sonic: ['idle.gif', 'attack.gif', 'special.gif', 'super_idle.gif', 'super_attack.gif', 'super_special.gif'],
-  goku: ['v3_idle', 'v3_attack', 'v3_ssj_idle', 'v3_ssj_attack'],
+  goku: ['v4_idle.webp', 'v4_ssj_idle.webp', 'v4_s12.webp', 'v4_kame.webp', 'v4_ssj_s1.webp', 'v4_ssj_s2.webp', 'v4_transform.webp'],
   megumin: ['idle'],
   ragna: ['idle', 'attack', 'special', 'hit'],
   outis: ['idle.gif', 'seal1.gif', 'seal2.gif', 'laev.gif'],
@@ -48,7 +48,9 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
   const ssj = !!u && ((u.statuses['super_saiyan']?.count ?? 0) > 0 || (u.statuses['super_saiyan']?.potency ?? 0) > 0);
   switch (charId) {
     case 'goku':
-      f = ssj ? (pose === 'idle' ? pick('v3_ssj_idle') : pick('v3_ssj_attack')) : pick(pose === 'idle' ? 'v3_idle' : 'v3_attack');
+      if (pose !== 'attack' && pose !== 'special') f = pick(ssj ? 'v4_ssj_idle' : 'v4_idle');
+      else if (ssj) f = slot === 's2' || slot === 's3' ? pick('v4_ssj_s2') : pick('v4_ssj_s1');
+      else f = slot === 'ex' ? pick('v4_kame') : pick('v4_s12');
       break;
     case 'subaru':
       if (pose === 'idle') f = u && (u.res['mana'] ?? 0) >= 2 ? pick('beatrice_idle', 'idle') : pick('idle');
