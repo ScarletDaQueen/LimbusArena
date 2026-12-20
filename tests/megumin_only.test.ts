@@ -60,3 +60,17 @@ describe('Ryoshu : plus immortelle', () => {
     expect(deaths).toBe(1);
   });
 });
+
+describe('Ryoshu : invincibilité du dernier souffle', () => {
+  it('dure tout le tour (plusieurs coups) puis disparaît', () => {
+    const s0 = createBattle([['ryoshu', 'rodion'], ['sonic', 'goku']], 5);
+    const r = s0.units.find((u) => u.charId === 'ryoshu')!;
+    r.hp = 1;
+    const atts = s0.units.filter((u) => u.team === 1);
+    const s = resolveTurn(s0, atts.map((a) => ({ unit: a.uid, skillId: a.charId === 'sonic' ? 'sonic_s1' : 'goku_s1', target: r.uid })));
+    const rr = s.units.find((u) => u.uid === r.uid)!;
+    expect(rr.alive).toBe(true);
+    expect(rr.hp).toBe(1);
+    expect(rr.invulnerable).toBe(false);
+  });
+});

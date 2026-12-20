@@ -358,7 +358,7 @@ export const ryoshu: CharacterDef = {
   ],
   statuses,
   passives: [
-    { id: 'saikai', name: 'Saikai [再会]', description: "Les dégâts reçus sont en partie transférés à l'allié HoS le plus faible (part configurable). Une fois par partie, ne tombe pas sous 1 PV. Mort d'un allié HoS : +1 Entanglement, +1 String Severance et un bonus propre (Yi Sang : dernière pièce Unbreakable +10 % ; Hong Lu : +1 Haste, +1 Clash Power, +10 % dégâts ; Outis : -20 % dégâts subis et Offense Level Up quand touchée ; Rodion : +10 % dégâts contre Shield)." },
+    { id: 'saikai', name: 'Saikai [再会]', description: "Les dégâts reçus sont en partie transférés à l'allié HoS le plus faible (part configurable). Une fois par partie, ne tombe pas sous 1 PV et devient invincible jusqu’à la fin du tour. Mort d'un allié HoS : +1 Entanglement, +1 String Severance et un bonus propre (Yi Sang : dernière pièce Unbreakable +10 % ; Hong Lu : +1 Haste, +1 Clash Power, +10 % dégâts ; Outis : -20 % dégâts subis et Offense Level Up quand touchée ; Rodion : +10 % dégâts contre Shield)." },
     { id: 'afterimage', name: 'Spacetime Afterimage Collapse', description: "Début de tour : Phantom Trace sur un ennemi au hasard. Base Skill sur cette cible : Inevitable Termination avant, toutes les pièces Unbreakable, Final Power +1, +1 Entanglement (1×/tour)." },
     { id: 'dihui', name: 'Dihui Star [地慧星]', description: "À 50 Dihui Star's Blade : String Connection automatique en fin de tour (1×/partie), puis Rend Space - Echoshear devient disponible." },
     { id: 'reverb', name: 'Afterimage Reverberation', description: 'Critique avec une Base Skill : +1 Bladetrail. Plus de 20 Poise : bonus de dégâts critiques.' },
@@ -451,7 +451,8 @@ export const ryoshu: CharacterDef = {
       if (!T.lastStand || u.flags['lastStand']) return false;
       u.flags['lastStand'] = true;
       u.hp = 1;
-      c.log('Ryoshu refuse de tomber : elle survit avec 1 PV (Saikai).', 'revive', { uid: u.uid });
+      u.invulnerable = true; // invincible jusqu'à la fin du tour (réinitialisé en fin de tour)
+      c.log('Ryoshu refuse de tomber : elle survit avec 1 PV et est invincible jusqu’à la fin du tour (Saikai).', 'revive', { uid: u.uid });
       return true;
     },
     onAnyDeath(c, dead) {
