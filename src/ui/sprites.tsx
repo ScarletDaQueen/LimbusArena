@@ -52,6 +52,9 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       else if (ssj) f = slot === 's2' || slot === 's3' ? pick('v4_ssj_s2') : pick('v4_ssj_s1');
       else f = slot === 'ex' ? pick('v4_kame') : pick('v4_s12');
       break;
+    case 'megumin':
+      f = pick('v2_idle');
+      break;
     case 'subaru':
       if (pose === 'idle') f = u && (u.res['mana'] ?? 0) >= 2 ? pick('beatrice_idle', 'idle') : pick('idle');
       else if (pose === 'defense') f = pick('defense');
