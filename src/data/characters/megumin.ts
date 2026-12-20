@@ -22,6 +22,8 @@ export const MEGUMIN_TUNING = {
   exhaustSp: -25,
   flareCost: 2,
   burstCost: 4,
+  /** Clash Power bonus d'Explosive Burst. */
+  burstClash: 6,
   manaOnHit: 1,
   /** « Megumin's only magic! » : tours de charge avant l'incantation automatique. */
   onlyMagicTurns: 3,
@@ -62,7 +64,8 @@ const s3: SkillDef = {
     { onHit: (c) => { c.addStatus(tgt(c), 'burn', 2, 1); } },
     { onHit: (c) => { c.addStatus(tgt(c), 'burn', 3, 1); } },
   ],
-  description: 'Une petite explosion qui frappe TOUS les ennemis (2 pièces chacun, Burn). Coûte 4 Mana.',
+  onUse(_c, sk) { sk.clashPower += T.burstClash; },
+  description: `Une petite explosion qui frappe TOUS les ennemis (2 pièces chacun, Burn). +${T.burstClash} Clash Power. Coûte 4 Mana.`,
   costText: `${T.burstCost} Mana`,
 };
 const chant: SkillDef = {

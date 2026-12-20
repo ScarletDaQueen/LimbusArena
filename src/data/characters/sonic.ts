@@ -10,17 +10,19 @@ export const SONIC_TUNING = {
   s1AdvCap: CONFIG.SPEED_ADVANTAGE_CAP,
   /** Plafond de l'avantage de Speed pour Somersault Kick (valeurs ×3 par point). */
   s3AdvCap: 2,
-  s3ClashPerPoint: 2,
+  s3ClashPerPoint: 1,
   s3CoinPerPoint: 3,
   /** High Speed Somersault Kick : ×2 par point, mais plafonné. */
   s32Mult: 2,
-  s32ClashCap: 5,
+  s32ClashCap: 3,
   s32CoinCap: 8,
   s32DmgBonus: 0.15,
   s32MinSpeed: 5,
   superSpeed: 12,
   emeraldsNeeded: 7,
-  hasteEndTurn: 3,
+  hasteEndTurn: 1,
+  /** Bind subi (tour suivant) quand Super Sonic redevient normal. */
+  revertBind: 3,
   hasteOnHit: 2,
   hasteCap: 20,
 };
@@ -87,7 +89,7 @@ const s3: SkillDef = {
   id: 'sonic_s3', name: 'Somersault Kick', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'blunt',
   basePower: 4, coinPower: 3, target: 'single',
   coins: [{}, {}, {}, {}],
-  description: '4 Coins. +2 Clash Power et +3 Coin Power par point de Speed d\'avance (plafonné). Clash gagné : +4 Chaos Emeralds.',
+  description: '4 Coins. +1 Clash Power et +3 Coin Power par point de Speed d\'avance (plafonné). Clash gagné : +4 Chaos Emeralds.',
   conditionText: `Avantage de Speed pris en compte : max ${SONIC_TUNING.s3AdvCap}.`,
   onUse(c, sk) {
     s3Bonuses(c, sk, 1, 99, 99);
@@ -192,7 +194,8 @@ export const sonic: CharacterDef = {
         u.flags['superFresh'] = false;
         u.flags['revertPending'] = false;
         c.setRes(u, 'emeralds', 0);
-        c.log('Sonic redevient normal. Les Chaos Emeralds sont consommées.', 'transform', { uid: u.uid, super: false });
+        c.addStatus(u, 'bind', SONIC_TUNING.revertBind, 0, { next: true }); // contre-coup de la transformation
+        c.log(`Sonic redevient normal. Les Chaos Emeralds sont consommées. Épuisé : ${SONIC_TUNING.revertBind} Bind au prochain tour.`, 'transform', { uid: u.uid, super: false });
       } else if (isSuper(u)) {
         u.flags['superFresh'] = false; // l'invulnérabilité ne dure qu'un tour
       } else if (c.getRes(u, 'emeralds') >= SONIC_TUNING.emeraldsNeeded) {

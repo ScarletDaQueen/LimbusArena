@@ -74,3 +74,15 @@ describe('Ryoshu : invincibilité du dernier souffle', () => {
     expect(rr.invulnerable).toBe(false);
   });
 });
+
+describe('Sonic : fin de Super Sonic', () => {
+  it('3 Bind au tour suivant', () => {
+    let s = createBattle([['sonic', 'ryoshu'], ['rodion', 'goku']], 3);
+    const so = s.units.find((u) => u.charId === 'sonic')!;
+    so.flags['super'] = true; so.flags['revertPending'] = true; so.res['emeralds'] = 7;
+    s = resolveTurn(s, []);
+    const n = s.units.find((u) => u.uid === so.uid)!;
+    expect(n.flags['super']).toBe(false);
+    expect(n.statuses['bind']?.potency).toBe(3);
+  });
+});

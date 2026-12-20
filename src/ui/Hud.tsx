@@ -39,12 +39,13 @@ function DieSkill({ sk }: { sk: SkillDef }) {
 
 export function SkillIcon({ sk, size = 62, picked, locked, count = true }: { sk: SkillDef; size?: number; picked?: boolean; locked?: boolean; count?: boolean }) {
   const [bad, setBad] = useState(false);
+  const [tries, setTries] = useState(0);
   const color = SIN_COLOR[sk.sin];
   const frame = sk.slot === 'def' || sk.kind === 'evade' ? 'def' : `${sk.sin}${TIER[sk.slot] ?? 1}`;
   return (
     <div className={`sk-icon ${picked ? 'picked' : ''} ${locked ? 'locked' : ''}`} style={{ ['--c' as string]: color, width: size, height: size }}>
       <div className="sk-inner">
-        {!bad && <img src={asset(`skills/${sk.id}.webp`)} alt="" draggable={false} onError={() => setBad(true)} />}
+        {!bad && <img key={tries} src={asset(`skills/${sk.id}.webp`) + (tries ? `?r=${tries}` : '')} alt="" draggable={false} onError={() => { if (tries < 2) setTimeout(() => setTries((n) => n + 1), 600); else setBad(true); }} />}
         {bad && <svg viewBox="0 0 100 100"><Glyph sk={sk} /></svg>}
       </div>
       <img className="sk-frame" src={asset(`ui/frames/${frame}.png`)} alt="" draggable={false} />
