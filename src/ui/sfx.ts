@@ -4,13 +4,15 @@ import { asset } from './sprites';
  * Effets sonores (coin, stagger, message de l'Index) via Web Audio : chargement unique, lectures superposables
  * (plusieurs pièces à la suite) et déblocage de l'audio au premier clic (règle d'autoplay des navigateurs).
  */
-export type Sfx = 'coin' | 'stagger' | 'index' | 'sizzling' | 'reload' | 'startturn' | 'duel' | 'duelwin' | 'win' | 'lose' | 'dice';
+export type Sfx = 'coin' | 'stagger' | 'index' | 'sizzling' | 'reload' | 'startturn' | 'duel' | 'duelwin' | 'win' | 'lose' | 'dice'
+  | 'miku_andnow' | 'miku_one' | 'miku_two' | 'miku_three' | 'miku_ready';
 const FILES: Record<Sfx, string> = {
   coin: 'sounds/coin.mp3', stagger: 'sounds/stagger.mp3', index: 'sounds/index.mp3',
   sizzling: 'sounds/fx/sizzling.mp3', reload: 'sounds/fx/reload.mp3', startturn: 'sounds/fx/startturn.mp3', duel: 'sounds/fx/duel.mp3',
   duelwin: 'sounds/fx/duelwin.mp3', win: 'sounds/fx/win.mp3', lose: 'sounds/fx/lose.mp3', dice: 'sounds/fx/dice.mp3',
+  miku_andnow: 'sounds/fx/miku_andnow.mp3', miku_one: 'sounds/fx/miku_one.mp3', miku_two: 'sounds/fx/miku_two.mp3', miku_three: 'sounds/fx/miku_three.mp3', miku_ready: 'sounds/fx/miku_ready.mp3',
 };
-const VOL: Record<Sfx, number> = { coin: 0.6, stagger: 0.9, index: 0.9, sizzling: 0.9, reload: 0.9, startturn: 0.5, duel: 0.6, duelwin: 0.6, win: 0.8, lose: 0.8, dice: 0.7 };
+const VOL: Record<Sfx, number> = { coin: 0.6, stagger: 0.9, index: 0.9, sizzling: 0.9, reload: 0.9, startturn: 0.5, duel: 0.6, duelwin: 0.6, win: 0.8, lose: 0.8, dice: 0.7, miku_andnow: 0.9, miku_one: 0.9, miku_two: 0.9, miku_three: 0.9, miku_ready: 0.8 };
 
 let ctx: AudioContext | null = null;
 const buffers: Partial<Record<Sfx, AudioBuffer>> = {};
@@ -94,4 +96,19 @@ export function playSfx(name: Sfx): void {
     sfxStats[name]++;
   };
   if (buffers[name]) go(); else void load(name).then(go);
+}
+
+/** Joue des répliques l'une après l'autre (chaque réplique attend la fin de la précédente). Retourne une fonction d'annulation. */
+export function playSfxSeq(names: Sfx[]): () => void {
+  let stop = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const step = (i: number) => {
+    if (stop || i >= names.length) return;
+    const n = names[i];
+    playSfx(n);
+    const dur = buffers[n]?.duration ?? 1.2;
+    timer = setTimeout(() => step(i + 1), dur * 1000 + 80);
+  };
+  step(0);
+  return () => { stop = true; if (timer) clearTimeout(timer); };
 }

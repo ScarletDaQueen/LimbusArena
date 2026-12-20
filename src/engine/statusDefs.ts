@@ -69,6 +69,7 @@ export const GENERIC_STATUSES: StatusDef[] = [
   },
   // ---- Vitesse ----
   oneTurn('haste', 'Haste', "+Potency à la Speed ce tour.", 'buff', { maxPotency: 20 }),
+  oneTurn('stunned', 'Étourdi', "Ne peut pas agir ce tour.", 'debuff', { maxPotency: 1 }),
   oneTurn('bind', 'Bind', "-Potency à la Speed ce tour.", 'debuff', { maxPotency: 20 }),
   // ---- Puissance ----
   oneTurn('base_power_up', 'Base Power Up', 'Base Power +Potency des compétences.', 'buff'),

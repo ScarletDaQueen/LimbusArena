@@ -117,7 +117,7 @@ export function CharModal({ def, unit, onClose }: { def: CharacterDef; unit?: Un
             {def.passives.map((p) => (
               <div key={p.id} className={`im-row ${open === 'p:' + p.id ? 'open' : ''}`}>
                 <button className="im-rowbtn" onClick={() => toggle('p:' + p.id)}>
-                  <span className="im-pico">P</span>
+                  {p.icon ? <img className="im-pico img" src={asset(`passives/${p.icon}`)} alt="" draggable={false} /> : <span className="im-pico">P</span>}
                   <span className="im-rt"><b>{p.name}</b><small>PASSIF</small></span>
                   <span className="im-chev">{open === 'p:' + p.id ? '⌄' : '›'}</span>
                 </button>

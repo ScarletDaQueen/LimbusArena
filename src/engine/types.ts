@@ -155,6 +155,8 @@ export interface PassiveDef {
   id: string;
   name: string;
   description: string;
+  /** Image du passif (public/passives/<icon>), sinon une pastille « P ». */
+  icon?: string;
 }
 
 export interface CharacterHooks {

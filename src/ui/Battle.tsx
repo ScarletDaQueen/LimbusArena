@@ -4,7 +4,8 @@ import type { CharacterDef } from '../engine/types';
 import { SKILLFX } from '../data/skillfx';
 import { STAGES } from '../data/stages';
 import { useSettings } from './settings';
-import { isMuted, playSfx, setMuted } from './sfx';
+import { isMuted, playSfx, playSfxSeq, setMuted } from './sfx';
+import type { Sfx } from './sfx';
 import { setMusic } from './music';
 import { Volume } from './Volume';
 import { FieldUnit, SkillIcon } from './Hud';
@@ -547,6 +548,13 @@ export function BattleScreen({ h }: { h: Handle }) {
     const ts: ReturnType<typeof setTimeout>[] = [];
     const at = (ms: number, s: Parameters<typeof playSfx>[0]) => ts.push(setTimeout(() => playSfx(s), fast ? 0 : ms / speed));
     if (fast && ev.kind !== 'stagger') return;
+    if (Array.isArray(d.voice)) {
+      // Répliques de personnage (ex. le décompte de Miku) : jouées à la suite.
+      const names = (d.voice as string[]).filter((x): x is Sfx => typeof x === 'string');
+      let stopVoice: (() => void) | undefined;
+      ts.push(setTimeout(() => { stopVoice = playSfxSeq(names); }, 0));
+      return () => { ts.forEach(clearTimeout); void stopVoice; };
+    }
     if (ev.kind === 'coin') {
       if (d.follow) { /* pièce d'une autre cible du même volley : le son est déjà joué */ }
       else if (d.all) { if (d.first) { const n = Math.min(12, ((d.group as unknown[] | undefined)?.length) ?? 1); for (let i = 0; i < n; i++) at(120 + i * 110, 'coin'); } } // volée : une pièce = un bruit

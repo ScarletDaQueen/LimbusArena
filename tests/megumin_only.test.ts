@@ -1,6 +1,6 @@
 import '../src/data';
 import { describe, expect, it } from 'vitest';
-import { createBattle, getChar, resolveTurn } from '../src/engine';
+import { canAct as canActFn, createBattle, getChar, resolveTurn } from '../src/engine';
 
 it("Megumin's only magic! : chargé à 3, la défense lance Chant automatiquement", () => {
   let s = createBattle([['megumin', 'sonic'], ['sonic', 'sonic']], 7);
@@ -84,5 +84,30 @@ describe('Sonic : fin de Super Sonic', () => {
     const n = s.units.find((u) => u.uid === so.uid)!;
     expect(n.flags['super']).toBe(false);
     expect(n.statuses['bind']?.potency).toBe(3);
+  });
+});
+
+describe('Miku : passif Countdown', () => {
+  it('S1 → S2 → S3 : Miku Miku Beam sur tous, puis Miku étourdie', () => {
+    let s = createBattle([['miku', 'sonic'], ['rodion', 'goku']], 9);
+    const mk = () => s.units.find((u) => u.charId === 'miku')!;
+    const foe = s.units.find((u) => u.charId === 'rodion')!;
+    const act = (id: string) => [{ unit: mk().uid, skillId: id, target: foe.uid }];
+    s = resolveTurn(s, act('miku_s1'));
+    expect(mk().res['countdown']).toBe(1);
+    expect(s.events.some((e) => Array.isArray(e.data?.voice) && (e.data!.voice as string[])[1] === 'miku_one')).toBe(true);
+    s = resolveTurn(s, act('miku_s2'));
+    expect(mk().res['countdown']).toBe(2);
+    mk().res['hype'] = 10;
+    s.units.filter((u) => u.team === 1).forEach((u) => { u.hp = u.maxHp = 5000; });
+    const hpBefore = s.units.filter((u) => u.team === 1).map((u) => u.hp);
+    s = resolveTurn(s, act('miku_s3'));
+    expect(mk().res['countdown']).toBe(0);
+    const beamHits = s.events.filter((e) => e.kind === 'coin' && e.data?.uid === mk().uid).length;
+    expect(beamHits).toBeGreaterThanOrEqual(10);
+    s.units.filter((u) => u.team === 1).forEach((u, i) => expect(u.hp).toBeLessThan(hpBefore[i]));
+    expect(s.winner).toBeNull();
+    expect(mk().statuses['stunned']).toBeDefined();
+    expect(canActFn(mk())).toBe(false);
   });
 });
