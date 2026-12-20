@@ -19,7 +19,7 @@ export const asset = (p: string) => `${BASE}${p}`.replace(/\/{2,}/g, '/');
 export const SPRITES: Record<string, string[]> = {
   sonic: ['idle.gif', 'attack.gif', 'special.gif', 'super_idle.gif', 'super_attack.gif', 'super_special.gif'],
   goku: ['v4_idle.webp', 'v4_ssj_idle.webp', 'v4_s12.webp', 'v4_kame.webp', 'v4_ssj_s1.webp', 'v4_ssj_s2.webp', 'v4_transform.webp'],
-  megumin: ['idle'],
+  megumin: ['v2_idle'],
   ragna: ['idle', 'attack', 'special', 'hit'],
   outis: ['idle.gif', 'seal1.gif', 'seal2.gif', 'laev.gif'],
   honglu: ['idle.gif'],
