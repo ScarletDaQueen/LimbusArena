@@ -58,10 +58,21 @@ export function drawCard(s: BattleState, u: Unit): void {
     const cards = [...Array(D.s1).fill('s1'), ...Array(D.s2).fill('s2'), ...Array(D.s3).fill('s3')] as string[];
     u.deck = shuffle(s, cards);
   };
+  // Une carte n'est tirée que si une compétence de ce niveau est jouable (coût en ressource payable, condition remplie) :
+  // sinon la main afficherait un S3 que le joueur ne peut pas lancer, et la compétence semblerait « invisible ».
+  const usable = (tier: string): boolean => defOf(u).skills.some((sk) => sk.slot === tier
+    && (!sk.available || sk.available(u, s))
+    && (!sk.cost || (u.res[sk.cost.res] ?? 0) >= sk.cost.amount));
   for (let k = 0; k < D.handSize; k++) {
     if (u.deck.length === 0) refill();
     let idx = 0;
-    if (k > 0) {
+    const pickable = (c: string) => !u.hand.includes(c) && usable(c);
+    let found = u.deck.findIndex(pickable);
+    if (found < 0 && u.deck.length < 3) { // la pioche est presque vide : la remélanger pour retrouver une carte jouable
+      const rest = u.deck.slice(); refill(); u.deck = rest.concat(u.deck); found = u.deck.findIndex(pickable);
+    }
+    if (found >= 0) idx = found;
+    else if (k > 0) {
       const other = u.deck.findIndex((c) => !u.hand.includes(c));
       if (other >= 0) idx = other;
     }

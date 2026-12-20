@@ -111,3 +111,17 @@ describe('Miku : passif Countdown', () => {
     expect(canActFn(mk())).toBe(false);
   });
 });
+
+describe('Main de compétences : jamais de carte injouable', () => {
+  it('Ironmouse sans Chaos n\'a jamais S3 en main', () => {
+    for (let seed = 1; seed <= 15; seed++) {
+      let s = createBattle([['ironmouse', 'sonic'], ['rodion', 'goku']], seed);
+      for (let t = 0; t < 4; t++) {
+        const im = s.units.find((u) => u.charId === 'ironmouse')!;
+        if (!im.alive) break;
+        if ((im.res['chaos'] ?? 0) < 6) expect(im.hand.includes('s3')).toBe(false);
+        s = resolveTurn(s, []);
+      }
+    }
+  });
+});
