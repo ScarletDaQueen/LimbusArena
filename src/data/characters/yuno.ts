@@ -1,0 +1,93 @@
+import type { CharacterDef, Ctx, SkillDef, Unit } from '../../engine/types';
+
+// =====================================================================
+//  YUNO — Black Clover, élu de l'esprit du vent Sylph.
+//  - Gale (Charge de vent, 0-8) : +1 par pièce qui touche. À partir de 4 Gale : +1 Coin Power.
+//  - Rising Zephyr remplace Gale Cross à 4 Gale ; Wind Cutter coûte 3 Gale ; Zephyr's Tempest coûte 8 Gale.
+//  - Spirit Dive (passif) : sous 50 % PV, +1 Haste et +2 Clash Power par tour.
+// =====================================================================
+export const YUNO_TUNING = {
+  galeMax: 8, galeBonusAt: 4, galeCoin: 1,
+  risingCost: 2, cutterCost: 3, tempestCost: 8,
+  cutterBleed: 2, cutterBleedCount: 2,
+  risingFragile: 2,
+  tempestHaste: 2,
+  barrierGale: 2, barrierHaste: 1,
+  diveHaste: 1, diveClash: 2, diveBelow: 0.5,
+};
+const T = YUNO_TUNING;
+const tgt = (c: Ctx): Unit => c.target as Unit;
+const low = (u: Unit): boolean => u.hp < u.maxHp * T.diveBelow;
+
+const s1: SkillDef = {
+  id: 'yuno_s1', name: 'Wind Jab', slot: 's1', sin: 'envy', kind: 'attack', damageType: 'blunt',
+  basePower: 4, coinPower: 3, target: 'single', coins: [{}, {}],
+  description: 'Un coup de poing léger porté par le vent : 2 pièces. Chaque pièce qui touche donne 1 Gale.',
+};
+const s2: SkillDef = {
+  id: 'yuno_s2', name: 'Gale Cross', slot: 's2', sin: 'envy', kind: 'attack', damageType: 'blunt',
+  basePower: 5, coinPower: 3, target: 'single', coins: [{}, {}, {}],
+  description: 'Un bond et un coup de poing : 3 pièces. Chaque pièce qui touche donne 1 Gale.',
+};
+const rising: SkillDef = {
+  id: 'yuno_s22', name: 'Rising Zephyr', slot: 's2', sin: 'envy', kind: 'attack', damageType: 'blunt',
+  basePower: 6, coinPower: 4, target: 'single', replaces: 'yuno_s2',
+  coins: [{}, {}, { onHead: (c) => c.addStatus(tgt(c), 'fragile', T.risingFragile, 0, { next: true }), headText: `${T.risingFragile} Fragile (prochain tour).` }],
+  available: (u) => (u.res['gale'] ?? 0) >= T.galeBonusAt,
+  cost: { res: 'gale', amount: T.risingCost }, costText: `${T.risingCost} Gale`,
+  conditionText: `Remplace Gale Cross à ${T.galeBonusAt} Gale ou plus.`,
+  description: `Un uppercut propulsé par le vent : 3 pièces, la dernière Head inflige ${T.risingFragile} Fragile au prochain tour. Coûte ${T.risingCost} Gale.`,
+};
+const cutter: SkillDef = {
+  id: 'yuno_s3', name: "Sylph's Wind Cutter", slot: 's3', sin: 'envy', kind: 'attack', damageType: 'slash',
+  basePower: 6, coinPower: 3, target: 'single',
+  coins: [{}, {}, { onHead: (c) => c.addStatus(tgt(c), 'bleed', T.cutterBleed, T.cutterBleedCount), headText: `${T.cutterBleed} Bleed / ${T.cutterBleedCount} Count.` }],
+  cost: { res: 'gale', amount: T.cutterCost }, costText: `${T.cutterCost} Gale`,
+  conditionText: `Coûte ${T.cutterCost} Gale.`,
+  description: `Des lames de vent invoquées par Sylph : 3 pièces tranchantes, la dernière Head inflige ${T.cutterBleed} Bleed (${T.cutterBleedCount} Count). Coûte ${T.cutterCost} Gale.`,
+};
+const tempest: SkillDef = {
+  id: 'yuno_ex', name: "Spirit Dive: Zephyr's Tempest", slot: 'ex', sin: 'envy', kind: 'attack', damageType: 'slash',
+  basePower: 4, coinPower: 4, target: 'all', coins: [{}, {}, {}, {}],
+  cost: { res: 'gale', amount: T.tempestCost }, costText: `${T.tempestCost} Gale`,
+  conditionText: `${T.tempestCost} Gale (jauge pleine).`,
+  onUse(c) { c.addStatus(c.self, 'haste', T.tempestHaste, 0, { next: true }); },
+  description: `ULTIME : une tempête verte frappe TOUS les adversaires (4 pièces tranchantes). Coûte ${T.tempestCost} Gale. Haste ${T.tempestHaste} au prochain tour.`,
+};
+const barrier: SkillDef = {
+  id: 'yuno_def', name: 'Wind Barrier', slot: 'def', sin: 'envy', kind: 'evade', damageType: 'slash',
+  basePower: 4, coinPower: 5, target: 'self', coins: [{}],
+  conditionText: 'Défense.',
+  description: `Défense (1 pièce, Coin Power 5). Esquive réussie : +${T.barrierGale} Gale et ${T.barrierHaste} Haste au prochain tour.`,
+  onClashWin(c) {
+    c.addRes(c.self, 'gale', T.barrierGale);
+    c.addStatus(c.self, 'haste', T.barrierHaste, 0, { next: true });
+  },
+};
+
+export const yuno: CharacterDef = {
+  id: 'yuno', name: 'Yuno', title: "Wind Spirit Sylph's Chosen", franchise: 'Black Clover', color: '#58c27d',
+  source: 'Création originale', official: false,
+  description: "L'élu de l'esprit du vent Sylph. Chaque coup nourrit sa jauge Gale : plus elle monte, plus ses attaques deviennent tranchantes, jusqu'à la tempête qui balaie tout le champ de bataille.",
+  hp: 220, speed: [4, 7], defense: 52, offense: 58, staggerThresholds: [50],
+  res: { slash: 1, pierce: 1, blunt: 1 },
+  sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 0.75 },
+  skills: [s1, s2, rising, cutter, barrier, tempest],
+  resources: [
+    { key: 'gale', label: 'Gale', max: T.galeMax, initial: 0, color: '#58c27d', desc: `+1 par pièce qui touche. À ${T.galeBonusAt}+ : +${T.galeCoin} Coin Power. Sert de coût à Rising Zephyr, Wind Cutter et Tempest.` },
+  ],
+  passives: [
+    { id: 'gale', name: 'Gale Charge', icon: 'gale.webp', description: `Chaque pièce qui touche donne 1 Gale (max ${T.galeMax}). À ${T.galeBonusAt} Gale ou plus : +${T.galeCoin} Coin Power.` },
+    { id: 'dive', name: 'Spirit Dive', icon: 'dive.webp', description: `Sous ${T.diveBelow * 100} % de PV : +${T.diveHaste} Haste et +${T.diveClash} Clash Power à chaque tour.` },
+  ],
+  notes: ['Rising Zephyr remplace Gale Cross dès 4 Gale.', "Wind Barrier : une esquive réussie recharge la jauge Gale."],
+  hooks: {
+    onTurnStart(c) {
+      if (!low(c.self)) return;
+      c.addStatus(c.self, 'haste', T.diveHaste, 0);
+      c.addStatus(c.self, 'clash_power_up', T.diveClash, 0);
+    },
+    onHitDealt(c) { c.addRes(c.self, 'gale', 1); },
+    coinPowerMod(c) { return (c.self.res['gale'] ?? 0) >= T.galeBonusAt ? T.galeCoin : 0; },
+  },
+};

@@ -5,8 +5,8 @@ import { createBattle, damageFixed, endTurn, getAvailableSkills, resolveTurn, st
 import { chooseActions } from '../src/ai/ai';
 
 describe('Roster', () => {
-  it('contient 16 personnages bien formés', () => {
-    expect(ALL_CHARACTERS.length).toBe(16);
+  it('contient 17 personnages bien formés', () => {
+    expect(ALL_CHARACTERS.length).toBe(17);
     for (const c of ALL_CHARACTERS) {
       expect(c.skills.length).toBeGreaterThan(2);
       for (const t of DAMAGE_TYPES) expect(c.res[t]).toBeGreaterThan(0);
@@ -17,7 +17,7 @@ describe('Roster', () => {
       }
       expect(c.hp).toBeGreaterThan(100);
     }
-    expect(new Set(ALL_CHARACTERS.map((c) => c.id)).size).toBe(16);
+    expect(new Set(ALL_CHARACTERS.map((c) => c.id)).size).toBe(17);
   });
   it('chaque personnage peut jouer des parties contre tous les autres sans erreur', () => {
     for (const a of ALL_CHARACTERS) for (const b of ALL_CHARACTERS) {
