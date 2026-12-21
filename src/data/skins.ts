@@ -1192,6 +1192,182 @@ export const SKINS: Record<string, SkinSet> = {
     }
    ]
   }
+ },
+ "gilgamesh_alter": {
+  "char": "gilgamesh",
+  "name": "Gilgamesh Alter",
+  "idle": {
+   "f": "skins/GilAlter/idle.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 600,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "move": {
+   "f": "skins/GilAlter/move.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 990,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "damaged": {
+   "f": "skins/GilAlter/damaged.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 420,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "guard": {
+   "f": "skins/GilAlter/guard.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 1210,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "evade": {
+   "f": "skins/GilAlter/evade.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 720,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "k": 1.9,
+  "pixel": true,
+  "skills": {
+   "s1": [
+    {
+     "f": "skins/GilAlter/s1.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 600,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ],
+   "s2": [
+    {
+     "f": "skins/GilAlter/s2.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 600,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ],
+   "s3": [
+    {
+     "f": "skins/GilAlter/s3.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 1080,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ],
+   "s4": [
+    {
+     "f": "skins/GilAlter/s4.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 1890,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ]
+  }
+ },
+ "saber_alter": {
+  "char": "ragna",
+  "name": "Saber Alter",
+  "idle": {
+   "f": "skins/SaberAlter/idle.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 150,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "move": {
+   "f": "skins/SaberAlter/move.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 110,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "damaged": {
+   "f": "skins/SaberAlter/damaged.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 420,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "guard": {
+   "f": "skins/SaberAlter/guard.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 110,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "evade": {
+   "f": "skins/SaberAlter/evade.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 270,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "k": 1.9,
+  "pixel": true,
+  "skills": {
+   "s1": [
+    {
+     "f": "skins/SaberAlter/s1.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 440,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ],
+   "s2": [
+    {
+     "f": "skins/SaberAlter/s2.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 440,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ],
+   "s3": [
+    {
+     "f": "skins/SaberAlter/s3.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 600,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ],
+   "s4": [
+    {
+     "f": "skins/SaberAlter/s4.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 1100,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ]
+  }
  }
 };
 
@@ -1199,6 +1375,7 @@ export const SKINS: Record<string, SkinSet> = {
 export const SKIN_ITEMS: Record<string, string> = {
   skin_thumb: 'thumb', skin_ring: 'ring', skin_middle: 'middle', skin_index2: 'index2', skin_pinky: 'pinky', skin_vergilius: 'vergilius',
   skin_miku_cooking: 'miku_cooking', skin_miku_crazy: 'miku_crazy', skin_miku_white: 'miku_white', skin_miku_bunny: 'miku_bunny', skin_teto_synth: 'teto_synth', skin_teto_plush: 'teto_plush',
+  skin_gilgamesh_alter: 'gilgamesh_alter', skin_saber_alter: 'saber_alter',
 };
 
 /** Quelle animation de compétence jouer pour cette compétence : clé 's1'…'s4' (ou null). */
