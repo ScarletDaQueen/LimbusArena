@@ -55,7 +55,7 @@ const s3: SkillDef = {
   description: `Un barrage de lance-roquettes : 3 pièces. 2e Head : ${T.rocketBurn} Burn, 3e Head : ${T.rocketTremor} Tremor. Coûte ${T.rocketCost} Ammo.`,
 };
 const strahl: SkillDef = {
-  id: 'kiwi_ex', name: 'Obliteration Beam Strahl', slot: 'ex', sin: 'pride', kind: 'attack', damageType: 'pierce',
+  id: 'kiwi_ex', name: 'Obliteration Beam Strahl', slot: 'ex', sin: 'envy', kind: 'attack', damageType: 'pierce',
   basePower: 4, coinPower: 4, target: 'all', available: uniform,
   coins: [{}, {}, {}, { onHead: (c) => c.addStatus(tgt(c), 'rupture', T.strahlRupture, 1), headText: `${T.strahlRupture} Rupture.` }],
   cost: { res: 'ammo', amount: T.strahlCost }, costText: `${T.strahlCost} Ammo`, conditionText: `${T.strahlCost} Ammo (jauge pleine).`,
