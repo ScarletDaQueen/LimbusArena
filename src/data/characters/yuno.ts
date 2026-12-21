@@ -14,6 +14,11 @@ export const YUNO_TUNING = {
   tempestHaste: 2,
   barrierGale: 2, barrierHaste: 1,
   diveHaste: 1, diveClash: 2, diveBelow: 0.5,
+  breathGale: 1, breathClashGale: 1,
+  killGale: 3, killHeal: 0.1,
+  guardAt: 6, guardMod: -0.15,
+  windStaggerGale: 3, windStaggerHaste: 2,
+  tailPowerAt: 4, tailDefAt: 8,
 };
 const T = YUNO_TUNING;
 const tgt = (c: Ctx): Unit => c.target as Unit;
@@ -78,16 +83,32 @@ export const yuno: CharacterDef = {
   ],
   passives: [
     { id: 'gale', name: 'Gale Charge', icon: 'gale.webp', description: `Chaque pièce qui touche donne 1 Gale (max ${T.galeMax}). À ${T.galeBonusAt} Gale ou plus : +${T.galeCoin} Coin Power.` },
+    { id: 'breath', name: "Sylph's Breath", icon: 'breath.webp', description: `+${T.breathGale} Gale au début de chaque tour, et +${T.breathClashGale} Gale à chaque Clash gagné.` },
+    { id: 'zone', name: 'Mana Zone', icon: 'zone.webp', description: `Quand Yuno tue un ennemi : +${T.killGale} Gale et soigne ${T.killHeal * 100} % de ses PV max.` },
+    { id: 'wguard', name: 'Wind Guard', icon: 'wguard.webp', description: `À ${T.guardAt} Gale ou plus : dégâts subis ${T.guardMod * 100} %.` },
+    { id: 'second', name: 'Second Wind', icon: 'second.webp', description: `Quand Yuno est mis en Stagger : +${T.windStaggerGale} Gale et ${T.windStaggerHaste} Haste au prochain tour.` },
+    { id: 'tail', name: 'Tailwind', icon: 'tail.webp', description: `Début de tour : à ${T.tailPowerAt} Gale, +1 Power Up ; à ${T.tailDefAt} Gale, +1 Defense Level Up en plus.` },
     { id: 'dive', name: 'Spirit Dive', icon: 'dive.webp', description: `Sous ${T.diveBelow * 100} % de PV : +${T.diveHaste} Haste et +${T.diveClash} Clash Power à chaque tour.` },
   ],
   notes: ['Rising Zephyr remplace Gale Cross dès 4 Gale.', "Wind Barrier : une esquive réussie recharge la jauge Gale."],
   hooks: {
     onTurnStart(c) {
+      const g = c.self.res['gale'] ?? 0;
+      c.addRes(c.self, 'gale', T.breathGale);
+      if (g >= T.tailPowerAt) c.addStatus(c.self, 'power_up', 1, 0);
+      if (g >= T.tailDefAt) c.addStatus(c.self, 'defense_level_up', 1, 0);
       if (!low(c.self)) return;
       c.addStatus(c.self, 'haste', T.diveHaste, 0);
       c.addStatus(c.self, 'clash_power_up', T.diveClash, 0);
     },
     onHitDealt(c) { c.addRes(c.self, 'gale', 1); },
+    onClashResult(c, _sk, won) { if (won) c.addRes(c.self, 'gale', T.breathClashGale); },
+    onKill(c) { c.addRes(c.self, 'gale', T.killGale); c.heal(c.self, Math.round(c.self.maxHp * T.killHeal)); },
+    damageTakenMod(c) { return (c.self.res['gale'] ?? 0) >= T.guardAt ? T.guardMod : 0; },
+    onStagger(c) {
+      c.addRes(c.self, 'gale', T.windStaggerGale);
+      c.addStatus(c.self, 'haste', T.windStaggerHaste, 0, { next: true });
+    },
     coinPowerMod(c) { return (c.self.res['gale'] ?? 0) >= T.galeBonusAt ? T.galeCoin : 0; },
   },
 };
