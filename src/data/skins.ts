@@ -1236,7 +1236,7 @@ export const SKINS: Record<string, SkinSet> = {
    "cx": 0.412,
    "fy": 0.967
   },
-  "k": 1.9,
+  "k": 2.6,
   "pixel": true,
   "skills": {
    "s1": [
@@ -1324,7 +1324,7 @@ export const SKINS: Record<string, SkinSet> = {
    "cx": 0.412,
    "fy": 0.967
   },
-  "k": 1.9,
+  "k": 2.6,
   "pixel": true,
   "skills": {
    "s1": [
