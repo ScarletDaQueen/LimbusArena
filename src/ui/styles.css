@@ -1156,3 +1156,6 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .portrait[data-char=yuno] img{image-rendering:pixelated}
 .hud-sprite.portrait[data-char=yuno] img,.fgt .portrait.sprite[data-char=yuno] img{transform:scale(1.5);transform-origin:50% 100%}
 .cc-art .portrait[data-char=yuno] img,.im-portrait.portrait[data-char=yuno] img{transform:scale(1.7);transform-origin:50% 100%}
+/* Kiwi Araga : taille d'affichage */
+.hud-sprite.portrait[data-char=kiwi] img,.fgt .portrait.sprite[data-char=kiwi] img{transform:scale(1.25);transform-origin:50% 100%}
+.cc-art .portrait[data-char=kiwi] img,.im-portrait.portrait[data-char=kiwi] img{transform:scale(1.35);transform-origin:50% 100%}

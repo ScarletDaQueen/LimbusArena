@@ -30,6 +30,7 @@ export const SPRITES: Record<string, string[]> = {
   ironmouse: ['idle.gif'],
   gilgamesh: ['idle.webp', 'hurt.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp'],
   yuno: ['idle.webp', 'mid.webp', 'hurt.webp', 's1.webp', 's2.webp', 's22.webp', 's3.webp', 'ex.webp', 'def.webp'],
+  kiwi: ['school_idle.webp', 'school_hurt.webp', 'school_def.webp', 'school_order.webp', 'idle.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp', 'hurt.webp'],
   miku: ['idle.gif'],
   teto: ['idle.webp', 'mad_idle.webp', 'attack.webp', 'attack2.webp', 'attack3.webp', 'defense.webp', 'special.webp'],
   roland: ['idle.webp', 'mook.webp', 'slash.webp', 'pierce.webp', 'rangal.webp', 'rangaEND.webp', 'blunt.webp', 'zelkoval.webp', 'wheels.webp', 'atelier1.webp', 'atelierEND.webp', 'durandalSTRONG.webp', 'guard.webp'],
@@ -64,6 +65,15 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       else if (pose === 'defense' || slot === 'def' || skillId === 'gil_enkidu') f = pick('def');
       else f = slot === 'ex' ? pick('ex') : slot === 's2' ? pick('s2') : slot === 's3' ? pick('s3') : pick('s1');
       break;
+    case 'kiwi': {
+      const uni = !!u?.flags['uniform'];
+      if (!uni) f = pose === 'hurt' ? pick('school_hurt') : pose === 'defense' ? pick('school_def') : pose === 'idle' ? pick('school_idle') : pick('school_order');
+      else if (pose === 'idle') f = pick('idle');
+      else if (pose === 'hurt') f = pick('hurt', 'idle');
+      else if (pose === 'defense' || slot === 'def') f = pick('def');
+      else f = slot === 'ex' ? pick('ex') : slot === 's3' ? pick('s3') : slot === 's2' ? pick('s2') : pick('s1');
+      break;
+    }
     case 'yuno': {
       const lowHp = !!u && u.hp < u.maxHp * 0.5;
       if (pose === 'idle') f = lowHp ? pick('mid', 'idle') : pick('idle');

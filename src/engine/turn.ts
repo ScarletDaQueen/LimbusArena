@@ -221,6 +221,7 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
       const agg = enemiesOf(s, u).find((e) => (e.statuses['aggro']?.potency ?? 0) > 0);
       if (agg && agg.uid !== t.uid) {
         pushEvent(s, 'info', `AGGRO : l'attaque de ${defOf(u).name} est redirigée vers ${defOf(agg).name}.`, { uid: agg.uid });
+        if (t.team === agg.team && t.uid !== agg.uid) agg.flags['cv_' + u.uid] = 1; // couverture : Kiwi sait qui elle protège
         t = agg;
       }
     }
