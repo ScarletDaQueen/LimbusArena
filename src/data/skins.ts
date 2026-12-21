@@ -1368,6 +1368,94 @@ export const SKINS: Record<string, SkinSet> = {
     }
    ]
   }
+ },
+ "gilgamesh_alpha": {
+  "char": "gilgamesh",
+  "name": "Gilgamesh Alpha",
+  "idle": {
+   "f": "skins/GilAlpha/idle.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 600,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "move": {
+   "f": "skins/GilAlpha/move.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 990,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "damaged": {
+   "f": "skins/GilAlpha/damaged.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 420,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "guard": {
+   "f": "skins/GilAlpha/guard.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 1210,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "evade": {
+   "f": "skins/GilAlpha/evade.webp",
+   "w": 170,
+   "h": 122,
+   "ms": 720,
+   "cx": 0.412,
+   "fy": 0.967
+  },
+  "k": 2.6,
+  "pixel": true,
+  "skills": {
+   "s1": [
+    {
+     "f": "skins/GilAlpha/s1.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 500,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ],
+   "s2": [
+    {
+     "f": "skins/GilAlpha/s2.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 600,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ],
+   "s3": [
+    {
+     "f": "skins/GilAlpha/s3.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 1080,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ],
+   "s4": [
+    {
+     "f": "skins/GilAlpha/s4.webp",
+     "w": 170,
+     "h": 122,
+     "ms": 1890,
+     "cx": 0.412,
+     "fy": 0.967
+    }
+   ]
+  }
  }
 };
 
@@ -1375,7 +1463,7 @@ export const SKINS: Record<string, SkinSet> = {
 export const SKIN_ITEMS: Record<string, string> = {
   skin_thumb: 'thumb', skin_ring: 'ring', skin_middle: 'middle', skin_index2: 'index2', skin_pinky: 'pinky', skin_vergilius: 'vergilius',
   skin_miku_cooking: 'miku_cooking', skin_miku_crazy: 'miku_crazy', skin_miku_white: 'miku_white', skin_miku_bunny: 'miku_bunny', skin_teto_synth: 'teto_synth', skin_teto_plush: 'teto_plush',
-  skin_gilgamesh_alter: 'gilgamesh_alter', skin_saber_alter: 'saber_alter',
+  skin_gilgamesh_alter: 'gilgamesh_alter', skin_saber_alter: 'saber_alter', skin_gilgamesh_alpha: 'gilgamesh_alpha',
 };
 
 /** Quelle animation de compétence jouer pour cette compétence : clé 's1'…'s4' (ou null). */
