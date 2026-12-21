@@ -48,6 +48,10 @@ export function addStatusRaw(
 ): void {
   if (!u.alive && !opts.next) return;
   const d = getStatusDef(id);
+  if ((potency > 0 || count > 0) && !opts.set && defOf(u).immune?.includes(id)) {
+    if (!opts.silent) pushEvent(s, 'info', `${nameOf(u)} est immunisé : ${d?.name ?? id}.`, { uid: u.uid });
+    return;
+  }
   const target = opts.next ? u.pending : u.statuses;
   const cur = target[id] ?? { potency: 0, count: 0 };
   let p = opts.set ? potency : cur.potency + potency;

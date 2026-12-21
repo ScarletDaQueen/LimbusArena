@@ -31,6 +31,7 @@ export const SPRITES: Record<string, string[]> = {
   gilgamesh: ['idle.webp', 'hurt.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp'],
   yuno: ['idle.webp', 'mid.webp', 'hurt.webp', 's1.webp', 's2.webp', 's22.webp', 's3.webp', 'ex.webp', 'def.webp'],
   kiwi: ['school_idle.webp', 'school_hurt.webp', 'school_def.webp', 'school_order.webp', 'idle.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp', 'hurt.webp'],
+  natsu: ['idle.webp', 'hurt.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp'],
   miku: ['idle.gif'],
   teto: ['idle.webp', 'mad_idle.webp', 'attack.webp', 'attack2.webp', 'attack3.webp', 'defense.webp', 'special.webp'],
   roland: ['idle.webp', 'mook.webp', 'slash.webp', 'pierce.webp', 'rangal.webp', 'rangaEND.webp', 'blunt.webp', 'zelkoval.webp', 'wheels.webp', 'atelier1.webp', 'atelierEND.webp', 'durandalSTRONG.webp', 'guard.webp'],
@@ -74,6 +75,12 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       else f = slot === 'ex' ? pick('ex') : slot === 's3' ? pick('s3') : slot === 's2' ? pick('s2') : pick('s1');
       break;
     }
+    case 'natsu':
+      if (pose === 'idle') f = pick('idle');
+      else if (pose === 'hurt') f = pick('hurt', 'idle');
+      else if (pose === 'defense' || slot === 'def') f = pick('def');
+      else f = slot === 'ex' ? pick('ex') : slot === 's3' ? pick('s3') : slot === 's2' ? pick('s2') : pick('s1');
+      break;
     case 'yuno': {
       const lowHp = !!u && u.hp < u.maxHp * 0.5;
       if (pose === 'idle') f = lowHp ? pick('mid', 'idle') : pick('idle');

@@ -215,6 +215,8 @@ export interface CharacterDef {
   /** Statuts uniques ajoutés au registre (affichage + effets). */
   statuses?: StatusDef[];
   hooks?: CharacterHooks;
+  /** Statuts auxquels ce personnage est immunisé (jamais appliqués). */
+  immune?: string[];
   /** Sanity de départ (défaut 0). */
   startSp?: number;
   /** Plancher de Sanity propre au personnage (défaut CONFIG.SP_MIN). */
