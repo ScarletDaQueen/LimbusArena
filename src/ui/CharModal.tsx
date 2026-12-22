@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { SINS, DAMAGE_TYPES, getChar } from '../engine';
 import { SkillIcon } from './Hud';
 import { Portrait } from './sprites';
+import { RoleChips } from './RoleChips';
 import type { CharacterDef, SkillDef, Unit } from '../engine';
 import { hasStatusIcon } from './StatusIcon';
 import { asset } from './sprites';
@@ -68,6 +69,7 @@ export function CharModal({ def, unit, onClose }: { def: CharacterDef; unit?: Un
           <div className="im-id">
             <h2>{def.title}</h2>
             <div className="im-sub">{def.name} · {def.franchise}{unit ? ` · ${unit.owner === 0 ? 'J1' : 'J2'}` : ''}</div>
+            <RoleChips id={def.id} />
             <div className="im-stats">
               <div><span>HP</span><b>{unit ? `${unit.hp} / ${unit.maxHp}` : def.hp}</b></div>
               <div><span>Sanity</span><b>{unit ? unit.sp : 0}</b></div>

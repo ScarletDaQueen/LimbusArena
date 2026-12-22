@@ -6,6 +6,7 @@ import { MODES } from '../draft/modes';
 import { CharModal } from './CharModal';
 import { playSfx } from './sfx';
 import type { Handle } from './handle';
+import { RoleChips } from './RoleChips';
 
 export function CharCard({ id, onClick, state, delay = 0, onInfo }: { id: string; onClick?: () => void; state?: 'banned' | 'mine' | 'enemy' | 'picked'; delay?: number; onInfo?: () => void }) {
   const d = getChar(id);
@@ -16,6 +17,7 @@ export function CharCard({ id, onClick, state, delay = 0, onInfo }: { id: string
         <b className="cc-name">{d.name}</b>
         <span className="cc-title">{d.official ? d.title.replace('The House of Spiders: ', '') : d.title}</span>
         <span className="cc-fr">{d.franchise}</span>
+        <RoleChips id={d.id} />
         <div className="cc-stats"><span><i>PV</i>{d.hp}</span><span><i>SPD</i>{d.speed[0]}–{d.speed[1]}</span><span><i>DÉF</i>{d.defense}</span></div>
         <div className="cc-skills">{d.skills.filter((s) => s.slot !== 'hidden').slice(0, 4).map((s) => <em key={s.id}>{s.name.split(' — ')[0]}</em>)}</div>
       </div>

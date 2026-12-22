@@ -1167,3 +1167,7 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 /* Chargeur de balles (Kiwi) */
 .gauge.bullets em{width:7px;height:15px;border-radius:3px 3px 1px 1px;transform:none;border-color:#7a5b1e}
 .gauge.bullets em.on{box-shadow:0 0 4px #d9a441}
+
+/* Rôles / utilités */
+.role-chips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}
+.role-chip{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--rc);color:var(--rc);background:color-mix(in srgb,var(--rc) 14%,transparent);border-radius:2px;cursor:help}
