@@ -1161,5 +1161,5 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .cc-art .portrait[data-char=kiwi] img,.im-portrait.portrait[data-char=kiwi] img{transform:scale(1.35);transform-origin:50% 100%}
 /* Natsu : pixel art, agrandi comme Gilgamesh */
 .portrait[data-char=natsu] img{image-rendering:pixelated}
-.hud-sprite.portrait[data-char=natsu] img,.fgt .portrait.sprite[data-char=natsu] img{transform:scale(1.5);transform-origin:50% 100%}
-.cc-art .portrait[data-char=natsu] img,.im-portrait.portrait[data-char=natsu] img{transform:scale(1.7);transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=natsu] img,.fgt .portrait.sprite[data-char=natsu] img{transform:scale(1.725);transform-origin:50% 100%}
+.cc-art .portrait[data-char=natsu] img,.im-portrait.portrait[data-char=natsu] img{transform:scale(1.955);transform-origin:50% 100%}
