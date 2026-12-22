@@ -32,6 +32,7 @@ export const SPRITES: Record<string, string[]> = {
   yuno: ['idle.webp', 'mid.webp', 'hurt.webp', 's1.webp', 's2.webp', 's22.webp', 's3.webp', 'ex.webp', 'def.webp'],
   kiwi: ['school_idle.webp', 'school_hurt.webp', 'school_def.webp', 'school_order.webp', 'idle.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp', 'hurt.webp'],
   natsu: ['idle.webp', 'hurt.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp'],
+  josuke: ['t_idle.webp','t_rage.webp','t_hurt.webp','t_def.webp','t_s1.webp','t_s2.webp','t_s22.webp','t_s3.webp','t_s33.webp','t_ex.webp'],
   uryu: ['t_idle.webp','t_idle_b.webp','t_hurt.webp','t_hurt_b.webp','t_def.webp','t_def_b.webp','t_s1.webp','t_s1_b.webp','t_s1v.webp','t_s2.webp','t_s2_b.webp','t_s22.webp','t_s3.webp','t_s33.webp','t_vol.webp','t_ex.webp','t_ex_b.webp','t_letzt.webp'],
   miku: ['idle.gif'],
   teto: ['idle.webp', 'mad_idle.webp', 'attack.webp', 'attack2.webp', 'attack3.webp', 'defense.webp', 'special.webp'],
@@ -74,6 +75,19 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       else if (pose === 'hurt') f = pick('hurt', 'idle');
       else if (pose === 'defense' || slot === 'def') f = pick('def');
       else f = slot === 'ex' ? pick('ex') : slot === 's3' ? pick('s3') : slot === 's2' ? pick('s2') : pick('s1');
+      break;
+    }
+    case 'josuke': {
+      const rage = !!u && Number(u.flags['rage'] ?? 0) >= 2;
+      if (pose === 'idle') f = rage ? pick('t_rage', 't_idle') : pick('t_idle');
+      else if (pose === 'hurt') f = pick('t_hurt', 't_idle');
+      else if (pose === 'defense' || slot === 'def') f = pick('t_def');
+      else if (slot === 'ex') f = pick('t_ex');
+      else if (skillId === 'jos_s33') f = pick('t_s33');
+      else if (skillId === 'jos_s22') f = pick('t_s22');
+      else if (slot === 's3') f = pick('t_s3');
+      else if (slot === 's2') f = pick('t_s2');
+      else f = pick('t_s1');
       break;
     }
     case 'uryu': {

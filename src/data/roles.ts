@@ -33,6 +33,7 @@ export const CHAR_ROLES: Record<string, RoleId[]> = {
   yuno: ['dps', 'speed', 'cond'],
   kiwi: ['support', 'tank', 'dps'],
   natsu: ['stacker', 'dps'],
+  josuke: ['dps', 'support', 'cond'],
   uryu: ['dps', 'support', 'cond'],
 };
 

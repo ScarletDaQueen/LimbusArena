@@ -1178,3 +1178,7 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .portrait[data-char=uryu] img{image-rendering:pixelated}
 .hud-sprite.portrait[data-char=uryu] img,.fgt .portrait.sprite[data-char=uryu] img{transform:scale(1.5);transform-origin:50% 100%}
 .cc-art .portrait[data-char=uryu] img,.im-portrait.portrait[data-char=uryu] img{transform:scale(1.7);transform-origin:50% 100%}
+/* Josuke : pixel art */
+.portrait[data-char=josuke] img{image-rendering:pixelated}
+.hud-sprite.portrait[data-char=josuke] img,.fgt .portrait.sprite[data-char=josuke] img{transform:scale(1.6);transform-origin:50% 100%}
+.cc-art .portrait[data-char=josuke] img,.im-portrait.portrait[data-char=josuke] img{transform:scale(1.8);transform-origin:50% 100%}

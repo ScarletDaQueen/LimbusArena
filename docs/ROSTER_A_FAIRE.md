@@ -3,7 +3,7 @@
 Statut : [ ] à faire · [x] fini. Pas de kit ni de placeholder en jeu avant que l'utilisateur envoie les sprites.
 
 1. [x] Uryu (Ishida, Bleach)
-2. [ ] Josuke (Part 4, JoJo)
+2. [x] Josuke (Part 4, JoJo)
 3. [ ] Mahito (Jujutsu Kaisen)
 4. [ ] Simon (Gurren Lagann)
 5. [ ] Erza (Scarlet, Fairy Tail)
