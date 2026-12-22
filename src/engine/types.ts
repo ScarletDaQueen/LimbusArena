@@ -171,6 +171,8 @@ export interface CharacterHooks {
   /** Après le tirage de vitesse : permet un override (ex: Super Sonic = 12). */
   speedOverride?(u: Unit, s: BattleState): number | null;
   onSkillUsed?(c: Ctx, sk: SkillRuntime): void;
+  /** Un allié vient de terminer une attaque : le porteur peut enchaîner (Assist Attack). `c.target` = cible de l'allié. */
+  onAllyAttack?(c: Ctx, ally: Unit, sk: SkillRuntime): void;
   /** Le porteur a gagné / perdu un clash. */
   onClashResult?(c: Ctx, sk: SkillRuntime, won: boolean): void;
   /** Esquive automatique (passif) : id de la compétence d'esquive utilisée d'office quand l'unité est attaquée sans en avoir choisi. */

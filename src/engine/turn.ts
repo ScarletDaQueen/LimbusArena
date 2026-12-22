@@ -242,7 +242,14 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
       def.afterAttack?.(makeCtx(s, u, { sk: rt, attacking: true }), rt);
       return;
     }
-    attackFlow(u, rt, target ?? enemiesOf(s, u)[0]);
+    const mainTarget = target ?? enemiesOf(s, u)[0];
+    attackFlow(u, rt, mainTarget);
+    // Assist Attack : les alliés dotés du hook enchaînent derrière cette attaque.
+    for (const al of s.units) {
+      if (al.uid === u.uid || al.team !== u.team || !al.alive || al.staggered) continue;
+      const h = defOf(al).hooks?.onAllyAttack;
+      if (h && mainTarget && mainTarget.alive) h(makeCtx(s, al, { target: mainTarget, sk: rt }), u, rt);
+    }
   }
 
   function attackFlow(A: Unit, rt: SkillRuntime, main: Unit | undefined): void {

@@ -32,7 +32,7 @@ export const SPRITES: Record<string, string[]> = {
   yuno: ['idle.webp', 'mid.webp', 'hurt.webp', 's1.webp', 's2.webp', 's22.webp', 's3.webp', 'ex.webp', 'def.webp'],
   kiwi: ['school_idle.webp', 'school_hurt.webp', 'school_def.webp', 'school_order.webp', 'idle.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp', 'hurt.webp'],
   natsu: ['idle.webp', 'hurt.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp'],
-  uryu: ['idle.webp', 'hurt.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp'],
+  uryu: ['t_idle.webp','t_idle_b.webp','t_hurt.webp','t_hurt_b.webp','t_def.webp','t_def_b.webp','t_s1.webp','t_s1_b.webp','t_s1v.webp','t_s2.webp','t_s2_b.webp','t_s22.webp','t_s3.webp','t_s33.webp','t_vol.webp','t_ex.webp','t_ex_b.webp','t_letzt.webp'],
   miku: ['idle.gif'],
   teto: ['idle.webp', 'mad_idle.webp', 'attack.webp', 'attack2.webp', 'attack3.webp', 'defense.webp', 'special.webp'],
   roland: ['idle.webp', 'mook.webp', 'slash.webp', 'pierce.webp', 'rangal.webp', 'rangaEND.webp', 'blunt.webp', 'zelkoval.webp', 'wheels.webp', 'atelier1.webp', 'atelierEND.webp', 'durandalSTRONG.webp', 'guard.webp'],
@@ -76,12 +76,23 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       else f = slot === 'ex' ? pick('ex') : slot === 's3' ? pick('s3') : slot === 's2' ? pick('s2') : pick('s1');
       break;
     }
-    case 'uryu':
-      if (pose === 'idle') f = pick('idle');
-      else if (pose === 'hurt') f = pick('hurt', 'idle');
-      else if (pose === 'defense' || slot === 'def') f = pick('def');
-      else f = slot === 'ex' ? pick('ex') : slot === 's3' ? pick('s3') : slot === 's2' ? pick('s2') : pick('s1');
+    case 'uryu': {
+      const b = !!u && (Number(u.flags['bv'] ?? 0) > 0 || Number(u.flags['vol'] ?? 0) > 0);
+      const bs = (x: string) => (b ? pick(x + '_b', x) : pick(x));
+      if (pose === 'idle') f = bs('t_idle');
+      else if (pose === 'hurt') f = bs('t_hurt');
+      else if (pose === 'defense' || slot === 'def') f = bs('t_def');
+      else if (skillId === 'uryu_ex') f = pick('t_vol');
+      else if (skillId === 'uryu_ex2') f = bs('t_ex');
+      else if (skillId === 'uryu_letzt') f = pick('t_letzt');
+      else if (skillId === 'uryu_s33') f = pick('t_s33');
+      else if (skillId === 'uryu_s22') f = pick('t_s22');
+      else if (skillId === 'uryu_s3') f = pick('t_s3');
+      else if (skillId === 'uryu_s2') f = bs('t_s2');
+      else if (skillId === 'uryu_s1v') f = pick('t_s1v');
+      else f = bs('t_s1');
       break;
+    }
     case 'natsu':
       if (pose === 'idle') f = pick('idle');
       else if (pose === 'hurt') f = pick('hurt', 'idle');
