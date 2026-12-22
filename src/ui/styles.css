@@ -1174,3 +1174,7 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 /* Ragna (nouvelle planche animée) */
 .hud-sprite.portrait[data-char=ragna] img,.fgt .portrait.sprite[data-char=ragna] img{transform:scale(2.1);transform-origin:50% 100%}
 .cc-art .portrait[data-char=ragna] img,.im-portrait.portrait[data-char=ragna] img{transform:scale(2.4);transform-origin:50% 100%}
+/* Uryu : pixel art, agrandi comme Gilgamesh */
+.portrait[data-char=uryu] img{image-rendering:pixelated}
+.hud-sprite.portrait[data-char=uryu] img,.fgt .portrait.sprite[data-char=uryu] img{transform:scale(1.5);transform-origin:50% 100%}
+.cc-art .portrait[data-char=uryu] img,.im-portrait.portrait[data-char=uryu] img{transform:scale(1.7);transform-origin:50% 100%}
