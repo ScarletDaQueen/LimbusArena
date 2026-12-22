@@ -20,6 +20,10 @@ export const RAGNA_TUNING = {
   exLostClashHp: 0.06,
   exClash: 3,
   exDmg: 0.35,
+  /** Remise de Stagger : Silverine requise / perdue. */
+  recoverAt: 5, recoverLoss: 3,
+  /** Silverine Aura (alliés, début de tour). */
+  auraCost: 1, auraClash: 2, auraDmg: 1,
 };
 const T = RAGNA_TUNING;
 
@@ -101,6 +105,16 @@ const ex: SkillDef = {
   },
 };
 
+const aura: SkillDef = {
+  id: 'rg_aura', name: 'Silverine Aura', slot: 'ex', sin: 'pride', kind: 'attack', damageType: 'slash',
+  basePower: 0, coinPower: 0, target: 'self', unclashable: true, coins: [],
+  available: () => false,
+  cost: { res: 'silverine', amount: T.auraCost },
+  conditionText: `Automatique, début de tour. ${T.auraCost} Silverine.`,
+  costText: `${T.auraCost} Silverine`,
+  description: `S'active tout seul au début du tour, en plus de la défense (nécessite un allié en vie). Coûte ${T.auraCost} Silverine : tes alliés gagnent ${T.auraClash} Clash Power Up et ${T.auraDmg} Damage Up pour ce tour.`,
+};
+
 const parry: SkillDef = {
   id: 'rg_def', name: 'Silverine Parry', slot: 'def', sin: 'pride', kind: 'evade', damageType: 'slash',
   basePower: 4, coinPower: 6, target: 'self', coins: [{}],
@@ -115,14 +129,36 @@ export const ragna: CharacterDef = {
   hp: 240, speed: [4, 7], defense: 56, offense: 63, staggerThresholds: [50],
   res: { slash: 1, pierce: 1, blunt: 1.25 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1.25, pride: 1, envy: 0.75 },
-  skills: [s1, s2, s3, s32, ex, parry],
+  skills: [s1, s2, s3, s32, ex, aura, parry],
   resources: [{ key: 'silverine', label: 'Silverine', max: T.silverineMax, initial: 0, color: '#c8d3e6', desc: 'Amplifie les dégâts (+2 %/pt). 6 = Overdrive, 10 = Crimson Dragon Slayer.' }],
   passives: [
     { id: 'silverine', name: 'Silverine Battle Arts', description: `+1 Silverine à la 1re touche de chaque compétence, +2 en gagnant un Clash, +1 en étant blessé. Dégâts +${T.dmgPerSilverine * 100} % par Silverine.` },
+    { id: 'recover', name: 'Silverine Resolve', description: `Quand Ragna est mis en Stagger avec ${T.recoverAt}+ Silverine : il se relève aussitôt, puis perd ${T.recoverLoss} Silverine.` },
+    { id: 'aura', name: 'Silverine Aura', description: `Au début du tour, s'il a ${T.auraCost}+ Silverine et un allié en vie : −${T.auraCost} Silverine, les alliés gagnent ${T.auraClash} Clash Power Up et ${T.auraDmg} Damage Up ce tour.` },
     { id: 'reckless', name: 'Reckless', description: `Dégâts subis +${T.takenMod * 100} % en permanence. Aucune compétence défensive.` },
   ],
   notes: ["L'ultime exige 10 Silverine : se préparer expose à la contre-attaque, et le rater est sévèrement puni."],
   hooks: {
+    onTurnStart(c) {
+      const u = c.self;
+      if (u.staggered || c.getRes(u, 'silverine') < T.auraCost) return;
+      const allies = c.alliesOf(u).filter((a) => a.alive && a.uid !== u.uid);
+      if (!allies.length) return;
+      c.addRes(u, 'silverine', -T.auraCost);
+      for (const a of allies) {
+        c.addStatus(a, 'clash_power_up', T.auraClash, 0);
+        c.addStatus(a, 'damage_up', T.auraDmg, 0);
+      }
+      c.log('Silverine Aura : Ragna galvanise ses alliés !', 'info', { uid: u.uid, skill: 'rg_aura' });
+    },
+    onStagger(c) {
+      const u = c.self;
+      if (c.getRes(u, 'silverine') < T.recoverAt) return;
+      u.staggered = false;
+      u.staggerLeft = 0;
+      c.addRes(u, 'silverine', -T.recoverLoss);
+      c.log(`Ragna se relève (Silverine Resolve) : −${T.recoverLoss} Silverine.`, 'ultimate', { uid: u.uid });
+    },
     damageDealtMod: (c) => T.dmgPerSilverine * c.getRes(c.self, 'silverine'),
     damageTakenMod: () => T.takenMod,
     onHitDealt(c, _a, _v, sk) {
