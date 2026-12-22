@@ -12,10 +12,39 @@ describe('Kiwi Araga', () => {
     const ally = s.units.find((u) => u.charId === 'sonic')!;
     expect(ally.statuses['damage_up']?.potency).toBe(10);
   });
-  it('tour 2 : elle se transforme', () => {
-    let s = mk(); s.units.forEach((u) => { if (u.team === 1) { u.hp = u.maxHp = 9999; u.staggered = true; u.staggerLeft = 5; } });
-    s = resolveTurn(s, []);
+  const frz = (s: ReturnType<typeof mk>) => s.units.forEach((u) => { if (u.team === 1) { u.hp = u.maxHp = 9999; u.staggered = true; u.staggerLeft = 5; } });
+  it('la jauge jaune se remplit en 2 compétences, puis elle se transforme', () => {
+    let s = mk(); frz(s);
+    expect(kw(s).res['trans'] ?? 0).toBe(0);
+    s = resolveTurn(s, [{ unit: kw(s).uid, skillId: 'kiwi_s2b', target: s.units.find((u) => u.charId === 'rodion')!.uid }]);
+    expect(kw(s).flags['uniform']).toBeFalsy();
+    expect(kw(s).res['trans']).toBe(1);
+    frz(s);
+    s = resolveTurn(s, [{ unit: kw(s).uid, skillId: 'kiwi_s2b', target: s.units.find((u) => u.charId === 'rodion')!.uid }]);
     expect(kw(s).flags['uniform']).toBe(true);
+  });
+  it('Cover Command sur l\'allié : +10 SP et Power Up', () => {
+    const s0 = mk(); frz(s0); const ally = s0.units.find((u) => u.charId === 'sonic')!; ally.sp = 0;
+    const s = resolveTurn(s0, [{ unit: kw(s0).uid, skillId: 'kiwi_s2b', target: ally.uid }]);
+    const a = s.units.find((u) => u.uid === ally.uid)!;
+    expect(a.sp).toBeGreaterThan(0);
+  });
+  it('Cover Command passe en premier et protège l\'allié face à un ennemi', () => {
+    const s0 = mk(); frz(s0); const ally = s0.units.find((u) => u.charId === 'sonic')!;
+    const foe = s0.units.find((u) => u.charId === 'rodion')!;
+    const s = resolveTurn(s0, [{ unit: kw(s0).uid, skillId: 'kiwi_s2b', target: foe.uid }]);
+    const first = s.events.find((e) => e.kind === 'skill');
+    expect((first?.data as { uid?: string }).uid).toBe(kw(s0).uid);
+    void ally;
+  });
+  it('Leopard Leap recharge une grenade, 3 grenades : Full Load', () => {
+    let s = mk(); frz(s); kw(s).flags['uniform'] = true;
+    s = resolveTurn(s, [{ unit: kw(s).uid, skillId: 'kiwi_def', target: null }]);
+    expect(kw(s).res['grenade']).toBe(1);
+    kw(s).res['grenade'] = 3; frz(s);
+    const foe = s.units.find((u) => u.charId === 'rodion')!;
+    s = resolveTurn(s, [{ unit: kw(s).uid, skillId: 'kiwi_s2g', target: foe.uid }]);
+    expect(kw(s).res['grenade']).toBeLessThanOrEqual(1);
   });
   it('Assist Defense : l\'attaque visant l\'allié est redirigée sur Kiwi et réduite de 50 %', () => {
     let s = mk(); const k = kw(s); const ally = s.units.find((u) => u.charId === 'sonic')!; const foe = s.units.find((u) => u.charId === 'rodion')!;

@@ -802,6 +802,20 @@ export function BattleScreen({ h }: { h: Handle }) {
                   {atk.map(icon)}
                   {dfn.length > 0 && <i className="sk-sep" />}
                   {dfn.map(icon)}
+                  {(() => {
+                    const ps = pk ? getChar(lu.charId).skills.find((k) => k.id === pk) : null;
+                    if (!ps?.allyChoice) return null;
+                    const allies = live.filter((x) => x.team === myTeam && x.alive && x.uid !== lu.uid);
+                    if (!allies.length) return null;
+                    const onAlly = allies.some((x) => x.uid === plan[lu.uid]?.target);
+                    const foe = live.find((x) => x.team !== myTeam && x.alive);
+                    return (
+                      <span className="ally-toggle">
+                        <button className={`chip ${!onAlly ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); setPlan((p) => ({ ...p, [lu.uid]: { skillId: pk!, target: foe?.uid ?? null } })); }}>⚔ Clash (clique un ennemi)</button>
+                        <button className={`chip ${onAlly ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); setPlan((p) => ({ ...p, [lu.uid]: { skillId: pk!, target: allies[0].uid } })); }}>🛡 Viser l’allié</button>
+                      </span>
+                    );
+                  })()}
                 </div>
               ) : <div className="muted small sk-off">{rp ? 'Résolution…' : committed ? 'Verrouillé' : lu.alive ? 'Ne peut pas agir' : 'K.O.'}</div>}
             </div>

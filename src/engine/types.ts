@@ -97,6 +97,10 @@ export interface SkillDef {
   /** Affichage : toutes les pièces sont lancées d'un coup (compétences à beaucoup de pièces). */
   allAtOnce?: boolean;
   onUse?(c: Ctx, sk: SkillRuntime): void;
+  /** Peut aussi viser un ALLIÉ (le skill n'attaque alors pas : seul `onUse` s'applique, avec `c.target` = l'allié). */
+  allyChoice?: boolean;
+  /** Agit avant tout le monde, quelle que soit la Speed. */
+  priority?: boolean;
   onClashWin?(c: Ctx, sk: SkillRuntime): void;
   onClashLose?(c: Ctx, sk: SkillRuntime): void;
   /** Avant le premier coin d'attaque. Mettre sk.cancelled = true annule l'attaque. */

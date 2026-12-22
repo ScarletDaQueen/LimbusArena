@@ -137,7 +137,8 @@ export function validateAction(s: BattleState, player: PlayerId, a: Action): str
   if (!sk) return "Compétence indisponible.";
   if (sk.target === 'single') {
     const t = s.units.find((x) => x.uid === a.target);
-    if (!t || !t.alive || t.team === u.team) return 'Cible invalide.';
+    const allyOk = !!sk.allyChoice && !!t && t.team === u.team && t.uid !== u.uid;
+    if (!t || !t.alive || (t.team === u.team && !allyOk)) return 'Cible invalide.';
   }
   return null;
 }
@@ -192,7 +193,7 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
   // Ordre : Speed décroissante, égalités tranchées au hasard (déterministe).
   const order = s.units
     .filter((u) => u.alive && canAct(u) && plans.has(u.uid))
-    .map((u) => ({ u, k: u.speed + nextRand(s) * 0.5 }))
+    .map((u) => ({ u, k: u.speed + nextRand(s) * 0.5 + (getSkillDef(u, plans.get(u.uid)!.skillId).priority ? 1000 : 0) }))
     .sort((a, b) => b.k - a.k)
     .map((x) => x.u);
 
@@ -212,8 +213,12 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
     runUnit(u.uid);
   }
 
-  function resolveTarget(u: Unit, plan: Action, targetKind: 'single' | 'all' | 'self'): Unit | null {
+  function resolveTarget(u: Unit, plan: Action, targetKind: 'single' | 'all' | 'self', allyChoice = false): Unit | null {
     if (targetKind === 'self') return null;
+    if (allyChoice && plan.target) {
+      const al = s.units.find((x) => x.uid === plan.target);
+      if (al && al.alive && al.team === u.team && al.uid !== u.uid) return al;
+    }
     let t = plan.target ? s.units.find((x) => x.uid === plan.target) ?? null : null;
     if (!t || !t.alive || t.team === u.team) t = enemiesOf(s, u)[0] ?? null;
     if (targetKind === 'single' && t) {
@@ -235,10 +240,10 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
     const def = getSkillDef(u, plan.skillId);
     if (def.kind === 'evade') return;
     done.add(uid);
-    const target = resolveTarget(u, plan, def.target);
+    const target = resolveTarget(u, plan, def.target, !!def.allyChoice);
     const rt = rts.get(uid) ?? buildRuntime(s, u, def, target);
     rts.set(uid, rt);
-    if (def.target === 'self' || (!target && def.target !== 'all')) {
+    if (def.target === 'self' || (!target && def.target !== 'all') || (def.allyChoice && target && target.team === u.team)) {
       def.afterAttack?.(makeCtx(s, u, { sk: rt, attacking: true }), rt);
       return;
     }
