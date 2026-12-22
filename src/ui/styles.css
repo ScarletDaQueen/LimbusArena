@@ -1171,3 +1171,6 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 /* Rôles / utilités */
 .role-chips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}
 .role-chip{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--rc);color:var(--rc);background:color-mix(in srgb,var(--rc) 14%,transparent);border-radius:2px;cursor:help}
+/* Ragna (nouvelle planche animée) */
+.hud-sprite.portrait[data-char=ragna] img,.fgt .portrait.sprite[data-char=ragna] img{transform:scale(2.1);transform-origin:50% 100%}
+.cc-art .portrait[data-char=ragna] img,.im-portrait.portrait[data-char=ragna] img{transform:scale(2.4);transform-origin:50% 100%}

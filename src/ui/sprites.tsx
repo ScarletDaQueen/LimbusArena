@@ -20,7 +20,7 @@ export const SPRITES: Record<string, string[]> = {
   sonic: ['idle.gif', 'attack.gif', 'special.gif', 'super_idle.gif', 'super_attack.gif', 'super_special.gif'],
   goku: ['v4_idle.webp', 'v4_ssj_idle.webp', 'v4_s12.webp', 'v4_kame.webp', 'v4_ssj_s1.webp', 'v4_ssj_s2.webp', 'v4_transform.webp'],
   megumin: ['v2_idle'],
-  ragna: ['idle', 'attack', 'special', 'hit'],
+  ragna: ['idle', 'attack', 'special', 'hit', 'v2_idle.webp', 'v2_hurt.webp', 'v2_def.webp', 'v2_s1.webp', 'v2_s2.webp', 'v2_s3.webp', 'v2_ex.webp'],
   outis: ['idle.gif', 'seal1.gif', 'seal2.gif', 'laev.gif'],
   honglu: ['idle.gif'],
   ryoshu: ['idle.gif'],
@@ -107,7 +107,10 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       else f = slot === 'ex' ? pick('special', 'attack') : slot === 's2' ? pick('attack2', 'attack') : slot === 's3' ? pick('attack3', 'attack') : pick('attack');
       break;
     case 'ragna':
-      f = pose === 'idle' ? pick('idle') : slot === 'ex' ? pick('special', 'attack') : pick('attack');
+      if (pose === 'idle') f = pick('v2_idle');
+      else if (pose === 'hurt') f = pick('v2_hurt', 'v2_idle');
+      else if (pose === 'defense' || slot === 'def') f = pick('v2_def');
+      else f = slot === 'ex' ? pick('v2_ex') : slot === 's3' ? pick('v2_s3') : slot === 's2' ? pick('v2_s2') : pick('v2_s1');
       break;
     case 'outis': {
       const sl = Number(u?.flags['seal'] ?? 0);
