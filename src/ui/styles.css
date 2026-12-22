@@ -1163,3 +1163,7 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .portrait[data-char=natsu] img{image-rendering:pixelated}
 .hud-sprite.portrait[data-char=natsu] img,.fgt .portrait.sprite[data-char=natsu] img{transform:scale(1.725);transform-origin:50% 100%}
 .cc-art .portrait[data-char=natsu] img,.im-portrait.portrait[data-char=natsu] img{transform:scale(1.955);transform-origin:50% 100%}
+
+/* Chargeur de balles (Kiwi) */
+.gauge.bullets em{width:7px;height:15px;border-radius:3px 3px 1px 1px;transform:none;border-color:#7a5b1e}
+.gauge.bullets em.on{box-shadow:0 0 4px #d9a441}

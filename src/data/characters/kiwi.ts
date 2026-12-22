@@ -81,7 +81,7 @@ export const kiwi: CharacterDef = {
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 0.75, envy: 1 },
   skills: [order, s1, s2, s3, leap, strahl],
   resources: [
-    { key: 'ammo', label: 'Ammo', max: T.ammoMax, initial: 0, color: '#d9a441', desc: `+1 par pièce qui touche. Paie Rocket Barrage (${T.rocketCost}) et Obliteration Beam Strahl (${T.strahlCost}).` },
+    { key: 'ammo', label: 'Ammo', max: T.ammoMax, initial: 0, color: '#d9a441', counter: true, bullets: true, desc: `+1 par pièce qui touche. Paie Rocket Barrage (${T.rocketCost}) et Obliteration Beam Strahl (${T.strahlCost}).` },
   ],
   passives: [
     { id: 'disguise', icon: 'disguise.webp', name: 'Schoolgirl Disguise', description: `Tour 1 : Kiwi ne se transforme pas. Elle rallie son allié (+${T.rallyDamageUp * 10} % de dégâts ce tour) puis, dès le tour 2, Trans-Magia : elle enfile l'uniforme.` },

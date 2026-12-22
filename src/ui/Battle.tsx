@@ -209,7 +209,7 @@ function UnitCard({ upgraded, u, view, selected, targetable, onClick, onInfo, fl
       {d.resources.map((r) => {
         const v = u.res[r.key] ?? 0;
         return r.max <= 9 ? (
-          <div key={r.key} className="gauge pips" title={r.desc}><span>{r.label}</span>{Array.from({ length: r.max }, (_, i) => <em key={i} className={i < v ? 'on' : ''} style={i < v ? { background: r.color } : undefined} />)}</div>
+          <div key={r.key} className={`gauge pips${r.bullets ? ' bullets' : ''}`} title={r.desc}><span>{r.counter ? `${r.label} ${v}/${r.max}` : r.label}</span>{Array.from({ length: r.max }, (_, i) => <em key={i} className={i < v ? 'on' : ''} style={i < v ? { background: r.color } : undefined} />)}</div>
         ) : (
           <div key={r.key} className="gauge" title={r.desc}><span>{r.label} {v}/{r.max}</span><div className="mini"><i style={{ width: `${(v / r.max) * 100}%`, background: r.color }} /></div></div>
         );

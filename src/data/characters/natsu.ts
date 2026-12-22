@@ -9,13 +9,13 @@ import type { CharacterDef, Ctx, SkillDef, Unit } from '../../engine/types';
 export const NATSU_TUNING = {
   flameMax: 10,
   eatGain: 1, eatHeal: 0.03,
-  burnBonusPer: 4,             // +1 Potency de Burn par tranche de Flame
-  vsBurnDmg: 0.15,
-  s1Burn: 2, s1Count: 1,
-  s2Burn: 3, s2Count: 2,
-  s3Burn: 3, s3Count: 2, s3Cost: 3,
-  exBurn: 4, exCount: 3, exCost: 8,
-  guardBurn: 3, guardCount: 2, guardFlame: 2,
+  burnBonusPer: 6,             // +1 Potency de Burn par tranche de Flame
+  vsBurnDmg: 0.08,
+  s1Burn: 1, s1Count: 1,
+  s2Burn: 2, s2Count: 1,
+  s3Burn: 2, s3Count: 1, s3Cost: 3,
+  exBurn: 3, exCount: 2, exCost: 8,
+  guardBurn: 2, guardCount: 1, guardFlame: 2,
   forceBelow: 0.4, forceClash: 2, forcePower: 1,
 };
 const T = NATSU_TUNING;
@@ -71,7 +71,7 @@ export const natsu: CharacterDef = {
   immune: ['burn'],
   skills: [s1, s2, s3, guard, ex],
   resources: [
-    { key: 'flame', label: 'Flame', max: T.flameMax, initial: 0, color: '#ff7a2a', desc: `+1 par coup sur une cible en Burn, +${T.eatGain} au début du tour si une unité brûle. Chaque ${T.burnBonusPer} Flame : +1 Potency de Burn infligé. Paie Flame Elbow (${T.s3Cost}) et Crimson Lotus (${T.exCost}).` },
+    { key: 'flame', label: 'Flame', max: T.flameMax, initial: 0, color: '#ff7a2a', counter: true, desc: `+1 par coup sur une cible en Burn, +${T.eatGain} au début du tour si une unité brûle. Chaque ${T.burnBonusPer} Flame : +1 Potency de Burn infligé. Paie Flame Elbow (${T.s3Cost}) et Crimson Lotus (${T.exCost}).` },
   ],
   passives: [
     { id: 'immune', icon: 'immune.webp', name: 'Fire Dragon Slayer', description: 'Immunisé au Burn : Natsu ne peut jamais être brûlé.' },
@@ -92,7 +92,8 @@ export const natsu: CharacterDef = {
         c.addStatus(u, 'power_up', T.forcePower, 0);
       }
     },
-    onHitDealt(c, _a, victim) { if (burning(victim)) c.addRes(c.self, 'flame', 1); },
+    // Pas de gain de Flame pendant une attaque qui en consomme (sinon elle se « rembourse » toute seule).
+    onHitDealt(c, _a, victim, sk) { if (!sk.def.cost && burning(victim)) c.addRes(c.self, 'flame', 1); },
     damageDealtMod(c, victim) { return burning(victim) ? T.vsBurnDmg : 0; },
   },
 };

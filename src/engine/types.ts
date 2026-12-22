@@ -149,6 +149,10 @@ export interface ResourceDef {
   color: string;
   /** Texte d'aide. */
   desc?: string;
+  /** Affiche aussi un compteur chiffré « x/max » à côté de la jauge. */
+  counter?: boolean;
+  /** Jauge en forme de balles (chargeur). */
+  bullets?: boolean;
 }
 
 export interface PassiveDef {
