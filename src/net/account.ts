@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SKINS, SKIN_ITEMS } from '../data/skins';
 import { getSupabase, supabaseConfigured } from './supabaseTransport';
 import { USERNAME_RE } from '../data/profile';
@@ -111,7 +111,8 @@ export async function loadCatalog(): Promise<ShopItem[]> {
 export function useCatalog(): ShopItem[] {
   const { status } = useAccount();
   useEffect(() => { if (status === 'in' && !catalog.length) void loadCatalog().catch(() => undefined); }, [status]);
-  return catalog;
+  // Les skins sans visuel (anciens « placeholder ») sont masqués : les lignes restent en base, rien n'est supprimé.
+  return useMemo(() => catalog.filter((i) => i.kind !== 'skin' || !!SKIN_ITEMS[i.id]), [catalog]);
 }
 export async function loadInventory(): Promise<string[]> {
   if (!state.profile) return [];

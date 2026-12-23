@@ -150,16 +150,28 @@ export function InventoryScreen({ onBack }: { onBack: () => void }) {
       )}
       {tab === 'skin' && (
         <div className="lb-card">
-          <h3>Skins<small>un skin équipé par Sinner</small></h3>
+          <h3>Skins<small>{skins.filter((s) => owned.includes(s.id)).length}/{skins.length} possédés · un skin équipé par Sinner</small></h3>
           {!skins.length && <div className="muted">Aucun skin n’existe pour l’instant.</div>}
           {ALL_CHARACTERS.filter((c) => skins.some((s) => s.char_id === c.id)).map((c) => {
-            const mine = skins.filter((s) => s.char_id === c.id && owned.includes(s.id));
+            const all = skins.filter((s) => s.char_id === c.id);
             const eq = p?.skins?.[c.id] ?? null;
             return (
-              <div key={c.id} className="skin-row"><b>{c.name}</b>
-                <button className={`chip ${!eq ? 'on' : ''}`} onClick={() => void equipSkin(c.id, null).then(flash)}>Par défaut</button>
-                {mine.map((s) => <button key={s.id} className={`chip ${eq === s.id ? 'on' : ''}`} onClick={() => void equipSkin(c.id, s.id).then(flash)}>{s.name}</button>)}
-                {!mine.length && <span className="muted small">aucun skin possédé (Extraction)</span>}
+              <div key={c.id} className="skin-block">
+                <div className="skin-head"><Avatar id={`char:${c.id}`} size={34} /><b>{c.name}</b><small>{all.filter((s) => owned.includes(s.id)).length}/{all.length}</small></div>
+                <div className="skin-cards">
+                  <button className={`skin-card ${!eq ? 'on' : ''}`} onClick={() => void equipSkin(c.id, null).then(flash)}>
+                    <div className="skin-prev"><Avatar id={`char:${c.id}`} size={72} /></div><span>Par défaut</span>{!eq && <i className="skin-eq">ÉQUIPÉ</i>}
+                  </button>
+                  {all.map((s) => {
+                    const has = owned.includes(s.id);
+                    return (
+                      <button key={s.id} disabled={!has} className={`skin-card r${s.rarity} ${eq === s.id ? 'on' : ''} ${has ? '' : 'locked'}`} title={has ? s.name : 'Non possédé — Extraction'} onClick={() => void equipSkin(c.id, s.id).then(flash)}>
+                        <div className="skin-prev"><ItemArt it={s} size={72} /></div><span>{s.name}</span>
+                        {eq === s.id && <i className="skin-eq">ÉQUIPÉ</i>}{!has && <i className="skin-lock">🔒</i>}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             );
           })}

@@ -1183,3 +1183,30 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .hud-sprite.portrait[data-char=josuke] img,.fgt .portrait.sprite[data-char=josuke] img{scale:1.6;transform-origin:50% 100%}
 .cc-art .portrait[data-char=josuke] img,.im-portrait.portrait[data-char=josuke] img{scale:1.8;transform-origin:50% 100%}
 .ally-toggle{display:flex;gap:4px;margin-left:8px;align-items:center}.ally-toggle .chip.on{outline:2px solid #ffd35a;background:rgba(255,211,90,.18)}
+
+/* ---- Sinners : filtres ---- */
+.idx-sel{background:#000;border:1px solid var(--line);color:var(--txt);padding:7px 10px}
+.idx-roles{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.idx-role{background:#0d0d12;border:1px solid color-mix(in srgb,var(--rc,#888) 55%,#000);color:var(--rc,#ccc);padding:4px 11px;font:700 12px/1 inherit;letter-spacing:.04em;cursor:pointer;border-radius:3px;transition:.15s}
+.idx-role:hover{background:color-mix(in srgb,var(--rc,#888) 18%,#0d0d12)}
+.idx-role.on{background:var(--rc,#888);color:#0b0b0e;box-shadow:0 0 10px color-mix(in srgb,var(--rc,#888) 60%,transparent)}
+.idx-role.clear{--rc:#ff7a6a;margin-left:auto}
+.idx-empty{padding:30px;text-align:center}
+/* ---- Inventaire : skins ---- */
+.skin-block{padding:10px 0;border-bottom:1px solid #6b412633}
+.skin-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.skin-head b{font-size:15px}.skin-head small{color:#9a8a78;margin-left:auto}
+.skin-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.skin-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px 10px;background:linear-gradient(180deg,#1b120d,#0f0a07);border:2px solid var(--br3);color:inherit;cursor:pointer;transition:.15s}
+.skin-card:hover:not(:disabled){border-color:#e0554a;transform:translateY(-2px)}
+.skin-card.on{border-color:var(--gd);box-shadow:0 0 14px #d8a73a77}
+.skin-card.r2{border-bottom-color:#4b9be0}.skin-card.r3{border-bottom-color:#e8b53a}
+.skin-card.locked{opacity:.45;filter:grayscale(.8);cursor:not-allowed}
+.skin-prev{width:84px;height:84px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 80%,#ffffff14,transparent 70%);overflow:hidden}
+.skin-card>span{font-size:12px;text-align:center;line-height:1.15}
+.skin-eq{position:absolute;top:4px;right:4px;font:800 9px/1 inherit;background:var(--gd);color:#140d05;padding:2px 5px;border-radius:2px;font-style:normal}
+.skin-lock{position:absolute;top:4px;left:6px;font-style:normal;font-size:13px}
+.inv-grid button{transition:.15s}.inv-grid button:hover{transform:translateY(-2px)}
+/* ---- Combat : icône Speed ---- */
+.die-spd{background:linear-gradient(180deg,#2a1d10,#120c07)!important;border:2px solid #d8a73a;border-radius:20px;padding:1px 10px 1px 6px!important;font-size:24px!important;line-height:1.1;box-shadow:0 0 10px #d8a73a66,inset 0 0 6px #000;right:calc(50% + 34px)!important;bottom:4px!important;text-shadow:0 0 6px #000,1px 1px 0 #000!important}
+.die-spd img{width:20px!important;height:20px!important;filter:drop-shadow(0 0 4px #ffd83a)}
+.die:hover~.die-spd,.die-spd:hover{transform:scale(1.08)}
