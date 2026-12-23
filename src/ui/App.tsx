@@ -56,6 +56,28 @@ function useVersionCheck(): string | null {
   return newer;
 }
 
+/** Téléphone : tente de verrouiller le mode paysage (Android) ; sinon, invite à tourner l'appareil (iOS). */
+function LandscapeGuard() {
+  const [portrait, setPortrait] = useState(false);
+  useEffect(() => {
+    const phone = () => matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700;
+    const upd = () => setPortrait(phone() && window.innerHeight > window.innerWidth);
+    upd();
+    addEventListener('resize', upd); addEventListener('orientationchange', upd);
+    const lock = async () => {
+      if (!phone()) return;
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+        await (screen.orientation as any)?.lock?.('landscape');
+      } catch { /* non supporté (iOS) : l'invite de rotation sert de repli */ }
+    };
+    addEventListener('pointerup', lock, { once: true });
+    return () => { removeEventListener('resize', upd); removeEventListener('orientationchange', upd); removeEventListener('pointerup', lock); };
+  }, []);
+  if (!portrait) return null;
+  return <div className="rot-guard"><div className="rot-ico">📱↻</div><b>Tourne ton téléphone</b><span>Le jeu se joue en mode paysage.</span></div>;
+}
+
 const SoundToggle = () => <Volume className="snd-toggle" />;
 
 function AppInner() {
@@ -165,6 +187,7 @@ function AppInner() {
     <div className="app">
       {newer && <div className="update-banner">Nouvelle version disponible — <a href={`${location.pathname}?v=${newer}`}>recharger</a></div>}
       {top}
+      <LandscapeGuard />
       {!(core.battle && !(core.draft && core.draft.phase !== 'done' && core.phase === 'draft') && ready) && <SoundToggle />}
       <button className="leave" onClick={() => { if (core.phase === 'over' || !getSettings().confirmLeave || confirm('Quitter la partie ?')) leave(); }}>⌂ Menu</button>
       {exp > 0 && <div className="exp-toast">+{exp} EXP</div>}

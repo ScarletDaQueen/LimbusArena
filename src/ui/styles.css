@@ -1271,3 +1271,7 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
   .hud-panel .sk-btn{width:48px;font-size:9px}
 }
 @media(max-height:450px) and (orientation:landscape){.hud-turn .hint{display:none}}
+.rot-guard{position:fixed;inset:0;z-index:9999;background:#07050a;color:#e6dcc6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;font:600 15px Inter,sans-serif}
+.rot-guard b{font:800 22px Georgia,serif;letter-spacing:.08em}
+.rot-ico{font-size:56px;animation:rotHint 2s ease-in-out infinite}
+@keyframes rotHint{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
