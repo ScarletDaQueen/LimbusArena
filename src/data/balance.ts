@@ -28,7 +28,7 @@ export const BALANCE: Record<string, { hp: number; dmg: number }> = {
   uryu: { hp: 1.0, dmg: 1.2 },
   natsu: { hp: 0.9, dmg: 1.0 },
   kiwi: { hp: 1.9, dmg: 2.4 },
-  yuno: { hp: 1.15, dmg: 1.3 },
+  yuno: { hp: 1.3, dmg: 1.5 },
 };
 
 /** Buff global de PV (×2 pour tous, ×3 pour Yi Sang), appliqué en plus de BALANCE. */

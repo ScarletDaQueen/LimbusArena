@@ -11,7 +11,7 @@ export const YUNO_TUNING = {
   risingCost: 2, cutterCost: 3, tempestCost: 8,
   cutterBleed: 2, cutterBleedCount: 2,
   risingFragile: 2,
-  tempestHaste: 2,
+  tempestHaste: 1, tempestEvery: 3,
   barrierGale: 2, barrierHaste: 1,
   diveHaste: 1, diveClash: 2, diveBelow: 0.5,
   breathGale: 1, breathClashGale: 1,
@@ -53,11 +53,11 @@ const cutter: SkillDef = {
 };
 const tempest: SkillDef = {
   id: 'yuno_ex', name: "Spirit Dive: Zephyr's Tempest", slot: 'ex', sin: 'gluttony', kind: 'attack', damageType: 'slash',
-  basePower: 4, coinPower: 4, target: 'all', coins: [{}, {}, {}, {}],
+  basePower: 4, coinPower: 3, target: 'all', coins: [{}, {}, {}, {}],
   cost: { res: 'gale', amount: T.tempestCost }, costText: `${T.tempestCost} Gale`,
   conditionText: `${T.tempestCost} Gale (jauge pleine).`,
   onUse(c) { c.addStatus(c.self, 'haste', T.tempestHaste, 0, { next: true }); },
-  description: `ULTIME : une tempête verte frappe TOUS les adversaires (4 pièces tranchantes). Coûte ${T.tempestCost} Gale. Haste ${T.tempestHaste} au prochain tour.`,
+  description: `ULTIME : une tempête verte frappe TOUS les adversaires (4 pièces tranchantes). Pendant l'ultime, seulement 1 Gale tous les ${T.tempestEvery} coups. Coûte ${T.tempestCost} Gale. Haste ${T.tempestHaste} au prochain tour.`,
 };
 const barrier: SkillDef = {
   id: 'yuno_def', name: 'Wind Barrier', slot: 'def', sin: 'envy', kind: 'evade', damageType: 'slash',
@@ -101,8 +101,14 @@ export const yuno: CharacterDef = {
       c.addStatus(c.self, 'haste', T.diveHaste, 0);
       c.addStatus(c.self, 'clash_power_up', T.diveClash, 0);
     },
-    onHitDealt(c) { c.addRes(c.self, 'gale', 1); },
-    onClashResult(c, _sk, won) { if (won) c.addRes(c.self, 'gale', T.breathClashGale); },
+    onHitDealt(c, _a, _v, sk) {
+      if (sk.def.slot !== 'ex') { c.addRes(c.self, 'gale', 1); return; }
+      // Pendant l'ultime : 1 Gale tous les 2 coups seulement.
+      const k = Number(c.self.flags['exHits'] ?? 0) + 1;
+      c.self.flags['exHits'] = k;
+      if (k % T.tempestEvery === 0) c.addRes(c.self, 'gale', 1);
+    },
+    onClashResult(c, sk, won) { if (won && sk.def.slot !== 'ex') c.addRes(c.self, 'gale', T.breathClashGale); },
     onKill(c) { c.addRes(c.self, 'gale', T.killGale); c.heal(c.self, Math.round(c.self.maxHp * T.killHeal)); },
     damageTakenMod(c) { return (c.self.res['gale'] ?? 0) >= T.guardAt ? T.guardMod : 0; },
     onStagger(c) {
