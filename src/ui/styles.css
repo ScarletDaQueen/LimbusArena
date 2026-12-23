@@ -1149,20 +1149,20 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 
 .portrait[data-char=gilgamesh] img{image-rendering:pixelated}
 /* Gilgamesh : sprites agrandis (toutes poses), ancrés aux pieds */
-.hud-sprite.portrait[data-char=gilgamesh] img,.fgt .portrait.sprite[data-char=gilgamesh] img{transform:scale(1.5);transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=gilgamesh] img,.fgt .portrait.sprite[data-char=gilgamesh] img{scale:1.5;transform-origin:50% 100%}
 /* Gilgamesh : plus grand dans l'onglet Sinners et la fiche du personnage */
-.cc-art .portrait[data-char=gilgamesh] img,.im-portrait.portrait[data-char=gilgamesh] img{transform:scale(1.7);transform-origin:50% 100%}
+.cc-art .portrait[data-char=gilgamesh] img,.im-portrait.portrait[data-char=gilgamesh] img{scale:1.7;transform-origin:50% 100%}
 /* Yuno : pixel art, agrandi comme Gilgamesh */
 .portrait[data-char=yuno] img{image-rendering:pixelated}
-.hud-sprite.portrait[data-char=yuno] img,.fgt .portrait.sprite[data-char=yuno] img{transform:scale(1.5);transform-origin:50% 100%}
-.cc-art .portrait[data-char=yuno] img,.im-portrait.portrait[data-char=yuno] img{transform:scale(1.7);transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=yuno] img,.fgt .portrait.sprite[data-char=yuno] img{scale:1.5;transform-origin:50% 100%}
+.cc-art .portrait[data-char=yuno] img,.im-portrait.portrait[data-char=yuno] img{scale:1.7;transform-origin:50% 100%}
 /* Kiwi Araga : taille d'affichage */
-.hud-sprite.portrait[data-char=kiwi] img,.fgt .portrait.sprite[data-char=kiwi] img{transform:scale(1.1);transform-origin:50% 100%}
-.cc-art .portrait[data-char=kiwi] img,.im-portrait.portrait[data-char=kiwi] img{transform:scale(1.2);transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=kiwi] img,.fgt .portrait.sprite[data-char=kiwi] img{scale:1.1;transform-origin:50% 100%}
+.cc-art .portrait[data-char=kiwi] img,.im-portrait.portrait[data-char=kiwi] img{scale:1.2;transform-origin:50% 100%}
 /* Natsu : pixel art, agrandi comme Gilgamesh */
 .portrait[data-char=natsu] img{image-rendering:pixelated}
-.hud-sprite.portrait[data-char=natsu] img,.fgt .portrait.sprite[data-char=natsu] img{transform:scale(1.725);transform-origin:50% 100%}
-.cc-art .portrait[data-char=natsu] img,.im-portrait.portrait[data-char=natsu] img{transform:scale(1.955);transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=natsu] img,.fgt .portrait.sprite[data-char=natsu] img{scale:1.725;transform-origin:50% 100%}
+.cc-art .portrait[data-char=natsu] img,.im-portrait.portrait[data-char=natsu] img{scale:1.955;transform-origin:50% 100%}
 
 /* Chargeur de balles (Kiwi) */
 .gauge.bullets em{width:7px;height:15px;border-radius:3px 3px 1px 1px;transform:none;border-color:#7a5b1e}
@@ -1172,14 +1172,14 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .role-chips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}
 .role-chip{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--rc);color:var(--rc);background:color-mix(in srgb,var(--rc) 14%,transparent);border-radius:2px;cursor:help}
 /* Ragna (nouvelle planche animée) */
-.hud-sprite.portrait[data-char=ragna] img,.fgt .portrait.sprite[data-char=ragna] img{transform:scale(2.1);transform-origin:50% 100%}
-.cc-art .portrait[data-char=ragna] img,.im-portrait.portrait[data-char=ragna] img{transform:scale(2.4);transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=ragna] img,.fgt .portrait.sprite[data-char=ragna] img{scale:2.1;transform-origin:50% 100%}
+.cc-art .portrait[data-char=ragna] img,.im-portrait.portrait[data-char=ragna] img{scale:2.4;transform-origin:50% 100%}
 /* Uryu : pixel art, agrandi comme Gilgamesh */
 .portrait[data-char=uryu] img{image-rendering:pixelated}
-.hud-sprite.portrait[data-char=uryu] img,.fgt .portrait.sprite[data-char=uryu] img{transform:scale(1.5);transform-origin:50% 100%}
-.cc-art .portrait[data-char=uryu] img,.im-portrait.portrait[data-char=uryu] img{transform:scale(1.7);transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=uryu] img,.fgt .portrait.sprite[data-char=uryu] img{scale:1.5;transform-origin:50% 100%}
+.cc-art .portrait[data-char=uryu] img,.im-portrait.portrait[data-char=uryu] img{scale:1.7;transform-origin:50% 100%}
 /* Josuke : pixel art */
 .portrait[data-char=josuke] img{image-rendering:pixelated}
-.hud-sprite.portrait[data-char=josuke] img,.fgt .portrait.sprite[data-char=josuke] img{transform:scale(1.6);transform-origin:50% 100%}
-.cc-art .portrait[data-char=josuke] img,.im-portrait.portrait[data-char=josuke] img{transform:scale(1.8);transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=josuke] img,.fgt .portrait.sprite[data-char=josuke] img{scale:1.6;transform-origin:50% 100%}
+.cc-art .portrait[data-char=josuke] img,.im-portrait.portrait[data-char=josuke] img{scale:1.8;transform-origin:50% 100%}
 .ally-toggle{display:flex;gap:4px;margin-left:8px;align-items:center}.ally-toggle .chip.on{outline:2px solid #ffd35a;background:rgba(255,211,90,.18)}
