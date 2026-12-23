@@ -677,11 +677,10 @@ export function BattleScreen({ h }: { h: Handle }) {
   const clickUnit = (u: Unit) => {
     const openInfo = () => setInfo(u.charId + '|' + u.uid);
     if (rp || committed) { openInfo(); return; }
-    if (u.owner === me) { if (u.alive && canAct(u)) setSelected(u.uid); openInfo(); return; }
-    if (u.team === myTeam) { openInfo(); return; }
+    if (u.owner === me) { if (u.alive && canAct(u)) setSelected(u.uid); return; }
+    if (u.team === myTeam) return;
     const waiting = sel && plan[sel.uid] && getChar(sel.charId).skills.find((s) => s.id === plan[sel.uid].skillId)?.target === 'single' && u.alive;
     if (waiting) setPlan((p) => ({ ...p, [sel.uid]: { ...p[sel.uid], target: u.uid } }));
-    else openInfo();
   };
   const ready = actors.every((u) => plan[u.uid]);
   const submit = () => {
@@ -787,8 +786,8 @@ export function BattleScreen({ h }: { h: Handle }) {
           const icon = (s: SkillDef) => (
             <button key={s.id} className={`sk-btn ${pk === s.id ? 'picked' : ''}`} draggable={can} title={s.name}
               onDragStart={(e) => { e.dataTransfer.setData('text/plain', `${lu.uid}|${s.id}`); const gh = document.createElement('canvas'); gh.width = gh.height = 1; e.dataTransfer.setDragImage(gh, 0, 0); const rc = (e.currentTarget.querySelector('.sk-icon') ?? e.currentTarget).getBoundingClientRect(); setChain({ x: rc.left + rc.width / 2, y: rc.top + rc.height / 2, mx: e.clientX, my: e.clientY }); setSelected(lu.uid); pickSkill(lu, s); }}
-              onMouseEnter={() => { setPreview(s.id); setPreviewUid(lu.uid); }} onMouseLeave={() => setPreviewUid(null)}
-              onClick={() => { setSelected(lu.uid); pickSkill(lu, s); }}>
+              onPointerEnter={(e) => { if (e.pointerType === 'mouse') { setPreview(s.id); setPreviewUid(lu.uid); } }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setPreviewUid(null); }}
+              onClick={() => { setSelected(lu.uid); setPreviewUid(null); pickSkill(lu, s); }}>
               <SkillIcon sk={s} picked={pk === s.id} />
               <span className="sk-name">{lu.charId === 'yisang' && ['s1', 's2', 's3'].includes(s.slot) && <img className="idx-mini" src={asset('ui/index.png')} alt="" />}{s.name.split(' — ')[0]}</span>
             </button>
