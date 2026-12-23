@@ -6,10 +6,29 @@ import { Volume } from './Volume';
 
 const MIN_MS = 2800;
 
-/** Charge tous les fichiers du site (images, sons) en suivant la progression. Un échec isolé ne bloque jamais l'entrée. */
+type Item = { u: string; t: 'img' | 'audio' };
+/** Indispensable pour afficher le menu et les écrans : le reste (sprites, skins, auras, bannières, musiques) arrive en arrière-plan. */
+const CRITICAL = /^(ui|coins|status|avatars|passives|skillfx|skills)\//;
+
+/** Charge en arrière-plan ce qui n'était pas indispensable à l'entrée (peu de connexions, images d'abord, sons à la fin). */
+function warm(list: Item[]): void {
+  const queue = [...list.filter((f) => f.t === 'img'), ...list.filter((f) => f.t !== 'img')];
+  const one = (f: Item) => new Promise<void>((res) => {
+    if (f.t === 'img') { const i = new Image(); i.onload = i.onerror = () => res(); i.src = asset(f.u); }
+    else fetch(asset(f.u)).then((r) => r.arrayBuffer()).catch(() => undefined).finally(() => res());
+  });
+  const worker = async () => { for (let f = queue.shift(); f; f = queue.shift()) { await one(f); await new Promise((r) => setTimeout(r, 30)); } };
+  const go = () => { for (let k = 0; k < 3; k++) void worker(); };
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
+  if (ric) ric(go); else setTimeout(go, 800);
+}
+
+/** Charge les fichiers critiques en suivant la progression. Un échec isolé ne bloque jamais l'entrée. */
 async function preload(onProgress: (done: number, total: number) => void): Promise<number> {
-  let list: { u: string; t: 'img' | 'audio' }[] = [];
-  try { list = await (await fetch(asset('manifest.json'), { cache: 'no-cache' })).json(); } catch { /* sans manifeste : on charge juste le minimum */ }
+  let all: Item[] = [];
+  try { all = await (await fetch(asset('manifest.json'), { cache: 'no-cache' })).json(); } catch { /* sans manifeste : on charge juste le minimum */ }
+  const list = all.filter((f) => CRITICAL.test(f.u));
+  const rest = all.filter((f) => !CRITICAL.test(f.u));
   const total = list.length + 2;
   let done = 0, failed = 0;
   const tick = () => onProgress(++done, total);
@@ -30,6 +49,7 @@ async function preload(onProgress: (done: number, total: number) => void): Promi
     preloadSfx().catch(() => undefined).finally(tick),
     (document.fonts?.ready ?? Promise.resolve()).catch(() => undefined).finally(tick),
   ]);
+  warm(rest); // le jeu est prêt : le reste se charge en arrière-plan
   return failed;
 }
 

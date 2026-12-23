@@ -1210,3 +1210,5 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .die-spd{background:linear-gradient(180deg,#2a1d10,#120c07)!important;border:2px solid #d8a73a;border-radius:20px;padding:1px 10px 1px 6px!important;font-size:24px!important;line-height:1.1;box-shadow:0 0 10px #d8a73a66,inset 0 0 6px #000;right:calc(50% + 34px)!important;bottom:4px!important;text-shadow:0 0 6px #000,1px 1px 0 #000!important}
 .die-spd img{width:20px!important;height:20px!important;filter:drop-shadow(0 0 4px #ffd83a)}
 .die:hover~.die-spd,.die-spd:hover{transform:scale(1.08)}
+
+.lazy-fb{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#d8a73a;font:700 18px/1 inherit;letter-spacing:.2em;background:#0b0705;z-index:5}

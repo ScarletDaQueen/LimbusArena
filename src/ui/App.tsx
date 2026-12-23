@@ -1,18 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
-import { ExtractionScreen } from './Extraction';
-import { CharIndex } from './Index';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { MainMenu } from './Menu';
-import { EnkephalinScreen, InventoryScreen, DispenseScreen, MailScreen, RadioScreen, SettingsScreen } from './Screens';
 import type { View } from './Screens';
 import { applyRemoteRadio } from './radio';
 import { getSettings } from './settings';
 import { Volume } from './Volume';
 import { Loader } from './Loader';
-import { ProfileScreen } from './Profile';
 import { finishGame, recordGame, useAccount } from '../net/account';
 import { setMusic } from './music';
-import { BattleScreen } from './Battle';
-import { DraftScreen, TeamsReveal } from './Draft';
+// Écrans chargés à la demande : le premier chargement du site est plus léger.
+const ExtractionScreen = lazy(() => import('./Extraction').then((m) => ({ default: m.ExtractionScreen })));
+const CharIndex = lazy(() => import('./Index').then((m) => ({ default: m.CharIndex })));
+const ProfileScreen = lazy(() => import('./Profile').then((m) => ({ default: m.ProfileScreen })));
+const BattleScreen = lazy(() => import('./Battle').then((m) => ({ default: m.BattleScreen })));
+const DraftScreen = lazy(() => import('./Draft').then((m) => ({ default: m.DraftScreen })));
+const TeamsReveal = lazy(() => import('./Draft').then((m) => ({ default: m.TeamsReveal })));
+const EnkephalinScreen = lazy(() => import('./Screens').then((m) => ({ default: m.EnkephalinScreen })));
+const InventoryScreen = lazy(() => import('./Screens').then((m) => ({ default: m.InventoryScreen })));
+const DispenseScreen = lazy(() => import('./Screens').then((m) => ({ default: m.DispenseScreen })));
+const MailScreen = lazy(() => import('./Screens').then((m) => ({ default: m.MailScreen })));
+const RadioScreen = lazy(() => import('./Screens').then((m) => ({ default: m.RadioScreen })));
+const SettingsScreen = lazy(() => import('./Screens').then((m) => ({ default: m.SettingsScreen })));
 import { clearSaved, clientId, startOnline, startTraining, useGame } from './handle';
 import type { Handle } from './handle';
 import type { ModeId } from '../draft/modes';
@@ -168,5 +175,5 @@ function AppInner() {
 
 export function App() {
   const [booting, setBooting] = useState(true);
-  return <><AppInner />{booting && <Loader onEnter={() => setBooting(false)} />}</>;
+  return <><Suspense fallback={<div className="lazy-fb">Chargement…</div>}><AppInner /></Suspense>{booting && <Loader onEnter={() => setBooting(false)} />}</>;
 }
