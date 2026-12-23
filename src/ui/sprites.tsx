@@ -204,6 +204,8 @@ export function SkillFxView({ id, ms, flip }: { id: string; ms: number; flip?: b
   );
 }
 
+/** Clips dessinés vers la GAUCHE (le reste regarde à droite) : on inverse leur miroir pour qu'ils visent toujours l'adversaire. */
+const FACES_LEFT = ['gilgamesh/s2.webp', 'sprites/uryu/', 'sprites/josuke/', 'sprites/ragna/', 'sprites/natsu/', 'sprites/yuno/', 'sprites/kiwi/'];
 export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size = 'md', className = '', bare, fx }: {
   def: CharacterDef; unit?: Unit | null; pose?: Pose; skillId?: string | null; slot?: string; flip?: boolean; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string; bare?: boolean; fx?: { id: string; ms: number } | null;
 }) {
@@ -219,7 +221,7 @@ export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size =
   return (
     <div data-char={def.id} className={`portrait p-${size} ${url || skin ? 'has-sprite' : ''} ${bare && (url || skin) ? 'bare' : ''} ${skin ? 'has-skin' : ''} ${fx ? 'has-fx' : ''} ${auras.length ? 'has-aura' : ''} ${className}`} style={style}>
       {auras.filter((a) => a.layer === 'back').map((a) => <img key={a.id} className={`aura back a-${a.id}`} src={asset(a.file)} alt="" draggable={false} />)}
-      {skin ? <SkinView set={skin} charId={def.id} pose={pose} skillId={skillId} flip={flip} burn={!!unit?.statuses['sizzling_wound']} /> : fx && SKILLFX[fx.id] ? <SkillFxView id={fx.id} ms={fx.ms} flip={flip} /> : url ? <img src={url} alt={def.name} className={flip ? 'flip' : ''} draggable={false} /> : def.name[0]}
+      {skin ? <SkinView set={skin} charId={def.id} pose={pose} skillId={skillId} flip={flip} burn={!!unit?.statuses['sizzling_wound']} /> : fx && SKILLFX[fx.id] ? <SkillFxView id={fx.id} ms={fx.ms} flip={flip} /> : url ? <img src={url} alt={def.name} className={!!flip !== FACES_LEFT.some((k) => url.includes(k)) ? 'flip' : ''} draggable={false} /> : def.name[0]}
       {auras.filter((a) => a.layer === 'front').map((a) => <img key={a.id} className={`aura front a-${a.id}`} src={asset(a.file)} alt="" draggable={false} />)}
     </div>
   );
