@@ -6,6 +6,11 @@ import { RoleChips } from './RoleChips';
 import type { CharacterDef, SkillDef, Unit } from '../engine';
 import { hasStatusIcon } from './StatusIcon';
 import { asset } from './sprites';
+
+/** Illustrations affichées à la place du sprite dans la fiche d'un personnage (public/art/<id>.webp). */
+const HAS_ART = new Set(['sonic', 'rodion', 'yisang', 'honglu', 'outis', 'ryoshu', 'megumin', 'subaru', 'goku', 'surtr', 'roland', 'ragna', 'teto', 'miku', 'ironmouse', 'gilgamesh', 'yuno', 'kiwi', 'natsu']);
+/** Cadrage (object-position) pour les illustrations non carrées. */
+const ART_POS: Record<string, string> = { teto: '50% 45%', natsu: '40% 12%', gilgamesh: '62% 40%', ryoshu: '50% 25%' };
 import { DMG_FR, SIN_COLOR, SIN_FR, headPct, resLabel, statusList } from './format';
 
 export function SkillDetail({ sk, sp }: { sk: SkillDef; sp?: number }) {
@@ -65,7 +70,9 @@ export function CharModal({ def, unit, onClose }: { def: CharacterDef; unit?: Un
       <div className="im" onClick={(e) => e.stopPropagation()} style={{ ['--accent' as string]: def.color }}>
         <button className="im-close" onClick={onClose}>✕</button>
         <div className="im-head">
-          <Portrait def={def} unit={unit} size="xl" className="im-portrait" />
+          {HAS_ART.has(def.id)
+            ? <div className="im-art" style={{ ['--pos' as string]: ART_POS[def.id] ?? '50% 30%' }}><img src={asset(`art/${def.id}.webp`)} alt={def.name} draggable={false} /></div>
+            : <Portrait def={def} unit={unit} size="xl" className="im-portrait" />}
           <div className="im-id">
             <h2>{def.title}</h2>
             <div className="im-sub">{def.name} · {def.franchise}{unit ? ` · ${unit.owner === 0 ? 'J1' : 'J2'}` : ''}</div>

@@ -1322,3 +1322,8 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .ex-rv-hint{position:absolute;bottom:18px;z-index:3;color:#a99872;font-size:12px;letter-spacing:.2em;text-transform:uppercase;animation:exblink 1.6s steps(2) infinite}
 @media(max-height:450px){.ex-rv-card{padding:10px 18px;gap:3px}.ex-rv-art>*{transform:scale(.6);transform-origin:center}.ex-rv-card b{font-size:16px}}
 .reduce-motion .ex-rays,.reduce-motion .ex-ring,.reduce-motion .ex-sparks u,.reduce-motion .ex-rv-rays,.reduce-motion .ex-rv-art{animation:none}
+/* Illustration de personnage dans la fiche */
+.im .im-art{width:250px;height:250px;flex:none;border:1px solid var(--accent,#fff3);box-shadow:0 0 18px color-mix(in srgb,var(--accent,#888) 40%,transparent);overflow:hidden;background:#000}
+.im .im-art img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 30%);display:block}
+@media(max-width:820px){.im .im-art{width:100%;height:220px}}
+@media(max-height:450px){.im .im-art{width:170px;height:170px}}
