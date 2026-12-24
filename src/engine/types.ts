@@ -78,6 +78,8 @@ export interface SkillDef {
   coins: CoinDef[];
   target: 'single' | 'all' | 'self';
   unclashable?: boolean;
+  /** Ne peut pas provoquer de Stagger direct : si le seuil est atteint, la cible reçoit « Stagger Count Down » (Stagger au tour suivant). */
+  noStagger?: boolean;
   /** Poids d'attaque (affiche + coup de zone). */
   weight?: number;
   /** Texte de description (FR). */
@@ -227,6 +229,8 @@ export interface CharacterDef {
   hooks?: CharacterHooks;
   /** Statuts auxquels ce personnage est immunisé (jamais appliqués). */
   immune?: string[];
+  /** Plafond de la puissance totale lancée en clash (toutes pièces comprises). */
+  clashCap?: number;
   /** Sanity de départ (défaut 0). */
   startSp?: number;
   /** Plancher de Sanity propre au personnage (défaut CONFIG.SP_MIN). */

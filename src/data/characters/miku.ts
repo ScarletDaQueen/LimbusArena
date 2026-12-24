@@ -12,7 +12,7 @@ export const MIKU_TUNING = {
   finaleCost: 10, finaleDmg: 0.2, finaleShield: 20,
   diveHype: 2, diveSp: 3,
   /** Passif « Countdown » : S1 → S2 → S3 déclenche le Miku Miku Beam. */
-  beamCoins: 10, beamBase: 3, beamCoin: 0, beamPierceFragility: 3,
+  beamCoins: 5, beamBase: 1, beamCoin: 0, beamPierceFragility: 2,
 };
 const T = MIKU_TUNING;
 const tgt = (c: Ctx): Unit => c.target as Unit;
@@ -44,9 +44,9 @@ const s2: SkillDef = {
 };
 const beam: SkillDef = {
   id: 'miku_beam', name: 'Miku Miku Beam', slot: 'hidden', sin: 'pride', kind: 'attack', damageType: 'pierce',
-  basePower: T.beamBase, coinPower: T.beamCoin, target: 'all', unclashable: true,
+  basePower: T.beamBase, coinPower: T.beamCoin, target: 'all', unclashable: true, noStagger: true,
   coins: Array.from({ length: T.beamCoins }, () => ({ unbreakable: true })),
-  description: `Le rayon final de Miku (déclenché par le Countdown). ${T.beamCoins} pièces Unbreakable sur TOUS les ennemis, dégâts Pierce. Pierce Fragility ${T.beamPierceFragility} appliquée avant le tir. Miku est ensuite Étourdie 1 tour.`,
+  description: `Le rayon final de Miku (déclenché par le Countdown). ${T.beamCoins} pièces Unbreakable sur TOUS les ennemis, dégâts Pierce. Pierce Fragility ${T.beamPierceFragility} appliquée avant le tir. Ne peut pas Stagger : si le seuil est atteint, la cible reçoit « Stagger Count Down » et sera Stagger au tour suivant. Miku est ensuite Étourdie 1 tour.`,
   conditionText: 'Déclenchée automatiquement par le passif Countdown (S1 → S2 → S3).',
 };
 const anthem: SkillDef = {

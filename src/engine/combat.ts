@@ -111,6 +111,22 @@ export function checkStagger(s: BattleState, u: Unit): void {
   }
 }
 
+/** Seuil atteint par une attaque « noStagger » : pas de Stagger tout de suite, mais « Stagger Count Down » (Stagger au prochain tour). */
+function delayStagger(s: BattleState, u: Unit): void {
+  if (!u.alive || u.staggered || u.statuses['stagger_countdown']) return;
+  const d = defOf(u);
+  const pct = (u.hp / u.maxHp) * 100;
+  for (let i = 0; i < d.staggerThresholds.length; i++) {
+    if (u.staggerBroken.includes(i)) continue;
+    if (pct <= d.staggerThresholds[i] + u.thresholdBonus) {
+      u.staggerBroken.push(i);
+      makeCtx(s, u).addStatus(u, 'stagger_countdown', 1, 0);
+      pushEvent(s, 'info', `${nameOf(u)} reçoit « Stagger Count Down » : Stagger au prochain tour !`, { uid: u.uid });
+      return;
+    }
+  }
+}
+
 function doStagger(s: BattleState, u: Unit): void {
   if (u.staggered) return;
   u.staggered = true;
@@ -398,7 +414,7 @@ function damageFixedCore(s: BattleState, target: Unit, amount: number, attacker:
     pushEvent(s, 'damage', `PV ${nameOf(target)} : ${target.hp}/${target.maxHp}`, { uid: target.uid, hp: target.hp, hpOnly: true });
     const h = defOf(target).hooks?.onDamaged;
     if (h) h(makeCtx(s, target, { attacker, sk: rt, amount: dmg }), dmg, attacker, rt);
-    checkStagger(s, target);
+    if (rt.def.noStagger) delayStagger(s, target); else checkStagger(s, target);
     checkDeath(s, target, attacker);
   }
   return dmg;
@@ -447,15 +463,17 @@ function rollSide(s: BattleState, u: Unit, rt: SkillRuntime): { heads: boolean[]
     return h;
   });
   let power = skillBasePower(u, rt, true);
+  const cap = defOf(u).clashCap;
   const base = Math.max(0, power);
   const steps: number[] = [];
   rt.coins.forEach((c, i) => {
     if (heads[i]) power += coinPowerOf(s, u, rt, c, true);
+    if (cap !== undefined) power = Math.min(power, cap);
     steps.push(Math.max(0, power));
   });
   // Coin Power d'une pièce réussie : affiché même si aucune pièce n'est Head (affichage uniquement)
   const cp = rt.coins.length ? coinPowerOf(s, u, rt, rt.coins[0], true) : 0;
-  return { heads, power: Math.max(0, power), base, steps, cp };
+  return { heads, power: Math.max(0, cap !== undefined ? Math.min(power, cap) : power), base, steps, cp };
 }
 
 /** Pièces cassables restantes (les Unbreakable ne comptent pas). */

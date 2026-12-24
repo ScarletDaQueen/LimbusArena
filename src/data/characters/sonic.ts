@@ -152,6 +152,7 @@ export const sonic: CharacterDef = {
   id: 'sonic', name: 'Sonic', title: 'The Blue Blur', franchise: 'Sonic the Hedgehog', color: '#1a6dff',
   source: 'Création originale', official: false,
   description: "Un sprinter : sa Speed et son Haste lui donnent l'initiative et des bonus de puissance. Il collecte 7 Chaos Emeralds pour devenir Super Sonic (invulnérable 1 tour, ultime de zone obligatoire).",
+  clashCap: 30,
   hp: 225, speed: [3, 6], defense: 58, offense: 61, staggerThresholds: [50],
   res: { slash: 1, pierce: 1, blunt: 1.5 },
   sinRes: { wrath: 1, lust: 1, sloth: 1.25, gluttony: 1, gloom: 1, pride: 1, envy: 1 },

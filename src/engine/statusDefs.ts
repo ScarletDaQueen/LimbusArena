@@ -100,6 +100,16 @@ export const GENERIC_STATUSES: StatusDef[] = [
   oneTurn('paralyze', 'Paralyze', "Verrouille le Coin Power des N premières pièces de chaque compétence (ramené à son minimum) pendant 1 tour.", 'debuff', { maxPotency: 9 }),
   oneTurn('aggro', 'Aggro', "Les attaques ennemies à cible unique sont redirigées vers ce porteur (1 redirection par Potency).", 'neutral', { maxPotency: 9 }),
   oneTurn('shield', 'Shield', 'Absorbe les dégâts de HP avant les PV. Disparaît en fin de tour.', 'buff', { maxPotency: 9999 }),
+  {
+    id: 'stagger_countdown', name: 'Stagger Count Down', kind: 'debuff', usesPotency: true, usesCount: false, maxPotency: 1,
+    desc: 'Le seuil de Stagger a été atteint par une attaque qui ne peut pas Stagger : le porteur est Stagger au début du prochain tour.',
+    onTurnStart(c, owner) {
+      c.clearStatus(owner, 'stagger_countdown');
+      if (!owner.alive || owner.staggered) return;
+      c.forceStagger(owner);
+      owner.staggerLeft = CONFIG.STAGGER_TURNS;
+    },
+  },
   { id: 'ammo', name: 'Ammo', kind: 'neutral', usesPotency: true, usesCount: false, maxPotency: 99, desc: "Munitions : consommées par certaines pièces. Reload les remet à leur maximum." },
 ];
 
