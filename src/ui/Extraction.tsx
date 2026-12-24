@@ -24,7 +24,7 @@ export function ItemArt({ it, size = 64 }: { it: ShopItem; size?: number }) {
   return <div className="skin-ph">{ch ? <Avatar id={`char:${ch.id}`} size={size} /> : '?'}<span>SKIN</span></div>;
 }
 
-type Phase = 'idle' | 'confirm' | 'anim' | 'result';
+type Phase = 'idle' | 'confirm' | 'anim' | 'burst' | 'reveal' | 'result';
 type Kind = ShopItem['kind'];
 const BANNERS: { kind: Kind; title: string; tag: string; sub: string; ranked: boolean }[] = [
   { kind: 'pfp', title: 'Images de profil', tag: 'BANNIÈRE 1', sub: 'Tous les portraits, au même taux', ranked: false },
@@ -43,6 +43,7 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
   const [refund, setRefund] = useState(0);
   const [err, setErr] = useState('');
   const [peek, setPeek] = useState(false);
+  const [idx, setIdx] = useState(0);
   const lock = useRef(false);
   // Objets déjà possédés : affichés avec un ✅ dans la liste des taux.
   const [owned, setOwned] = useState<string[]>([]);
@@ -68,10 +69,22 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
       if (typeof r === 'string') { setErr(r); setPhase('idle'); return; }
       const wait = getSettings().reduceMotion ? 0 : Math.max(0, 2600 - (Date.now() - t0));
       await new Promise((ok) => setTimeout(ok, wait));
-      setDrops(r.items); setRefund(r.refund); setPhase('result'); refreshOwned();
+      setDrops(r.items); setRefund(r.refund); setIdx(0); refreshOwned();
+      if (getSettings().reduceMotion) { setPhase('result'); return; }
+      setPhase('burst');
+      await new Promise((ok) => setTimeout(ok, 1100));
+      setPhase('reveal');
     } catch { setErr('Erreur réseau, réessaie.'); setPhase('idle'); }
     finally { lock.current = false; }
   };
+
+  // Révélation : une carte à la fois (clic = suivante, sinon automatique), « Passer » = grille finale.
+  useEffect(() => {
+    if (phase !== 'reveal') return;
+    const t = setTimeout(() => { if (idx + 1 >= drops.length) setPhase('result'); else setIdx(idx + 1); }, drops.length === 1 ? 2600 : 1500);
+    return () => clearTimeout(t);
+  }, [phase, idx, drops.length]);
+  const nextCard = () => { if (idx + 1 >= drops.length) setPhase('result'); else setIdx(idx + 1); };
 
   const best = drops.reduce((m, d) => Math.max(m, byId(d.id)?.rarity ?? 1), 1);
   const count = (r: number) => pool.filter((i) => i.rarity === r).length;
@@ -81,10 +94,34 @@ export function ExtractionScreen({ onBack }: { onBack: () => void }) {
       {(!supabaseConfigured() || status === 'out') && <div className="notice">Connecte-toi (Profil) pour extraire. Le tirage et le paiement sont gérés côté serveur.</div>}
       {phase === 'anim' && (
         <div className="ex-anim" role="status" aria-label="Extraction en cours">
+          <div className="ex-rays" />
+          <div className="ex-ring r-a" /><div className="ex-ring r-b" /><div className="ex-ring r-c" />
           <div className="ex-orb"><i /><i /><i /></div>
-          <div className="ex-conn">CONNEXION…</div>
+          <div className="ex-sparks">{Array.from({ length: 18 }, (_, i) => <u key={i} style={{ ['--a' as string]: `${i * 20}deg`, ['--d' as string]: `${(i % 6) * 0.25}s` }} />)}</div>
+          <div className="ex-conn">EXTRACTION…</div>
         </div>
       )}
+      {phase === 'burst' && <div className={`ex-burst r${best}`} aria-hidden="true"><i /><i /></div>}
+      {phase === 'reveal' && (() => {
+        const d = drops[idx]; const it = d && byId(d.id);
+        if (!d || !it) return null;
+        return (
+          <div className={`ex-reveal r${it.rarity}`} onClick={nextCard} role="dialog" aria-label="Résultat de l'extraction">
+            <div className="ex-rv-rays" />
+            <button className="lb-btn ex-skip" onClick={(e) => { e.stopPropagation(); setPhase('result'); }}>Passer ▸▸</button>
+            <div className="ex-rv-count">{idx + 1} / {drops.length}</div>
+            <div className="ex-rv-card" key={idx}>
+              {!d.dup && <em className="ex-new">NEW!</em>}
+              <div className="ex-rv-art"><ItemArt it={it} size={it.kind === 'deco' ? 220 : 170} /></div>
+              {B.ranked && <span className="ex-rv-rar"><Rarity r={it.rarity} /></span>}
+              <b>{it.name}</b>
+              <small>{KIND_LABEL[it.kind]}</small>
+              {d.dup && <span className="ex-dup">Déjà possédé · +1 ✦</span>}
+            </div>
+            <div className="ex-rv-hint">Touche pour continuer</div>
+          </div>
+        );
+      })()}
       {phase === 'result' && (
         <div className={`ex-result r${best}`}>
           <div className="ex-grid">

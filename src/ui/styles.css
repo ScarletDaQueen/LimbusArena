@@ -1285,3 +1285,40 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
   .fgt .badge b{font-size:18px}
   .fightx .clash-title{top:34px}
 }
+
+/* ===== Extraction façon Limbus Company : charge, éclat de rareté, révélation carte par carte ===== */
+.ex-anim{background:radial-gradient(ellipse at 50% 55%,#2a1208,#000 70%)}
+.ex-rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,#ffb54a22 0 6deg,transparent 6deg 18deg);animation:exSpin 6s linear infinite,exFade 2.6s ease-in both;mask-image:radial-gradient(circle,#000 0,transparent 55%)}
+@keyframes exSpin{to{transform:rotate(360deg)}}@keyframes exFade{from{opacity:0}to{opacity:1}}
+.ex-ring{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;border:2px solid #ffd978;opacity:0;animation:exRing 2.2s ease-in infinite}
+.ex-ring.r-b{animation-delay:.7s}.ex-ring.r-c{animation-delay:1.4s}
+@keyframes exRing{0%{transform:scale(4);opacity:0}30%{opacity:.8}100%{transform:scale(.2);opacity:0}}
+.ex-orb{animation:exCharge 2.6s ease-in both}
+@keyframes exCharge{0%{transform:scale(.4)}100%{transform:scale(1.5)}}
+.ex-sparks{position:absolute;left:50%;top:50%;width:0;height:0}
+.ex-sparks u{position:absolute;width:4px;height:4px;background:#ffe9a8;box-shadow:0 0 8px #ffb54a;border-radius:50%;transform:rotate(var(--a)) translateX(260px);animation:exSpark 1.5s ease-in var(--d) infinite;opacity:0}
+@keyframes exSpark{0%{transform:rotate(var(--a)) translateX(260px);opacity:0}20%{opacity:1}100%{transform:rotate(var(--a)) translateX(0);opacity:0}}
+.ex-burst{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden;--c:#c98a4b}
+.ex-burst.r2{--c:#c58bff}.ex-burst.r3{--c:#ffd978}
+.ex-burst i{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 40%,transparent 70%);animation:exBurst 1.1s ease-out forwards}
+.ex-burst i+i{animation-delay:.15s;filter:blur(6px)}
+@keyframes exBurst{0%{transform:scale(1);opacity:1}60%{opacity:1}100%{transform:scale(90);opacity:0}}
+.ex-reveal{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--c) 28%,#000),#000 72%);--c:#c98a4b;animation:exRvIn .35s ease-out}
+.ex-reveal.r2{--c:#c58bff}.ex-reveal.r3{--c:#ffd978}
+@keyframes exRvIn{from{opacity:0}to{opacity:1}}
+.ex-rv-rays{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c) 30%,transparent) 0 5deg,transparent 5deg 15deg);animation:exSpin 14s linear infinite;mask-image:radial-gradient(circle,#000 0,transparent 50%);pointer-events:none}
+.ex-reveal.r3 .ex-rv-rays{animation-duration:8s}
+.ex-rv-card{position:relative;z-index:2;min-width:240px;max-width:86vw;padding:22px 26px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:linear-gradient(#241710ee,#0d0705ee);border:2px solid var(--c);box-shadow:0 0 34px var(--c),inset 0 0 24px color-mix(in srgb,var(--c) 25%,transparent);animation:exSlam .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes exSlam{0%{transform:scale(2.2) rotate(-4deg);opacity:0;filter:brightness(3)}60%{opacity:1}100%{transform:none;filter:none}}
+.ex-rv-card b{font:800 22px Georgia,serif;color:#fff;letter-spacing:.06em;text-shadow:0 0 12px var(--c)}
+.ex-rv-card small{color:#c9b998;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+.ex-rv-art{display:flex;justify-content:center;animation:exFloat 2.4s ease-in-out infinite}
+@keyframes exFloat{50%{transform:translateY(-6px)}}
+.ex-rv-rar .rar-ico{height:34px;filter:drop-shadow(0 0 8px var(--c))}
+.ex-rv-card .ex-new{position:absolute;top:-12px;left:-10px;transform:rotate(-8deg);animation:exNew .8s ease-in-out infinite alternate}
+@keyframes exNew{to{transform:rotate(-8deg) scale(1.12)}}
+.ex-skip{position:absolute;top:14px;right:14px;z-index:3}
+.ex-rv-count{position:absolute;top:18px;left:18px;z-index:3;color:#e8c36a;letter-spacing:.25em;font-weight:700}
+.ex-rv-hint{position:absolute;bottom:18px;z-index:3;color:#a99872;font-size:12px;letter-spacing:.2em;text-transform:uppercase;animation:exblink 1.6s steps(2) infinite}
+@media(max-height:450px){.ex-rv-card{padding:10px 18px;gap:3px}.ex-rv-art>*{transform:scale(.6);transform-origin:center}.ex-rv-card b{font-size:16px}}
+.reduce-motion .ex-rays,.reduce-motion .ex-ring,.reduce-motion .ex-sparks u,.reduce-motion .ex-rv-rays,.reduce-motion .ex-rv-art{animation:none}
