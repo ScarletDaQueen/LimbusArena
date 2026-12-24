@@ -70,13 +70,13 @@ const restore: SkillDef = {
 };
 const finale: SkillDef = {
   id: 'jos_ex', name: 'Crazy Diamond: DORARARARARA!', slot: 'ex', sin: 'wrath', kind: 'attack', damageType: 'blunt',
-  basePower: 4, coinPower: 4, target: 'all', allAtOnce: true,
-  coins: [{}, {}, {}, {}, {}, { onHead: (c) => c.addStatus(tgt(c), 'bind', T.exBind, 0, { next: true }), headText: `${T.exBind} Bind (prochain tour).` }],
+  basePower: 7, coinPower: 5, target: 'single',
+  coins: [{}, {}, {}, {}, {}, {}, {}, { onHead: (c) => c.addStatus(tgt(c), 'bind', T.exBind, 0, { next: true }), headText: `${T.exBind} Bind (prochain tour).` }],
   cost: { res: 'dora', amount: T.exCost }, costText: `${T.exCost} Dora`, conditionText: `${T.exCost} Dora.`,
   afterAttack(c) {
     for (const a of c.alliesOf(c.self)) if (a.alive && a.uid !== c.self.uid) c.heal(a, Math.round(a.maxHp * T.exHeal));
   },
-  description: `ULTIME : le rush complet de Crazy Diamond frappe TOUS les adversaires (6 pièces contondantes), la dernière Head inflige ${T.exBind} Bind. Restaure ${T.exHeal * 100} % des PV de ses alliés. Coûte ${T.exCost} Dora.`,
+  description: `ULTIME : le rush complet de Crazy Diamond s'abat sur UN adversaire (8 pièces contondantes, bien plus puissant), la dernière Head inflige ${T.exBind} Bind. Restaure ${T.exHeal * 100} % des PV de ses alliés. Coûte ${T.exCost} Dora.`,
 };
 const guard: SkillDef = {
   id: 'jos_def', name: 'Crazy Diamond: Guard', slot: 'def', sin: 'pride', kind: 'evade', damageType: 'blunt',
