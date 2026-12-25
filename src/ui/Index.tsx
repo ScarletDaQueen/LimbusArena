@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
-import { ALL_CHARACTERS } from '../data';
+import { ALL_CHARACTERS as PLAYABLE, WIP_CHARACTERS } from '../data';
+
+/** La fiche montre aussi les personnages codés dont les sprites arrivent bientôt (non jouables en partie). */
+const ALL_CHARACTERS = [...PLAYABLE, ...WIP_CHARACTERS];
 import { CHAR_ROLES, ROLES, type RoleId } from '../data/roles';
 import { CharModal } from './CharModal';
 import { CharCard } from './Draft';

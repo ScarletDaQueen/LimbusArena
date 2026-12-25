@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useDecoUrl } from './Extraction';
-import { ALL_CHARACTERS } from '../data';
+import { ALL_CHARACTERS, WIP_CHARACTERS } from '../data';
 import { ENK_INTERVAL_MS, enkInfo, levelInfo } from '../data/levels';
 import type { EnkInfo } from '../data/levels';
 import { loadMails, syncEnk, useAccount } from '../net/account';
@@ -108,7 +108,7 @@ function TestLab({ start }: { start: (t: string[][], mode: ModeId) => void }) {
   const cpp = mode === '2v2' ? 1 : 2;
   const set = (i: number, v: string) => setSel((x) => x.map((y, k) => (k === i ? v : y)));
   const pick = (i: number, label: string) => (
-    <label key={i} className="lab-sel">{label}<select value={sel[i]} onChange={(e) => set(i, e.target.value)}>{ALL_CHARACTERS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+    <label key={i} className="lab-sel">{label}<select value={sel[i]} onChange={(e) => set(i, e.target.value)}>{[...ALL_CHARACTERS, ...WIP_CHARACTERS].map((c) => <option key={c.id} value={c.id}>{c.name}{WIP_CHARACTERS.includes(c) ? ' (sans sprites)' : ''}</option>)}</select></label>
   );
   if (!open) return <button className="lbm-card" onClick={() => setOpen(true)}><small>RÉSERVÉ — TEST</small><b>Labo de test</b><span>n’importe quel perso, tous les modes</span></button>;
   const slots = Array.from({ length: m.players * cpp }, (_, i) => i);
