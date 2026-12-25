@@ -8,7 +8,7 @@ import type { CharacterDef } from '../engine/types';
 //  Les valeurs propres à un kit (Base Power, Coin Power, ressources...) restent dans le fichier du personnage.
 // =====================================================================
 export const BALANCE: Record<string, { hp: number; dmg: number }> = {
-  sonic: { hp: 0.84, dmg: 0.68 },
+  sonic: { hp: 0.84, dmg: 0.60 },
   rodion: { hp: 1.23, dmg: 1.52 },
   yisang: { hp: 0.60, dmg: 0.40 },
   honglu: { hp: 0.93, dmg: 0.87 },
@@ -24,10 +24,10 @@ export const BALANCE: Record<string, { hp: number; dmg: number }> = {
   miku: { hp: 2.0, dmg: 4.4 },
   ironmouse: { hp: 3.4, dmg: 2.4 },
   gilgamesh: { hp: 1.1, dmg: 1.1 },
-  josuke: { hp: 2.2, dmg: 2.6 },
+  josuke: { hp: 2.2, dmg: 2.3 },
   uryu: { hp: 1.0, dmg: 1.2 },
   natsu: { hp: 0.9, dmg: 1.0 },
-  mahito: { hp: 1.0, dmg: 0.95 },
+  mahito: { hp: 1.1, dmg: 1.1 },
   kiwi: { hp: 1.9, dmg: 2.4 },
   yuno: { hp: 1.3, dmg: 1.5 },
 };
