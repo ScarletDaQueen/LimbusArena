@@ -108,7 +108,7 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       break;
     }
     case 'natsu':
-      if (pose === 'idle2') f = pick('idle2');
+      if (pose === 'idle') f = pick('idle2');
       else if (pose === 'hurt') f = pick('hurt', 'idle2');
       else if (pose === 'defense' || slot === 'def') f = pick('def');
       else f = slot === 'ex' ? pick('ex') : slot === 's3' ? pick('s3') : slot === 's2' ? pick('s2') : pick('s1');
