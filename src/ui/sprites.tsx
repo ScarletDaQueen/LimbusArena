@@ -31,6 +31,7 @@ export const SPRITES: Record<string, string[]> = {
   gilgamesh: ['idle.webp', 'hurt.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp'],
   yuno: ['idle.webp', 'mid.webp', 'hurt.webp', 's1.webp', 's2.webp', 's22.webp', 's3.webp', 'ex.webp', 'def.webp'],
   kiwi: ['school_idle.webp', 'school_hurt.webp', 'school_def.webp', 'school_order.webp', 'idle.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp', 'hurt.webp'],
+  mahito: ['m_idle.webp','m_hurt.webp','m_def.webp','m_s1.webp','m_s1v.webp','m_s2.webp','m_s22.webp','m_s3.webp','m_s33.webp','m_s3v.webp','m_ex.webp','m_ex2.webp'],
   natsu: ['idle.webp', 'hurt.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp'],
   josuke: ['t_idle2.webp','t_rage.webp','t_hurt.webp','t_def.webp','t_s1.webp','t_s2.webp','t_s22.webp','t_s3.webp','t_s33.webp','t_ex.webp'],
   uryu: ['t_idle.webp','t_idle_b.webp','t_hurt.webp','t_hurt_b.webp','t_def.webp','t_def_b.webp','t_s1.webp','t_s1_b.webp','t_s1v.webp','t_s2.webp','t_s2_b.webp','t_s22.webp','t_s3.webp','t_s33.webp','t_vol.webp','t_ex.webp','t_ex_b.webp','t_letzt.webp'],
@@ -107,6 +108,20 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       else f = bs('t_s1');
       break;
     }
+    case 'mahito':
+      if (pose === 'idle') f = pick('m_idle');
+      else if (pose === 'hurt') f = pick('m_hurt', 'm_idle');
+      else if (pose === 'defense' || slot === 'def') f = pick('m_def');
+      else if (skillId === 'mah_ex2') f = pick('m_ex2');
+      else if (slot === 'ex') f = pick('m_ex');
+      else if (skillId === 'mah_s3v') f = pick('m_s3v');
+      else if (skillId === 'mah_s33') f = pick('m_s33');
+      else if (skillId === 'mah_s1v') f = pick('m_s1v');
+      else if (skillId === 'mah_s22') f = pick('m_s22');
+      else if (slot === 's3') f = pick('m_s3');
+      else if (slot === 's2') f = pick('m_s2');
+      else f = pick('m_s1');
+      break;
     case 'natsu':
       if (pose === 'idle') f = pick('idle');
       else if (pose === 'hurt') f = pick('hurt', 'idle');
