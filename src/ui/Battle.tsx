@@ -677,10 +677,11 @@ export function BattleScreen({ h }: { h: Handle }) {
   const clickUnit = (u: Unit) => {
     const openInfo = () => setInfo(u.charId + '|' + u.uid);
     if (rp || committed) { openInfo(); return; }
-    if (u.owner === me) { if (u.alive && canAct(u)) setSelected(u.uid); return; }
-    if (u.team === myTeam) return;
+    if (u.owner === me) { if (u.alive && canAct(u) && sel?.uid !== u.uid) setSelected(u.uid); else openInfo(); return; }
+    if (u.team === myTeam) { openInfo(); return; }
     const waiting = sel && plan[sel.uid] && getChar(sel.charId).skills.find((s) => s.id === plan[sel.uid].skillId)?.target === 'single' && u.alive;
     if (waiting) setPlan((p) => ({ ...p, [sel.uid]: { ...p[sel.uid], target: u.uid } }));
+    else openInfo();
   };
   const ready = actors.every((u) => plan[u.uid]);
   const submit = () => {
