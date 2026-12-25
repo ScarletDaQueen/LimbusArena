@@ -10,6 +10,9 @@ import type { SkillDef, Unit } from '../engine';
 //  HUD façon Limbus : icônes de compétences, unités sur le champ de bataille
 // =====================================================================
 
+/** URL d'icône de compétence ; ?v change quand l'illustration est remplacée (contourne le cache navigateur / service worker). */
+const skillIcon = (id: string) => asset(`skills/${id}.webp`) + (/^(uryu|jos)_/.test(id) ? '?v=2' : '');
+
 /** Glyphes génériques (utilisés tant qu'aucune image de compétence n'est fournie dans public/skills/<id>.webp). */
 function Glyph({ sk }: { sk: SkillDef }) {
   const c = '#fff';
@@ -34,7 +37,7 @@ function DieSkill({ sk }: { sk: SkillDef }) {
   const [bad, setBad] = useState(false);
   return bad
     ? <svg viewBox="0 0 100 100" className="die-sk"><Glyph sk={sk} /></svg>
-    : <img className="die-sk" src={asset(`skills/${sk.id}.webp`)} alt={sk.name} title={sk.name} draggable={false} onError={() => setBad(true)} />;
+    : <img className="die-sk" src={skillIcon(sk.id)} alt={sk.name} title={sk.name} draggable={false} onError={() => setBad(true)} />;
 }
 
 export function SkillIcon({ sk, size = 62, picked, locked, count = true }: { sk: SkillDef; size?: number; picked?: boolean; locked?: boolean; count?: boolean }) {
@@ -45,7 +48,7 @@ export function SkillIcon({ sk, size = 62, picked, locked, count = true }: { sk:
   return (
     <div className={`sk-icon ${picked ? 'picked' : ''} ${locked ? 'locked' : ''}`} style={{ ['--c' as string]: color, width: size, height: size }}>
       <div className="sk-inner">
-        {!bad && <img key={tries} src={asset(`skills/${sk.id}.webp`) + (tries ? `?r=${tries}` : '')} alt="" draggable={false} onError={() => { if (tries < 2) setTimeout(() => setTries((n) => n + 1), 600); else setBad(true); }} />}
+        {!bad && <img key={tries} src={skillIcon(sk.id) + (tries ? `${/\?/.test(skillIcon(sk.id)) ? '&' : '?'}r=${tries}` : '')} alt="" draggable={false} onError={() => { if (tries < 2) setTimeout(() => setTries((n) => n + 1), 600); else setBad(true); }} />}
         {bad && <svg viewBox="0 0 100 100"><Glyph sk={sk} /></svg>}
       </div>
       <img className="sk-frame" src={asset(`ui/frames/${frame}.png`)} alt="" draggable={false} />
