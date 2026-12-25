@@ -22,11 +22,16 @@ import { kiwi } from './characters/kiwi';
 import { natsu } from './characters/natsu';
 import { uryu } from './characters/uryu';
 import { josuke } from './characters/josuke';
+import { mahito } from './characters/mahito';
 import { applyBalance } from './balance';
 
 /** Pour ajouter un personnage : créer son fichier dans ./characters puis l'ajouter à cette liste. */
 export const ALL_CHARACTERS: CharacterDef[] = [sonic, rodion, yisang, honglu, outis, ryoshu, megumin, subaru, goku, surtr, roland, ragna, teto, miku, ironmouse, gilgamesh, yuno, kiwi, natsu, uryu, josuke];
+/** Personnages codés mais pas encore jouables (en attente de sprites) : enregistrés pour le moteur / les tests, absents du jeu. Pour les activer, les déplacer dans ALL_CHARACTERS. */
+export const WIP_CHARACTERS: CharacterDef[] = [mahito];
 applyBalance(ALL_CHARACTERS);
+applyBalance(WIP_CHARACTERS);
 ALL_CHARACTERS.forEach(registerCharacter);
+WIP_CHARACTERS.forEach(registerCharacter);
 export { BALANCE, applyBalance } from './balance';
 export const CHARACTER_IDS = ALL_CHARACTERS.map((c) => c.id);
