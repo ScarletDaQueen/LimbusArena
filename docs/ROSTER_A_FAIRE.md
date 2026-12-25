@@ -4,7 +4,7 @@ Statut : [ ] à faire · [x] fini. Pas de kit ni de placeholder en jeu avant que
 
 1. [x] Uryu (Ishida, Bleach)
 2. [x] Josuke (Part 4, JoJo)
-3. [~] Mahito (Jujutsu Kaisen) — kit codé (src/data/characters/mahito.ts, dans WIP_CHARACTERS), en attente de sprites pour l'activer
+3. [x] Mahito (Jujutsu Kaisen) — jouable (sprites à venir)
 4. [ ] Simon (Gurren Lagann)
 5. [ ] Erza (Scarlet, Fairy Tail)
 6. [ ] Jeanne Alter (Fate/Grand Order)
