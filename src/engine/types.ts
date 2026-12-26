@@ -159,6 +159,8 @@ export interface ResourceDef {
   counter?: boolean;
   /** Jauge en forme de balles (chargeur). */
   bullets?: boolean;
+  /** Ressource sans limite : affichée comme un simple nombre. */
+  unbounded?: boolean;
 }
 
 export interface PassiveDef {

@@ -27,7 +27,8 @@ export const BALANCE: Record<string, { hp: number; dmg: number }> = {
   josuke: { hp: 2.2, dmg: 2.3 },
   uryu: { hp: 1.0, dmg: 1.2 },
   natsu: { hp: 0.9, dmg: 1.0 },
-  mahito: { hp: 1.0, dmg: 0.9 },
+  mahito: { hp: 1.0, dmg: 0.95 },
+  simon: { hp: 1.2, dmg: 1.25 },
   kiwi: { hp: 1.9, dmg: 2.4 },
   yuno: { hp: 1.3, dmg: 1.5 },
 };

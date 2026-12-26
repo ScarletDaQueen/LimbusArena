@@ -208,6 +208,7 @@ function UnitCard({ upgraded, u, view, selected, targetable, onClick, onInfo, fl
       <div className="bar sp" title={`Sanity ${view.sp} → Head ${headPct(view.sp)}%`}><i style={{ left: view.sp < 0 ? `${spPct}%` : '50%', width: `${Math.abs(view.sp) / 90 * 100}%`, background: view.sp < 0 ? '#9b2c5e' : '#2aa6c9' }} /><u /><span>SP {view.sp > 0 ? '+' : ''}{view.sp} · Head {headPct(view.sp)}%</span></div>
       {d.resources.map((r) => {
         const v = u.res[r.key] ?? 0;
+        if (r.unbounded) return <div key={r.key} className="gauge" title={r.desc}><span>{r.label} <b>{v}</b></span><div className="mini"><i style={{ width: `${(v / (v + 150)) * 100}%`, background: r.color }} /></div></div>;
         return r.max <= 9 ? (
           <div key={r.key} className={`gauge pips${r.bullets ? ' bullets' : ''}`} title={r.desc}><span>{r.counter ? `${r.label} ${v}/${r.max}` : r.label}</span>{Array.from({ length: r.max }, (_, i) => <em key={i} className={i < v ? 'on' : ''} style={i < v ? { background: r.color } : undefined} />)}</div>
         ) : (
