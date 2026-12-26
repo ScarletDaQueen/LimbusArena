@@ -177,9 +177,9 @@ export const subaru: CharacterDef = {
   ],
   statuses: [trauma],
   passives: [
-    { id: 'rbd', name: 'Return by Death', description: `Une seule fois par partie : à la mort, revient avec ${T.reviveHpPct * 100} % de PV, invulnérable jusqu'à la fin du tour, débarrassé de ses altérations négatives. Garde ${T.keepInfoPct * 100} % de son Savoir (+${T.infoBonus}). Sanity ${T.reviveSp}. Subit Trauma ${T.traumaTurns} tours. Une 2e mort est définitive.` },
-    { id: 'contract', name: 'Contrat de Béatrice & Invisible Hand', description: `Subaru génère du Mana de Béatrice (+${T.manaPerTurn}/tour, max ${T.manaMax}) pour lancer Invisible Hand, Minya et Al Shamak en plus de ses compétences de base.` },
-    { id: 'knowledge', name: 'Learning by Dying', description: `+1 Savoir à chaque coup encaissé et chaque clash perdu. Savoir : +1 Coin Power par ${T.infoPerCoinPower} (max 2) et +${T.infoDmgPerPoint * 100} % de dégâts par point (max +${T.infoDmgCap * 100} %).` },
+    { id: 'rbd', icon: 'subaru_rbd.webp', name: 'Return by Death', description: `Une seule fois par partie : à la mort, revient avec ${T.reviveHpPct * 100} % de PV, invulnérable jusqu'à la fin du tour, débarrassé de ses altérations négatives. Garde ${T.keepInfoPct * 100} % de son Savoir (+${T.infoBonus}). Sanity ${T.reviveSp}. Subit Trauma ${T.traumaTurns} tours. Une 2e mort est définitive.` },
+    { id: 'contract', icon: 'subaru_contract.webp', name: 'Contrat de Béatrice & Invisible Hand', description: `Subaru génère du Mana de Béatrice (+${T.manaPerTurn}/tour, max ${T.manaMax}) pour lancer Invisible Hand, Minya et Al Shamak en plus de ses compétences de base.` },
+    { id: 'knowledge', icon: 'subaru_knowledge.webp', name: 'Learning by Dying', description: `+1 Savoir à chaque coup encaissé et chaque clash perdu. Savoir : +1 Coin Power par ${T.infoPerCoinPower} (max 2) et +${T.infoDmgPerPoint * 100} % de dégâts par point (max +${T.infoDmgCap * 100} %).` },
   ],
   notes: [
     "Return by Death n'est pas un soin : 35 % de PV, Sanity -30 (20 % de Head), Trauma, et une seule fois.",

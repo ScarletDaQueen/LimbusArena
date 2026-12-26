@@ -171,9 +171,9 @@ export const roland: CharacterDef = {
   resources: [{ key: 'furioso', label: 'Furioso', max: T.furiosoMax, initial: 0, color: '#d9dde5', desc: `${T.furiosoCost} = ultime Furioso.` }],
   statuses: styleStatuses,
   passives: [
-    { id: 'styles', name: "Maîtrise des armes", description: 'Mook (Slash/Bleed), Allas (Pierce/Rupture), Wheelworks (Blunt/Fragilité), Crystal Atelier (Slash/Shield). S1 garde l\'arme, S2 passe à la suivante, S3 à l\'opposée.' },
-    { id: 'fluidity', name: 'Fluidité', description: `Après un changement d'arme : la compétence suivante gagne Final Power +${T.fluidityPower} et +${T.fluidityDmg * 100} % dégâts.` },
-    { id: 'furioso', name: 'Furioso', description: `+${T.furiosoPerHit} Furioso par touche, +${T.furiosoClashWin} en gagnant un Clash, +${T.furiosoClashLose} en le perdant. ${T.furiosoCost} permet l'ultime.` },
+    { id: 'styles', icon: 'roland_styles.webp', name: "Maîtrise des armes", description: 'Mook (Slash/Bleed), Allas (Pierce/Rupture), Wheelworks (Blunt/Fragilité), Crystal Atelier (Slash/Shield). S1 garde l\'arme, S2 passe à la suivante, S3 à l\'opposée.' },
+    { id: 'fluidity', icon: 'roland_fluidity.webp', name: 'Fluidité', description: `Après un changement d'arme : la compétence suivante gagne Final Power +${T.fluidityPower} et +${T.fluidityDmg * 100} % dégâts.` },
+    { id: 'furioso', icon: 'roland_furioso.webp', name: 'Furioso', description: `+${T.furiosoPerHit} Furioso par touche, +${T.furiosoClashWin} en gagnant un Clash, +${T.furiosoClashLose} en le perdant. ${T.furiosoCost} permet l'ultime.` },
   ],
   notes: ['Les compétences S2 déclenchent un combo gratuit (1 Coin) si au moins une pièce touche.'],
   hooks: {

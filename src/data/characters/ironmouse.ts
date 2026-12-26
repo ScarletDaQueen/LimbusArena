@@ -63,8 +63,8 @@ export const ironmouse: CharacterDef = {
   skills: [s1, s2, s3, ex, dodge],
   resources: [{ key: 'chaos', label: 'Chaos', max: T.chaosMax, initial: 0, color: '#b455e8', desc: `+1 par pièce Tails. Dégâts +${T.dmgPerChaos * 100} %/pt. Tantrum à ${T.tantrumCost}, Decree à ${T.decreeCost}.` }],
   passives: [
-    { id: 'tails', name: 'Tails Queen', description: `Personnage Tails : perd ${-T.spPerTurn} SP par tour (plancher ${T.spFloor}, jamais de Panic). Chaque tranche de ${T.spStep} SP perdus (SP sous 0) donne +${T.pureDmgPerStep * 100} % de dégâts purs.` },
-    { id: 'chaos', name: 'Chaos', description: `Chaque pièce Tails donne +1 Chaos (max ${T.chaosMax}). Dégâts +${T.dmgPerChaos * 100} % par Chaos.` },
+    { id: 'tails', icon: 'ironmouse_tails.webp', name: 'Tails Queen', description: `Personnage Tails : perd ${-T.spPerTurn} SP par tour (plancher ${T.spFloor}, jamais de Panic). Chaque tranche de ${T.spStep} SP perdus (SP sous 0) donne +${T.pureDmgPerStep * 100} % de dégâts purs.` },
+    { id: 'chaos', icon: 'ironmouse_chaos.webp', name: 'Chaos', description: `Chaque pièce Tails donne +1 Chaos (max ${T.chaosMax}). Dégâts +${T.dmgPerChaos * 100} % par Chaos.` },
   ],
   notes: ['Elle est fragile et très dépendante de la chance des pièces : un Chaos élevé la rend redoutable.'],
   hooks: {

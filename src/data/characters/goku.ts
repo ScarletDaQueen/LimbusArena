@@ -127,9 +127,9 @@ export const goku: CharacterDef = {
   ],
   statuses: [superSaiyan],
   passives: [
-    { id: 'kicontrol', name: 'Ki Control', description: `+${G.kiPerTurn} Ki au début de chaque tour (max ${G.kiMax}). Head sur Dragon Fist Barrage : +1 Ki.` },
-    { id: 'saiyan', name: 'Saiyan Pride', description: 'Rage +1 par coup porté ou encaissé, +2 par clash perdu. Pleine à 8 : Super Saiyan en fin de tour.' },
-    { id: 'ssj', name: 'Super Saiyan', description: `${G.ssjTurns} tours : puissance accrue, Head → Burn, Meteor Combination devient Meteor Smash (5 Coins). Fin de la transformation : retour à la normale, sans malus.` },
+    { id: 'kicontrol', icon: 'goku_kicontrol.webp', name: 'Ki Control', description: `+${G.kiPerTurn} Ki au début de chaque tour (max ${G.kiMax}). Head sur Dragon Fist Barrage : +1 Ki.` },
+    { id: 'saiyan', icon: 'goku_saiyan.webp', name: 'Saiyan Pride', description: 'Rage +1 par coup porté ou encaissé, +2 par clash perdu. Pleine à 8 : Super Saiyan en fin de tour.' },
+    { id: 'ssj', icon: 'goku_ssj.webp', name: 'Super Saiyan', description: `${G.ssjTurns} tours : puissance accrue, Head → Burn, Meteor Combination devient Meteor Smash (5 Coins). Fin de la transformation : retour à la normale, sans malus.` },
   ],
   notes: [
     'Super Saiyan consomme du Ki chaque tour : mal géré, il se termine avant 3 tours.',

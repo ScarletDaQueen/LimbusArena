@@ -141,10 +141,10 @@ export const megumin: CharacterDef = {
     { key: 'only', label: "Megumin's only magic!", max: T.onlyMagicTurns, initial: 0, color: '#ff5a3c', desc: 'Se charge de +1 par tour. À 3 : sa prochaine défense lance Chant automatiquement (gratuit).' },
   ],
   passives: [
-    { id: 'mana', name: 'Réserve de Mana', description: `+${T.manaPerTurn} Mana par tour (max ${T.manaMax}). Une touche de Staff Bash rend ${T.manaOnHit} Mana.` },
-    { id: 'chant', name: 'Incantation vulnérable', description: 'Le tour où elle chante, elle subit +50 % de dégâts ; un Stagger interrompt l’incantation (Mana perdue).' },
-    { id: 'only_magic', name: "Megumin's only magic!", description: `Se charge en ${T.onlyMagicTurns} tours (+1 par tour). Chargé à ${T.onlyMagicTurns}, Magic Barrier lance automatiquement Chant (sans Mana) et la charge retombe à 0. Rien ne se charge après Explosion.` },
-    { id: 'exhaust', name: 'Épuisement', description: `Après Explosion : Mana à 0, Sanity ${T.exhaustSp}, Stagger pendant ${T.exhaustTurns} tours, puis réveil avec ${T.wakeFragile} Fragile.` },
+    { id: 'mana', icon: 'megumin_mana.webp', name: 'Réserve de Mana', description: `+${T.manaPerTurn} Mana par tour (max ${T.manaMax}). Une touche de Staff Bash rend ${T.manaOnHit} Mana.` },
+    { id: 'chant', icon: 'megumin_chant.webp', name: 'Incantation vulnérable', description: 'Le tour où elle chante, elle subit +50 % de dégâts ; un Stagger interrompt l’incantation (Mana perdue).' },
+    { id: 'only_magic', icon: 'megumin_only_magic.webp', name: "Megumin's only magic!", description: `Se charge en ${T.onlyMagicTurns} tours (+1 par tour). Chargé à ${T.onlyMagicTurns}, Magic Barrier lance automatiquement Chant (sans Mana) et la charge retombe à 0. Rien ne se charge après Explosion.` },
+    { id: 'exhaust', icon: 'megumin_exhaust.webp', name: 'Épuisement', description: `Après Explosion : Mana à 0, Sanity ${T.exhaustSp}, Stagger pendant ${T.exhaustTurns} tours, puis réveil avec ${T.wakeFragile} Fragile.` },
   ],
   notes: ['Explosion est volontairement très puissante mais prévisible : le chant la rend fragile, et un adversaire qui survit la punit.'],
   hooks: {

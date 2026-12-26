@@ -131,9 +131,9 @@ export const surtr: CharacterDef = {
   resources: [{ key: 'flame', label: 'Flame', max: 10, initial: 0, color: '#ff6a2b', desc: '10 Flame = Twilight.' }],
   statuses: [twilightStatus],
   passives: [
-    { id: 'laevateinn', name: 'Lævateinn', description: `Dégâts +${T.missingHpScale * 100} % × PV manquants (max +${T.missingHpCap * 100} %).` },
-    { id: 'cinder_heart', name: 'Cinder Heart', description: 'Gagne 1 Flame à chaque perte de PV et 2 Flame en gagnant un Clash. Seuil de Stagger abaissé (30 %).' },
-    { id: 'twilight', name: 'Twilight', description: "Ultime à 10 Flame. Puissance extrême 2 tours, mais drain de PV, vulnérabilité et Burnout final." },
+    { id: 'laevateinn', icon: 'surtr_laevateinn.webp', name: 'Lævateinn', description: `Dégâts +${T.missingHpScale * 100} % × PV manquants (max +${T.missingHpCap * 100} %).` },
+    { id: 'cinder_heart', icon: 'surtr_cinder_heart.webp', name: 'Cinder Heart', description: 'Gagne 1 Flame à chaque perte de PV et 2 Flame en gagnant un Clash. Seuil de Stagger abaissé (30 %).' },
+    { id: 'twilight', icon: 'surtr_twilight.webp', name: 'Twilight', description: "Ultime à 10 Flame. Puissance extrême 2 tours, mais drain de PV, vulnérabilité et Burnout final." },
   ],
   notes: [
     'Les sacrifices de PV (et le drain de Twilight) ignorent le Shield et ne peuvent JAMAIS la faire entrer en Stagger : seuls les coups ennemis le peuvent.',

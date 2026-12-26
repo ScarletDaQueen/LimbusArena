@@ -303,11 +303,11 @@ export const yisang: CharacterDef = {
   ],
   statuses,
   passives: [
-    { id: 'prescript', name: 'Prescript Delivered on a Device', description: "Chaque tour, un ennemi devient « Prescript's Target ». Utiliser une compétence de base marquée exécute le Prescript ; sur la cible : +8 SP, +3 Grace (sinon +4 SP, +1 Grace). Ne pas l'exécuter : +5 Karmic." },
-    { id: 'unlock', name: "The Oracle's Proxy / Unlock", description: 'Grace 3/6/9 = Unlock I/II/III : plus de pièces Unbreakable, plafond de Hermes par tour, Defense Level +3 à Unlock III.' },
-    { id: 'nursefather', name: 'The Index Nursefather', description: 'Débute avec Wound-casing Mask (+2 Offense, −2 Defense). Premier Stagger : récupération immédiate en fin de tour et conversion en Sizzling Wound (+3/−3, +15 % Unbreakable).' },
-    { id: 'caduceus', name: 'Oracle Device [Caduceus]', description: "Chaque pièce reçoit une arme aléatoire (9 armes, effets configurables). Chance d'arme du type de la compétence = 75 − Karmic/2 %." },
-    { id: 'imitation', name: 'Imitation of a Life', description: "+2 % dégâts par Grace (max 16 %) ; +20 % à 9 Grace. Pièces Unbreakable touchées : +1 Hermes (plafonné par l'Unlock)." },
+    { id: 'prescript', icon: 'yisang_prescript.webp', name: 'Prescript Delivered on a Device', description: "Chaque tour, un ennemi devient « Prescript's Target ». Utiliser une compétence de base marquée exécute le Prescript ; sur la cible : +8 SP, +3 Grace (sinon +4 SP, +1 Grace). Ne pas l'exécuter : +5 Karmic." },
+    { id: 'unlock', icon: 'yisang_unlock.webp', name: "The Oracle's Proxy / Unlock", description: 'Grace 3/6/9 = Unlock I/II/III : plus de pièces Unbreakable, plafond de Hermes par tour, Defense Level +3 à Unlock III.' },
+    { id: 'nursefather', icon: 'yisang_nursefather.webp', name: 'The Index Nursefather', description: 'Débute avec Wound-casing Mask (+2 Offense, −2 Defense). Premier Stagger : récupération immédiate en fin de tour et conversion en Sizzling Wound (+3/−3, +15 % Unbreakable).' },
+    { id: 'caduceus', icon: 'yisang_caduceus.webp', name: 'Oracle Device [Caduceus]', description: "Chaque pièce reçoit une arme aléatoire (9 armes, effets configurables). Chance d'arme du type de la compétence = 75 − Karmic/2 %." },
+    { id: 'imitation', icon: 'yisang_imitation.webp', name: 'Imitation of a Life', description: "+2 % dégâts par Grace (max 16 %) ; +20 % à 9 Grace. Pièces Unbreakable touchées : +1 Hermes (plafonné par l'Unlock)." },
   ],
   notes: [
     "Adaptation PvP : toutes les compétences de base comptent comme « marquées » (une seule compétence par unité et par tour).",

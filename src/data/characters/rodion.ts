@@ -343,9 +343,9 @@ export const rodion: CharacterDef = {
   ],
   statuses,
   passives: [
-    { id: 'eye', name: 'The Eye of Precognition', description: "Eye à 30. -1 par Clash, -2 par Precognition. À 0 : Overheat ; Reload (1×/rencontre) et Disposal au tour suivant ; Shin - Disgrace. Gagne Accelerating Future à chaque Clash. Premier Stagger : récupération en fin de tour." },
-    { id: 'shame', name: 'The Shame of Famiglia Bognatelli', description: "+2 Poise et +2 Poise Count par Acceleration Round dépensé. L'attaque n'est pas annulée quand les munitions sont épuisées. Inflige Game Target (dernier ennemi attaqué, sinon le plus faible) quand Disposal est prête." },
-    { id: 'spada', name: 'La Spada di Palermo', description: "≥ 1 AR : S3 gagne Coin Power +1 et +25 % dégâts. Compétences de base +1 % dégâts par 2 Burn sur la cible (max 15 %) ; contre un Shield : +3 % par 2 Burn (max 45 %)." },
+    { id: 'eye', icon: 'rodion_eye.webp', name: 'The Eye of Precognition', description: "Eye à 30. -1 par Clash, -2 par Precognition. À 0 : Overheat ; Reload (1×/rencontre) et Disposal au tour suivant ; Shin - Disgrace. Gagne Accelerating Future à chaque Clash. Premier Stagger : récupération en fin de tour." },
+    { id: 'shame', icon: 'rodion_shame.webp', name: 'The Shame of Famiglia Bognatelli', description: "+2 Poise et +2 Poise Count par Acceleration Round dépensé. L'attaque n'est pas annulée quand les munitions sont épuisées. Inflige Game Target (dernier ennemi attaqué, sinon le plus faible) quand Disposal est prête." },
+    { id: 'spada', icon: 'rodion_spada.webp', name: 'La Spada di Palermo', description: "≥ 1 AR : S3 gagne Coin Power +1 et +25 % dégâts. Compétences de base +1 % dégâts par 2 Burn sur la cible (max 15 %) ; contre un Shield : +3 % par 2 Burn (max 45 %)." },
   ],
   notes: [
     'Precognition se déclenche automatiquement (Eye actif, hors Overheat) quand Rodion est attaqué, même en cas de clash avec une attaque choisie.',

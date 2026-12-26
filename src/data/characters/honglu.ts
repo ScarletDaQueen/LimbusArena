@@ -362,10 +362,10 @@ export const honglu: CharacterDef = {
     { key: 'tableau', label: 'Viewing the Tableau', max: 21, initial: T.tableauStart, color: '#8c6bd6', desc: 'À 0 : Closing Time (S3-2) débloquée (1 fois).' },
   ],
   passives: [
-    { id: 'magnum', name: 'Magnum Opus: Tibia', description: "Début : Corpus Ingredient de départ. Une compétence qui inflige des dégâts : +5 Corpus (+3 sur kill). 10 Count consommés cumulés = +1 Potency ; Potency ≥ 2 : Artwork: Tibia (Base Power +Potency max 3, +10 % dégâts, +1 Potency/Count de Bleed)." },
-    { id: 'transcend', name: 'Transcend the Corpus', description: `Viewing the Tableau (${T.tableauStart}) : -${T.tableauPerSkill} quand il utilise une compétence (1×/tour), -${T.tableauPerTurn} en fin de tour. À 0 : Closing Time. Récupère une fois du premier Stagger.` },
-    { id: 'maestro', name: "A Maestro's Critique", description: `Un coup infligeant un effet négatif rend ${T.maestroSpHeal} SP (3×/tour) ; à SP max : 1 Slash Damage Up au prochain tour.` },
-    { id: 'support', name: 'Please, Do Stop Running and Be Seated (support)', description: "Fin de tour : 2 Offense Level Down et +1 Bleed Count (prochain tour) sur l'ennemi le plus rapide." },
+    { id: 'magnum', icon: 'honglu_magnum.webp', name: 'Magnum Opus: Tibia', description: "Début : Corpus Ingredient de départ. Une compétence qui inflige des dégâts : +5 Corpus (+3 sur kill). 10 Count consommés cumulés = +1 Potency ; Potency ≥ 2 : Artwork: Tibia (Base Power +Potency max 3, +10 % dégâts, +1 Potency/Count de Bleed)." },
+    { id: 'transcend', icon: 'honglu_transcend.webp', name: 'Transcend the Corpus', description: `Viewing the Tableau (${T.tableauStart}) : -${T.tableauPerSkill} quand il utilise une compétence (1×/tour), -${T.tableauPerTurn} en fin de tour. À 0 : Closing Time. Récupère une fois du premier Stagger.` },
+    { id: 'maestro', icon: 'honglu_maestro.webp', name: "A Maestro's Critique", description: `Un coup infligeant un effet négatif rend ${T.maestroSpHeal} SP (3×/tour) ; à SP max : 1 Slash Damage Up au prochain tour.` },
+    { id: 'support', icon: 'honglu_support.webp', name: 'Please, Do Stop Running and Be Seated (support)', description: "Fin de tour : 2 Offense Level Down et +1 Bleed Count (prochain tour) sur l'ennemi le plus rapide." },
   ],
   notes: [
     "Adapté PvP : Viewing the Tableau 21 → 12, +100 % solo de Closing Time → +50 %.",

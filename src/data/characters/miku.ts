@@ -97,9 +97,9 @@ export const miku: CharacterDef = {
   skills: [s1, s2, anthem, finale, dive, beam],
   resources: [{ key: 'countdown', label: 'Countdown', max: 3, initial: 0, color: '#c58bff', desc: 'S1 → S2 → S3 : au 3e temps, Miku Miku Beam.' }, { key: 'hype', label: 'Hype', max: T.hypeMax, initial: 0, color: '#39c5bb', desc: `+${T.hypePerTurn} par tour, +${T.hypeOnClashWin} en gagnant un clash. Hymne à ${T.anthemCost}, Finale à ${T.finaleCost}.` }],
   passives: [
-    { id: 'hype', name: 'Public en délire', description: `+${T.hypePerTurn} Hype par tour, +${T.hypeOnClashWin} en gagnant un clash.` },
+    { id: 'hype', icon: 'miku_hype.webp', name: 'Public en délire', description: `+${T.hypePerTurn} Hype par tour, +${T.hypeOnClashWin} en gagnant un clash.` },
     { id: 'countdown', name: 'Countdown', icon: 'countdown.webp', description: `Orgueil. Miku lance un décompte : sa S1 (« And now, the moment you've been waiting for… One »), puis sa S2 (« Two »), puis sa S3 (« Three… Ready ? »). À chaque étape, les pièces de la compétence deviennent Unbreakable. À la S3, elle enchaîne aussitôt sur MIKU MIKU BEAM : ${T.beamCoins} pièces Unbreakable Pierce sur TOUS les ennemis, après leur avoir appliqué Pierce Fragility ${T.beamPierceFragility}. Elle est ensuite Étourdie 1 tour.` },
-    { id: 'idol', name: 'Pleine voix', description: `À ${T.hypeBonusAt}+ Hype, ses dégâts sont augmentés de ${T.hypeBonus * 100} %.` },
+    { id: 'idol', icon: 'miku_idol.webp', name: 'Pleine voix', description: `À ${T.hypeBonusAt}+ Hype, ses dégâts sont augmentés de ${T.hypeBonus * 100} %.` },
   ],
   notes: ['Son équipe profite de son Hymne : mieux vaut la protéger le temps que le Hype monte.'],
   hooks: {

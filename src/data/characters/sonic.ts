@@ -161,8 +161,8 @@ export const sonic: CharacterDef = {
     { key: 'emeralds', label: 'Chaos Emeralds', max: SONIC_TUNING.emeraldsNeeded, initial: 0, color: '#27e0a6', desc: '7 Emeralds = Super Sonic.' },
   ],
   passives: [
-    { id: 'supersonic', name: 'Supersonic Speed', description: `Fin de tour : +${SONIC_TUNING.hasteEndTurn} Haste (prochain tour). Chaque attaque réussie : +${SONIC_TUNING.hasteOnHit} Haste. Haste max ${SONIC_TUNING.hasteCap}.` },
-    { id: 'emeralds', name: 'Chaos Emeralds', description: '≥ 7 Emeralds : transformation automatique en Super Sonic au tour suivant (Speed 12, invulnérable 1 tour, S3-3 obligatoire).' },
+    { id: 'supersonic', icon: 'sonic_supersonic.webp', name: 'Supersonic Speed', description: `Fin de tour : +${SONIC_TUNING.hasteEndTurn} Haste (prochain tour). Chaque attaque réussie : +${SONIC_TUNING.hasteOnHit} Haste. Haste max ${SONIC_TUNING.hasteCap}.` },
+    { id: 'emeralds', icon: 'sonic_emeralds.webp', name: 'Chaos Emeralds', description: '≥ 7 Emeralds : transformation automatique en Super Sonic au tour suivant (Speed 12, invulnérable 1 tour, S3-3 obligatoire).' },
   ],
   notes: [
     'S2 Homing Jump : Tails sur la 1re pièce ANNULE l’attaque, mais seulement en phase d’attaque (pas pendant le Clash).',

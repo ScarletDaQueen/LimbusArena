@@ -55,8 +55,8 @@ export const teto: CharacterDef = {
   skills: [s1, s2, s3, ex, guard],
   resources: [{ key: 'bread', label: 'Pain', max: T.breadMax, initial: T.breadStart, color: '#e0a14a', desc: `+${T.breadPerTurn} par tour. Soin à ${T.chimeraCost}, Execution Clap à ${T.clapCost}.` }],
   passives: [
-    { id: 'bread', name: 'Boulangère de combat', description: `+${T.breadPerTurn} Pain par tour (max ${T.breadMax}).` },
-    { id: 'execute', name: 'Verdict', description: `Execution Clap inflige +${T.clapStaggerBonus * 100} % aux ennemis Stagger.` },
+    { id: 'bread', icon: 'teto_bread.webp', name: 'Boulangère de combat', description: `+${T.breadPerTurn} Pain par tour (max ${T.breadMax}).` },
+    { id: 'execute', icon: 'teto_execute.webp', name: 'Verdict', description: `Execution Clap inflige +${T.clapStaggerBonus * 100} % aux ennemis Stagger.` },
   ],
   notes: ['Teto doit tenir assez de tours pour remplir son Pain : l\'ultime n\'arrive pas avant plusieurs tours.'],
   hooks: {

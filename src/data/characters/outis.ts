@@ -255,11 +255,11 @@ export const outis: CharacterDef = {
     { key: 'envyReson', label: 'Envy Resonance', max: 9, initial: 0, color: '#9acd32', desc: 'Compétences Envy utilisées ce tour (info).' },
   ],
   passives: [
-    { id: 'smell', name: 'Smell of Blood and Fire', description: 'Identité Burn + Bleed. Après le 1er sceau, les compétences à Bleed infligent aussi du Burn.' },
-    { id: 'sealed', name: 'Sealed Sword [Lævateinn]', description: 'Trois sceaux. Rising Fever (1 → +2 → +2). À 0 Fever, chaque Stamp of Vengeance a 50 % de chance de déclencher Time to Unpack! automatiquement. Au 3e sceau : Lævateinn (3 Burn sur tous), compétences exclusives. Haste dès le 1er sceau.' },
-    { id: 'grit', name: 'Ridiculous Grit / Un-stagger', description: `À ≤ 50 % PV : 3 Ridiculous Grit (-${T.gritReduction * 100} % dégâts, résistances à Normal). Se relève du 1er Stagger et gagne 15 Grudge.` },
-    { id: 'book', name: 'Book of Vengeance', description: '+2 Grudge quand elle est touchée (2×/tour). 5 Grudge = 1 Vengeance Tattoo [Great Sister].' },
-    { id: 'thanks', name: 'Thanks… Kiddo.', description: 'Sous Lævateinn, 1×/combat : en fin de tour, si un allié a < 20 % PV, il est sacrifié pour un coup unique dévastateur.' },
+    { id: 'smell', icon: 'outis_smell.webp', name: 'Smell of Blood and Fire', description: 'Identité Burn + Bleed. Après le 1er sceau, les compétences à Bleed infligent aussi du Burn.' },
+    { id: 'sealed', icon: 'outis_sealed.webp', name: 'Sealed Sword [Lævateinn]', description: 'Trois sceaux. Rising Fever (1 → +2 → +2). À 0 Fever, chaque Stamp of Vengeance a 50 % de chance de déclencher Time to Unpack! automatiquement. Au 3e sceau : Lævateinn (3 Burn sur tous), compétences exclusives. Haste dès le 1er sceau.' },
+    { id: 'grit', icon: 'outis_grit.webp', name: 'Ridiculous Grit / Un-stagger', description: `À ≤ 50 % PV : 3 Ridiculous Grit (-${T.gritReduction * 100} % dégâts, résistances à Normal). Se relève du 1er Stagger et gagne 15 Grudge.` },
+    { id: 'book', icon: 'outis_book.webp', name: 'Book of Vengeance', description: '+2 Grudge quand elle est touchée (2×/tour). 5 Grudge = 1 Vengeance Tattoo [Great Sister].' },
+    { id: 'thanks', icon: 'outis_thanks.webp', name: 'Thanks… Kiddo.', description: 'Sous Lævateinn, 1×/combat : en fin de tour, si un allié a < 20 % PV, il est sacrifié pour un coup unique dévastateur.' },
   ],
   notes: [
     'Adapté PvP : Grudge gagné en étant touchée (pas de factions Middle/Ishmael dans le roster).',

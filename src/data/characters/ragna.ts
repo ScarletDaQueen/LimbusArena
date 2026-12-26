@@ -132,10 +132,10 @@ export const ragna: CharacterDef = {
   skills: [s1, s2, s3, s32, ex, aura, parry],
   resources: [{ key: 'silverine', label: 'Silverine', max: T.silverineMax, initial: 0, color: '#c8d3e6', desc: 'Amplifie les dégâts (+2 %/pt). 6 = Overdrive, 10 = Crimson Dragon Slayer.' }],
   passives: [
-    { id: 'silverine', name: 'Silverine Battle Arts', description: `+1 Silverine à la 1re touche de chaque compétence, +2 en gagnant un Clash, +1 en étant blessé. Dégâts +${T.dmgPerSilverine * 100} % par Silverine.` },
-    { id: 'recover', name: 'Silverine Resolve', description: `Quand Ragna est mis en Stagger avec ${T.recoverAt}+ Silverine : il se relève aussitôt, puis perd ${T.recoverLoss} Silverine.` },
-    { id: 'aura', name: 'Silverine Aura', description: `Au début du tour, s'il a ${T.auraCost}+ Silverine et un allié en vie : −${T.auraCost} Silverine, les alliés gagnent ${T.auraClash} Clash Power Up et ${T.auraDmg} Damage Up ce tour.` },
-    { id: 'reckless', name: 'Reckless', description: `Dégâts subis +${T.takenMod * 100} % en permanence. Aucune compétence défensive.` },
+    { id: 'silverine', icon: 'ragna_silverine.webp', name: 'Silverine Battle Arts', description: `+1 Silverine à la 1re touche de chaque compétence, +2 en gagnant un Clash, +1 en étant blessé. Dégâts +${T.dmgPerSilverine * 100} % par Silverine.` },
+    { id: 'recover', icon: 'ragna_recover.webp', name: 'Silverine Resolve', description: `Quand Ragna est mis en Stagger avec ${T.recoverAt}+ Silverine : il se relève aussitôt, puis perd ${T.recoverLoss} Silverine.` },
+    { id: 'aura', icon: 'ragna_aura.webp', name: 'Silverine Aura', description: `Au début du tour, s'il a ${T.auraCost}+ Silverine et un allié en vie : −${T.auraCost} Silverine, les alliés gagnent ${T.auraClash} Clash Power Up et ${T.auraDmg} Damage Up ce tour.` },
+    { id: 'reckless', icon: 'ragna_reckless.webp', name: 'Reckless', description: `Dégâts subis +${T.takenMod * 100} % en permanence. Aucune compétence défensive.` },
   ],
   notes: ["L'ultime exige 10 Silverine : se préparer expose à la contre-attaque, et le rater est sévèrement puni."],
   hooks: {
