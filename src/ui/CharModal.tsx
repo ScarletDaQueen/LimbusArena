@@ -8,9 +8,9 @@ import { hasStatusIcon } from './StatusIcon';
 import { asset } from './sprites';
 
 /** Illustrations affichées à la place du sprite dans la fiche d'un personnage (public/art/<id>.webp). */
-const HAS_ART = new Set(['sonic', 'rodion', 'yisang', 'honglu', 'outis', 'ryoshu', 'megumin', 'subaru', 'goku', 'surtr', 'roland', 'ragna', 'teto', 'miku', 'ironmouse', 'gilgamesh', 'yuno', 'kiwi', 'natsu', 'uryu', 'josuke', 'mahito']);
+const HAS_ART = new Set(['sonic', 'rodion', 'yisang', 'honglu', 'outis', 'ryoshu', 'megumin', 'subaru', 'goku', 'surtr', 'roland', 'ragna', 'teto', 'miku', 'ironmouse', 'gilgamesh', 'yuno', 'kiwi', 'natsu', 'uryu', 'josuke', 'mahito', 'simon']);
 /** Cadrage (object-position) pour les illustrations non carrées. */
-const ART_POS: Record<string, string> = { teto: '50% 45%', natsu: '40% 12%', gilgamesh: '50% 30%', rodion: '50% 25%', josuke: '50% 25%', uryu: '50% 30%', mahito: '50% 35%' };
+const ART_POS: Record<string, string> = { teto: '50% 45%', natsu: '40% 12%', gilgamesh: '50% 30%', rodion: '50% 25%', josuke: '50% 25%', uryu: '50% 30%', mahito: '50% 35%', simon: '50% 8%' };
 import { DMG_FR, SIN_COLOR, SIN_FR, headPct, resLabel, statusList } from './format';
 
 export function SkillDetail({ sk, sp }: { sk: SkillDef; sp?: number }) {
