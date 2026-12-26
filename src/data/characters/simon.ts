@@ -188,7 +188,7 @@ function endForm(c: Ctx, why: string): void {
 }
 
 export const simon: CharacterDef = {
-  id: 'simon', name: 'Simon', title: 'The Digger', franchise: 'Tengen Toppa Gurren Lagann', color: '#3fae6b',
+  id: 'simon', name: 'Simon', title: 'The Digger', franchise: 'Tengen Toppa Gurren Lagann', color: '#3b4f9a',
   source: 'Tengen Toppa Gurren Lagann (adaptation)', official: false,
   description: "Le Foreur au pendentif-foreuse. Faible tout seul, mais sa Spiral Power monte sans limite et de plus en plus vite. Avec 100 Spiral, il fusionne avec Gurren Lagann et sa Détermination le rend invincible.",
   hp: 220, speed: [3, 6], defense: 50, offense: 55, staggerThresholds: [50],
