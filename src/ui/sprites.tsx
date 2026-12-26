@@ -31,6 +31,7 @@ export const SPRITES: Record<string, string[]> = {
   gilgamesh: ['idle.webp', 'hurt.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp'],
   yuno: ['idle.webp', 'mid.webp', 'hurt.webp', 's1.webp', 's2.webp', 's22.webp', 's3.webp', 'ex.webp', 'def.webp'],
   kiwi: ['school_idle.webp', 'school_hurt.webp', 'school_def.webp', 'school_order.webp', 'idle.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp', 'hurt.webp'],
+  simon: ['d_def.webp','d_ex.webp','d_hurt.webp','d_idle.webp','d_s1.webp','d_s2.webp','d_s3.webp','g_def.webp','g_ex.webp','g_hurt.webp','g_idle.webp','g_s1.webp','g_s2.webp','g_s3.webp','h_def.webp','h_ex.webp','h_hurt.webp','h_idle.webp','h_s1.webp','h_s2.webp','h_s3.webp','t_def.webp','t_ex.webp','t_hurt.webp','t_idle.webp','t_s1.webp','t_s2.webp','t_s3.webp'],
   mahito: ['m_idle.webp','m_hurt.webp','m_def.webp','m_s1.webp','m_s1v.webp','m_s2.webp','m_s22.webp','m_s3.webp','m_s33.webp','m_s3v.webp','m_iso.webp','m_ex.webp','m_ex2.webp'],
   natsu: ['idle.webp', 'hurt.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp'],
   josuke: ['t_idle2.webp','t_rage.webp','t_hurt.webp','t_def.webp','t_s1.webp','t_s2.webp','t_s22.webp','t_s3.webp','t_s33.webp','t_ex.webp'],
@@ -106,6 +107,14 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       else if (skillId === 'uryu_s2') f = bs('t_s2');
       else if (skillId === 'uryu_s1v') f = pick('t_s1v');
       else f = bs('t_s1');
+      break;
+    }
+    case 'simon': {
+      const fl = u?.flags ?? {};
+      const form = Number(fl['tt'] ?? 0) > 0 ? 't' : Number(fl['digger'] ?? 0) > 0 ? 'd' : Number(fl['gl'] ?? 0) > 0 ? 'g' : 'h';
+      const k = pose === 'idle' ? 'idle' : pose === 'hurt' ? 'hurt' : pose === 'defense' || slot === 'def' ? 'def'
+        : slot === 'ex' ? 'ex' : slot === 's3' ? 's3' : slot === 's2' ? 's2' : 's1';
+      f = pick(`${form}_${k}`, `${form}_idle`, 'h_idle');
       break;
     }
     case 'mahito':
