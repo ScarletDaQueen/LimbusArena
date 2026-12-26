@@ -32,4 +32,25 @@ describe('Simon', () => {
     const s2 = resolveTurn(s, [{ unit: sm(s).uid, skillId: 'sim_gl', target: null }]);
     expect(Number(sm(s2).flags['gl'] ?? 0)).toBe(0);
   });
+  it('Tengen Toppa à 500+, Digger à 1000+ : one-shot garanti puis retour en Gurren Lagann', () => {
+    let s = mk(); freeze(s); sm(s).res['spiral'] = 700;
+    s = resolveTurn(s, [{ unit: sm(s).uid, skillId: 'sim_gl', target: null }]);
+    s = resolveTurn(s, [{ unit: sm(s).uid, skillId: 'sim_tt', target: null }]);
+    expect(Number(sm(s).flags['tt'])).toBe(1);
+    sm(s).res['spiral'] = 1500;
+    s = resolveTurn(s, []);
+    expect(Number(sm(s).flags['digger'])).toBe(1);
+    expect(Number(sm(s).flags['gl'] ?? 0)).toBe(0);
+    const f = foe(s); f.hp = f.maxHp = 99999; f.staggered = true; f.staggerLeft = 99;
+    s = resolveTurn(s, [{ unit: sm(s).uid, skillId: 'sim_core', target: foe(s).uid }]);
+    expect(foe(s).alive).toBe(false);
+    expect(Number(sm(s).flags['gl'])).toBe(1);
+    expect(Number(sm(s).flags['digger'] ?? 0)).toBe(0);
+  });
+  it('Keep Digging : reste en Tengen Toppa', () => {
+    let s = mk(); freeze(s); sm(s).res['spiral'] = 1500; sm(s).flags['digger'] = 1;
+    s = resolveTurn(s, [{ unit: sm(s).uid, skillId: 'sim_hold', target: null }]);
+    expect(Number(sm(s).flags['tt'])).toBe(1);
+    expect(Number(sm(s).flags['digger'] ?? 0)).toBe(0);
+  });
 });
