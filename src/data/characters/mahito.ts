@@ -19,7 +19,7 @@ import type { CharacterDef, Ctx, SkillDef, StatusDef, Unit } from '../../engine/
 // =====================================================================
 export const MAHITO_TUNING = {
   soulMax: 10, soulStart: 2, turnGain: 1, handGain: 1, hurtGain: 1, bfGain: 2,
-  touchMax: 3, touchTurns: 3, touchDmg: 0.08, rejectDoubleAt: 3,
+  touchMax: 3, touchMaxDomain: 5, touchTurns: 3, touchDmg: 0.08, rejectDoubleAt: 3,
   // Black Flash
   bfDmg: 1.5, zoneTurns: 2, zoneDmg: 0.1, zoneCoin: 1,
   // S1
@@ -36,7 +36,7 @@ export const MAHITO_TUNING = {
   curtainCost: 2, curtainProtect: 1,
   // forme / domaine
   isbCost: 5, isbTurns: 3, isbTaken: -0.3, isbHeal: 0.15, isbRegen: 0.08,
-  domCost: 8, domCostQuick: 6, domTouch: 3, domReject: 3, domRejectTurns: 3, domCd: 3,
+  domCost: 8, domCostQuick: 6, domTouch: 5, domReject: 3, domRejectTurns: 3, domTurns: 3, domCd: 5, domIsoDmg: 0.2,
   // passifs
   regen: 0.04, regenStaggered: 0,
   soulGuardAt: 5, soulGuard: -0.15,
@@ -52,7 +52,7 @@ const touchHead = (p: number) => ({ onHead: (c: Ctx) => touch(c, p), headText: `
 
 // ------------------------------------------------------------------ statuts propres à Mahito
 const soulTouchStatus: StatusDef = {
-  id: 'soul_touch', name: 'Soul Touch', kind: 'debuff', usesPotency: true, usesCount: true, maxPotency: T.touchMax, maxCount: 9,
+  id: 'soul_touch', name: 'Soul Touch', kind: 'debuff', usesPotency: true, usesCount: true, maxPotency: T.touchMaxDomain, maxCount: 9,
   desc: `Mahito a touché cette âme : il inflige +${T.touchDmg * 100} % de dégâts par cran, et la Rejection est doublée à ${T.rejectDoubleAt} crans. Dure quelques tours.`,
   onTurnEnd(c, owner) {
     c.removeStatus(owner, 'soul_touch', 0, 1);
@@ -66,6 +66,16 @@ const rejectionStatus: StatusDef = {
     c.damageFixed(owner, s.potency * dbl, null, 'Rejection');
     c.removeStatus(owner, 'rejection', 0, 1);
   },
+};
+
+const perfectionStatus: StatusDef = {
+  id: 'perfection', name: 'Self-Embodiment of Perfection', kind: 'debuff', usesPotency: false, usesCount: true, maxCount: 9,
+  desc: "Prisonnier du Domaine de Mahito : à chaque tour du Domaine, +5 Soul Touch et 3 Rejection (3 Count). Disparaît à la fin du Domaine.",
+  onTurnEnd(c, owner) { c.removeStatus(owner, 'perfection', 0, 1); },
+};
+const blackFlashStatus: StatusDef = {
+  id: 'black_flash', name: 'Black Flash', kind: 'buff', usesPotency: false, usesCount: true, maxCount: 1,
+  desc: "Le prochain coup de Mahito qui touche est un BLACK FLASH : +150 % de dégâts, +2 Âme, puis la Zone (2 tours : +10 % dégâts, +1 Coin Power).",
 };
 
 // ------------------------------------------------------------------ S1 : Idle Transfiguration (toucher)
@@ -113,8 +123,8 @@ const repel: SkillDef = {
 // ------------------------------------------------------------------ Isomères (attaques indépendantes)
 const isoHit: SkillDef = {
   id: 'mah_iso', name: 'Polymorphic Soul Isomer: Charge', slot: 'hidden', sin: 'gloom', kind: 'attack', damageType: 'blunt',
-  basePower: 2, coinPower: 3, target: 'single', coins: [{}, {}], available: () => false, unclashable: true,
-  description: "Un humain transfiguré se jette sur l'adversaire (attaque indépendante).",
+  basePower: 2, coinPower: 3, target: 'single', coins: [{ unbreakable: true }, { unbreakable: true }], available: () => false, unclashable: true,
+  description: "Un humain transfiguré se jette sur l'adversaire (attaque indépendante, pièces Unbreakable). +20 % de dégâts pendant le Domaine.",
 };
 const isoAfter = (c: Ctx): void => {
   const u = c.self; const t = c.target;
@@ -191,30 +201,40 @@ const isbSkill: SkillDef = {
     c.log('Mahito déchire son visage : INSTANT SPIRIT BODY OF DISTORTED KILLING !', 'info', { uid: u.uid });
   },
 };
+const applyDomain = (c: Ctx, u: Unit): void => {
+  for (const e of c.enemiesOf(u)) {
+    if (!e.alive) continue;
+    c.addStatus(e, 'soul_touch', T.domTouch, T.touchTurns, { capPotency: T.touchMaxDomain });
+    c.addStatus(e, 'rejection', T.domReject, T.domRejectTurns, { capPotency: Math.max(T.domReject, e.statuses['rejection']?.potency ?? 0) });
+    c.addStatus(e, 'perfection', 0, 1, { set: true });
+  }
+};
 const domain: SkillDef = {
   id: 'mah_ex2', name: 'Domain Expansion: Self-Embodiment of Perfection', slot: 'ex', sin: 'gloom', kind: 'attack', damageType: 'blunt',
-  basePower: 5, coinPower: 4, target: 'all', allAtOnce: true, unclashable: true, replaces: 'mah_ex',
+  basePower: 0, coinPower: 0, target: 'self', unclashable: true, replaces: 'mah_ex', coins: [],
   cost: { res: 'soul', amount: T.domCost }, costText: `${T.domCost} Âme (${T.domCostQuick} après le 1er usage)`,
-  available: (u) => isb(u) && n(u, 'domCd') <= 0 && (u.res['soul'] ?? 0) >= (n(u, 'domUsed') > 0 ? T.domCostQuick : T.domCost),
-  coins: [{}, {}, {}],
+  available: (u) => isb(u) && n(u, 'domCd') <= 0 && n(u, 'domain') <= 0 && (u.res['soul'] ?? 0) >= (n(u, 'domUsed') > 0 ? T.domCostQuick : T.domCost),
   conditionText: `Pendant l'Instant Spirit Body. ${T.domCost} Âme (${T.domCostQuick} après le 1er usage : la version éclair de 0,2 s). Recharge ${T.domCd} tours.`,
-  description: `Self-Embodiment of Perfection (Jihei Endonka) : un espace noir, des mains géantes en fleur. Il touche l'âme de TOUS les ennemis sans contact (touche sûre, non clashable) : 3 pièces contondantes sur chacun, ${T.domTouch} Soul Touch et ${T.domReject} Rejection (${T.domRejectTurns} tours). Coûte ${T.domCost} Âme, ${T.domCostQuick} ensuite. Recharge ${T.domCd} tours.`,
+  description: `Self-Embodiment of Perfection : un espace noir, des mains géantes en fleur. N'inflige AUCUN dégât et ne peut pas être clashé (touche sûre). Pendant ${T.domTurns} tours : le décor change, chaque ennemi reçoit « Self-Embodiment of Perfection » et, à chaque tour, ${T.domTouch} Soul Touch + ${T.domReject} Rejection (${T.domRejectTurns} Count). Dans le Domaine, TOUTES les pièces de Mahito sont Unbreakable et ses Isomers font +${T.domIsoDmg * 100} % de dégâts. Coûte ${T.domCost} Âme, ${T.domCostQuick} ensuite. Recharge ${T.domCd} tours.`,
   onUse(c) {
     const u = c.self;
-    // coût réduit après le premier usage (version éclair) : on rembourse la différence
     if (n(u, 'domUsed') > 0) c.addRes(u, 'soul', T.domCost - T.domCostQuick);
     u.flags['domUsed'] = n(u, 'domUsed') + 1;
     u.flags['domCd'] = T.domCd + 1;
-    for (const e of c.enemiesOf(u)) {
-      if (!e.alive) continue;
-      c.addStatus(e, 'soul_touch', T.domTouch, T.touchTurns, { capPotency: T.touchMax });
-      c.addStatus(e, 'rejection', T.domReject, T.domRejectTurns);
-    }
+    u.flags['domain'] = T.domTurns;
+    applyDomain(c, u);
     c.log('DOMAIN EXPANSION : SELF-EMBODIMENT OF PERFECTION !', 'info', { uid: u.uid });
   },
 };
 
 // ------------------------------------------------------------------ revert de forme
+function endDomain(c: Ctx, why: string): void {
+  const u = c.self;
+  if (n(u, 'domain') <= 0) return;
+  u.flags['domain'] = 0;
+  for (const e of c.enemiesOf(u)) c.clearStatus(e, 'perfection');
+  c.log(`Le Domaine de Mahito se dissipe (${why}).`, 'info', { uid: u.uid });
+}
 function endIsb(c: Ctx, why: string): void {
   const u = c.self;
   if (!isb(u)) return;
@@ -238,15 +258,16 @@ export const mahito: CharacterDef = {
     { key: 'soul', label: 'Âme', max: T.soulMax, initial: T.soulStart, color: '#8fb6c9', counter: true, desc: `+${T.turnGain} par tour, +${T.handGain} par coup de ses mains, +${T.hurtGain} quand il est blessé, +${T.bfGain} par Black Flash. Paie ses techniques.` },
     { key: 'iso', label: 'Isomer', max: T.isoMax, initial: 0, color: '#c9a3d6', counter: true, bullets: true, desc: 'Humains transfigurés : chacun attaque derrière chaque attaque de Mahito.' },
   ],
-  statuses: [soulTouchStatus, rejectionStatus],
+  statuses: [soulTouchStatus, rejectionStatus, perfectionStatus, blackFlashStatus],
+  unbreakableCoins: (u) => n(u, 'domain') > 0,
   passives: [
     { id: 'hatred', name: "Born of Humanity's Hatred", description: `Fléau spécial né de la haine des hommes : +${T.turnGain} Âme par tour, +${T.hurtGain} quand il est blessé.` },
     { id: 'idle', name: 'Idle Transfiguration (Mui Tenpen)', description: `Ses mains remodèlent l'âme : chaque coup de ses mains donne ${T.handGain} Âme et pose du Soul Touch (+${T.touchDmg * 100} % de dégâts par cran contre cette âme).` },
     { id: 'soulbody', name: 'Soul Is the Body', description: `Les attaques physiques sont presque inutiles : -${Math.abs(T.soulGuard) * 100} % de dégâts subis tant qu'il a ${T.soulGuardAt}+ Âme. Les dégâts fixes (Rejection, Bleed...) l'atteignent normalement.` },
     { id: 'mend', name: 'Soul Mending', description: `Il se soigne en remodelant son âme : +${T.regen * 100} % PV max en fin de tour (${T.isbRegen * 100} % en Instant Spirit Body). Rien en Stagger. Un coup fatal est annulé une fois par combat avec ${T.reviveCost}+ Âme (revient à ${T.reviveHp * 100} % PV).` },
-    { id: 'kokusen', name: 'Black Flash (Kokusen)', description: `Gagner un Clash fait de son coup suivant un Black Flash : +${T.bfDmg * 100} % de dégâts, +${T.bfGain} Âme, puis la Zone (${T.zoneTurns} tours : +${T.zoneDmg * 100} % dégâts, +${T.zoneCoin} Coin Power).` },
+    { id: 'kokusen', name: 'Black Flash (Kokusen)', description: `COMMENT L'OBTENIR (le statut « Black Flash » apparaît sur Mahito) : 1) GAGNER un Clash, ou 2) attaquer un ennemi qui a déjà ${T.touchMax} Soul Touch (1 fois par tour). EFFET : son prochain coup qui touche devient un BLACK FLASH : +${T.bfDmg * 100} % de dégâts et +${T.bfGain} Âme, puis la Zone (${T.zoneTurns} tours : +${T.zoneDmg * 100} % de dégâts, +${T.zoneCoin} Coin Power). Le statut disparaît en fin de tour s'il n'a pas servi.` },
     { id: 'isomer', name: 'Polymorphic Soul Isomer', description: `Ses Isomers attaquent seuls derrière chacune de ses attaques. Ils sont fragiles : un Clash perdu en détruit un, le Stagger les détruit tous.` },
-    { id: 'domain', name: 'Domain: Self-Embodiment of Perfection', description: `Débloqué par l'Instant Spirit Body. Touche l'âme de tous les ennemis sans contact. Après un 1er usage, la version éclair (0,2 s) coûte ${T.domCostQuick} Âme au lieu de ${T.domCost}.` },
+    { id: 'domain', name: 'Domain: Self-Embodiment of Perfection', description: `Débloqué par l'Instant Spirit Body. Aucun dégât, non clashable. Pendant ${T.domTurns} tours : décor du Domaine, ${T.domTouch} Soul Touch + ${T.domReject} Rejection sur tous les ennemis à chaque tour, pièces de Mahito Unbreakable, Isomers +${T.domIsoDmg * 100} % de dégâts. Après un 1er usage, la version éclair coûte ${T.domCostQuick} Âme au lieu de ${T.domCost}.` },
   ],
   notes: [
     "Il ne se soigne pas par magie : sa « régénération » est une transfiguration de sa propre âme. Les dégâts d'âme (fixes) comptent donc plus que les coups physiques.",
@@ -263,22 +284,34 @@ export const mahito: CharacterDef = {
       }
       if (n(u, 'zone') > 0) u.flags['zone'] = n(u, 'zone') - 1;
       if (n(u, 'domCd') > 0) u.flags['domCd'] = n(u, 'domCd') - 1;
+      if (n(u, 'domain') > 0) {
+        u.flags['domain'] = n(u, 'domain') - 1;
+        if (n(u, 'domain') > 0) applyDomain(c, u); else endDomain(c, 'fin du Domaine');
+      }
+      u.flags['bfTouch'] = 0;
     },
     onTurnEnd(c) {
       const u = c.self;
       u.flags['bf'] = 0;
+      c.clearStatus(u, 'black_flash');
       if (!u.alive || u.staggered) return;
       const pct = isb(u) ? T.isbRegen : T.regen;
       if (u.hp < u.maxHp) c.heal(u, Math.round(u.maxHp * pct));
     },
     onSkillUsed(c, sk) {
-      void sk;
-      // le Domaine remplace l'EX tant qu'on est en forme : rien d'autre à faire ici
+      // Black Flash, 2e condition : frapper une âme déjà pleinement touchée (3 Soul Touch), une fois par tour.
+      const t = c.target; const u = c.self;
+      if (sk.def.slot !== 'hidden' && sk.def.kind === 'attack' && sk.def.target !== 'self' && t && touched(t) >= T.touchMax && !n(u, 'bfTouch') && n(u, 'bf') <= 0) {
+        u.flags['bfTouch'] = 1; u.flags['bf'] = 1;
+        c.addStatus(u, 'black_flash', 1, 0, { set: true });
+        c.log("L'âme est parfaitement touchée : BLACK FLASH imminent !", 'info', { uid: u.uid });
+      }
     },
     onClashResult(c, sk, won) {
       const u = c.self;
       if (won) {
         u.flags['bf'] = 1;
+        c.addStatus(u, 'black_flash', 1, 0, { set: true });
         c.log('Les étincelles noires crépitent... BLACK FLASH imminent !', 'info', { uid: u.uid });
       } else if ((u.res['iso'] ?? 0) > 0 && sk.def.id !== 'mah_iso') {
         c.addRes(u, 'iso', -1);
@@ -290,6 +323,7 @@ export const mahito: CharacterDef = {
       if (sk.def.slot !== 'hidden' && sk.def.id !== 'mah_def' && !sk.def.cost) c.addRes(u, 'soul', T.handGain);
       if (n(u, 'bf') > 0) {
         u.flags['bf'] = 0;
+        c.clearStatus(u, 'black_flash');
         u.flags['zone'] = T.zoneTurns + 1;
         c.addRes(u, 'soul', T.bfGain);
         c.log(`BLACK FLASH ! (${c.def(victim).name})`, 'info', { uid: u.uid });
@@ -299,10 +333,11 @@ export const mahito: CharacterDef = {
     onStagger(c) {
       c.self.res['iso'] = 0;
       endIsb(c, 'Stagger');
+      endDomain(c, 'Stagger');
     },
-    damageDealtMod(c, victim) {
+    damageDealtMod(c, victim, sk) {
       const u = c.self;
-      return (n(u, 'bf') > 0 ? T.bfDmg : 0) + (n(u, 'zone') > 0 ? T.zoneDmg : 0) + touched(victim) * T.touchDmg;
+      return (sk?.def.id === 'mah_iso' && n(u, 'domain') > 0 ? T.domIsoDmg : 0) + (n(u, 'bf') > 0 ? T.bfDmg : 0) + (n(u, 'zone') > 0 ? T.zoneDmg : 0) + touched(victim) * T.touchDmg;
     },
     coinPowerMod(c) { return n(c.self, 'zone') > 0 ? T.zoneCoin : 0; },
     damageTakenMod(c) {

@@ -257,7 +257,7 @@ export function buildRuntime(s: BattleState, u: Unit, def: SkillDef, target: Uni
     def, owner: u.uid, base: def.basePower, finalPower: 0, clashPower: 0, attackPower: 0, dmgBonus: 0,
     offenseLevelBonus: 0, cancelled: false, hitsAll: def.target === 'all', temp: {}, free,
     coins: def.coins.map((cd, i) => ({
-      index: i, def: cd, power: cd.power ?? def.coinPower, unbreakable: !!cd.unbreakable, dmgBonus: cd.dmgBonus ?? 0,
+      index: i, def: cd, power: cd.power ?? def.coinPower, unbreakable: !!cd.unbreakable || !!defOf(u).unbreakableCoins?.(u), dmgBonus: cd.dmgBonus ?? 0,
     })),
   };
   if (def.cost && !free) {

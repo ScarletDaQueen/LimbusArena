@@ -203,6 +203,8 @@ export interface CharacterHooks {
 }
 
 export interface CharacterDef {
+  /** Si vrai, toutes les pièces de ses compétences sont Unbreakable (ex. Domaine). */
+  unbreakableCoins?: (u: Unit) => boolean;
   id: string;
   name: string;
   title: string;

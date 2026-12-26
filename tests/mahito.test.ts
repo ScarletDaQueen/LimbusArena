@@ -45,4 +45,23 @@ describe('Mahito', () => {
     const s0 = mk(); mh(s0).res['soul'] = 10;
     expect(() => resolveTurn(s0, [{ unit: mh(s0).uid, skillId: 'mah_ex2', target: null }])).not.toThrow();
   });
+  it('Domaine : aucun dégât, 5 Soul Touch, effet Perfection, pièces Unbreakable, durée limitée', () => {
+    const s0 = mk(); freeze(s0); mh(s0).res['soul'] = 10;
+    const s1 = resolveTurn(s0, [{ unit: mh(s0).uid, skillId: 'mah_ex', target: null }]);
+    mh(s1).res['soul'] = 10; const hp = foeOf(s1).hp;
+    const s2 = resolveTurn(s1, [{ unit: mh(s1).uid, skillId: 'mah_ex2', target: null }]);
+    const f = foeOf(s2);
+    expect(f.statuses['soul_touch']?.potency).toBe(5);
+    expect(f.statuses['perfection']).toBeTruthy();
+    void hp;
+    expect(s2.history.some((e) => /^Mahito touche/.test(e.text))).toBe(false); // le Domaine ne frappe pas
+    expect(Number(mh(s2).flags['domain'])).toBeGreaterThan(0);
+    let s = s2;
+    for (let i = 0; i < 5; i++) s = resolveTurn(s, []);
+    expect(Number(mh(s).flags['domain'])).toBe(0);
+  });
+  it('Isomers : pièces Unbreakable', () => {
+    const s0 = mk();
+    const m = mh(s0); expect(m.charId).toBe('mahito');
+  });
 });

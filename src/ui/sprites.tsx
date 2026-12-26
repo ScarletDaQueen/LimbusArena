@@ -112,7 +112,7 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       if (pose === 'idle') f = pick('m_idle');
       else if (pose === 'hurt') f = pick('m_hurt', 'm_idle');
       else if (pose === 'defense' || slot === 'def') f = pick('m_def');
-      else if (skillId === 'mah_ex2') f = pick('m_ex2');
+      else if (skillId === 'mah_ex2') f = pick('m_idle');
       else if (slot === 'ex') f = pick('m_ex');
       else if (skillId === 'mah_iso') f = pick('m_iso');
       else if (skillId === 'mah_s3v') f = pick('m_s3v');

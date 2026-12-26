@@ -494,7 +494,8 @@ export function BattleScreen({ h }: { h: Handle }) {
   const { core, me } = h;
   const battle = core.battle!;
   const stageSetting = useSettings().stage;
-  const stageUrl = stageFor(stageSetting, core.seed);
+  const inDomain = battle.units.some((x) => x.alive && Number(x.flags['domain'] ?? 0) > 0);
+  const stageUrl = inDomain ? asset('stages/mahito_domain.webp') : stageFor(stageSetting, core.seed);
   const grade = useStageGrade(stageUrl);
   const [selected, setSelected] = useState<string | null>(null);
   const [plan, setPlan] = useState<Record<string, { skillId: string; target: string | null }>>({});
