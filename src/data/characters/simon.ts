@@ -9,7 +9,8 @@ import type { CharacterDef, Ctx, SkillDef, Unit } from '../../engine/types';
 export const SIMON_TUNING = {
   spiralMax: 999999, spiralStart: 20,
   turnGain: 25, hitGain: 6, hurtGain: 8, clashGain: 10, accel: 300, // gain x (1 + Spiral / accel)
-  spiralDmg: 0.0005,                // +0,05 % de dégâts par Spiral (100 = +5 %, 1000 = +50 %)
+  spiralDmg: 0.0005,   // les Clash de Simon sont plafonnés (clashCap)
+                 // +0,05 % de dégâts par Spiral (100 = +5 %, 1000 = +50 %)
   humanDmg: -0.1,                   // forme humaine : il frappe mal
   glEnter: 100, glUpkeep: 50, glTaken: -0.25,
   detTurn: 1, detClash: 1, detDmg: 0.015, detCoinEvery: 10, detDrAt: 0.003, detDrCap: 0.4,
@@ -98,12 +99,12 @@ const glS3: SkillDef = {
 };
 const glEx: SkillDef = {
   id: 'sim_gex', name: 'Giga Drill Breaker', slot: 'ex', sin: 'wrath', kind: 'attack', damageType: 'pierce',
-  basePower: 8, coinPower: 6, target: 'single',
+  basePower: 3, coinPower: 1, target: 'single',
   cost: { res: 'spiral', amount: T.exCost }, costText: `${T.exCost} Spiral`,
   available: (u) => gl(u) && !tt(u) && sp(u) >= T.exCost,
-  coins: [{}, {}, {}, {}, {}, {}, {}, {}],
+  coins: [{}, {}, {}, {}],
   conditionText: `Sous Gurren Lagann. ${T.exCost} Spiral.`,
-  description: `Gurren Lagann tout entier devient une foreuse géante : 8 pièces perforantes. Coûte ${T.exCost} Spiral.`,
+  description: `Gurren Lagann tout entier devient une foreuse géante : 4 pièces perforantes (volontairement faibles). Coûte ${T.exCost} Spiral.`,
 };
 const ttForm: SkillDef = {
   id: 'sim_tt', name: 'Tengen Toppa Gurren Lagann !', slot: 'def', sin: 'pride', kind: 'evade', damageType: 'pierce',
@@ -191,6 +192,7 @@ export const simon: CharacterDef = {
   id: 'simon', name: 'Simon', title: 'The Digger', franchise: 'Tengen Toppa Gurren Lagann', color: '#3b4f9a',
   source: 'Tengen Toppa Gurren Lagann (adaptation)', official: false,
   description: "Le Foreur au pendentif-foreuse. Faible tout seul, mais sa Spiral Power monte sans limite et de plus en plus vite. Avec 100 Spiral, il fusionne avec Gurren Lagann et sa Détermination le rend invincible.",
+  clashCap: 20,
   hp: 220, speed: [3, 6], defense: 50, offense: 55, staggerThresholds: [50],
   res: { slash: 1, pierce: 0.9, blunt: 1 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 0.85, envy: 1 },

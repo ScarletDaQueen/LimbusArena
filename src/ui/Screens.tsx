@@ -190,7 +190,7 @@ export function DispenseScreen({ onBack }: { onBack: () => void }) {
   const [msg, setMsg] = useState('');
   const refresh = useCallback(() => { void loadInventory().then(setOwned).catch(() => undefined); }, []);
   useEffect(() => { if (p) refresh(); }, [p?.id, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
-  const shop = cat.filter((i) => !i.gacha && !owned.includes(i.id));
+  const shop = cat.filter((i) => (!i.gacha || i.kind === 'skin') && !owned.includes(i.id)).sort((a, b) => (a.kind === 'skin' ? 0 : 1) - (b.kind === 'skin' ? 0 : 1) || b.rarity - a.rarity || a.price - b.price);
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 2000); };
   return (
     <Screen title="Dispense" sub={p ? `${enk} Enkephalin` : undefined} onBack={onBack}>
@@ -202,7 +202,7 @@ export function DispenseScreen({ onBack }: { onBack: () => void }) {
           {shop.map((i) => (
             <div key={i.id} className="shop-item">
               <ItemArt it={i} />
-              <b>{i.name}</b><span className="muted small">{i.kind === 'skin' ? `Skin · ${ALL_CHARACTERS.find((c) => c.id === i.char_id)?.name ?? ''}` : i.kind === 'deco' ? 'Bannière de profil' : 'Image de profil'}</span>
+              <b>{i.name}</b><span className="muted small">{i.kind === 'skin' ? `Skin ${'★'.repeat(i.rarity)} · ${ALL_CHARACTERS.find((c) => c.id === i.char_id)?.name ?? ''}` : i.kind === 'deco' ? 'Bannière de profil' : 'Image de profil'}</span>
               <button className="lb-btn small" disabled={!p || enk < i.price} onClick={() => void buyItem(i.id).then((m) => { flash(m); refresh(); })}>{i.price} ✦</button>
             </div>
           ))}
