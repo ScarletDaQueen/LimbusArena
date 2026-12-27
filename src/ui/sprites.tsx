@@ -197,7 +197,7 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       f = pick(pose === 'idle' ? 'idle' : pose);
       if (!f) f = pick('idle');
   }
-  return f ? asset(`sprites/${charId}/${f.includes('.') ? f : f + '.png'}`) : null;
+  return f ? asset(`sprites/${charId}/${f.includes('.') ? f : f + '.png'}`) + (charId === 'natsu' ? '?v=2' : '') : null;
 }
 
 /** Portrait : sprite si disponible, sinon initiale colorée. */
