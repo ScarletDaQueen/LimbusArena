@@ -17,7 +17,7 @@ export const SIMON_TUNING = {
   s3Cost: 30, glS3Cost: 60, exCost: 100, ex2Cost: 200, ex2Det: 10,
   kaminaSpiral: 60, kaminaDet: 3,
   // Tengen Toppa (2e transformation) et Simon the Digger
-  ttEnter: 500, ttUpkeep: 25, ttTaken: -0.35, ttDmg: 0.25, ttS3Cost: 60, ttExCost: 200, digAt: 1000, coreCost: 500,
+  ttEnter: 500, ttUpkeep: 25, ttTaken: -0.35, ttDmg: 0.25, ttS3Cost: 60, ttExCost: 200, ttExSpiral: 100, ttExDet: 2, digAt: 1000, coreCost: 500,
 };
 const T = SIMON_TUNING;
 const n = (u: Unit, k: string): number => Number(u.flags[k] ?? 0);
@@ -101,10 +101,11 @@ const glEx: SkillDef = {
   id: 'sim_gex', name: 'Giga Drill Breaker', slot: 'ex', sin: 'wrath', kind: 'attack', damageType: 'pierce',
   basePower: 3, coinPower: 1, target: 'single',
   cost: { res: 'spiral', amount: T.exCost }, costText: `${T.exCost} Spiral`,
-  available: (u) => gl(u) && !tt(u) && sp(u) >= T.exCost,
+  available: (u) => gl(u) && !tt(u) && sp(u) >= T.exCost && !n(u, 'gdbUsed'),
+  onUse(c) { c.self.flags['gdbUsed'] = 1; },
   coins: [{}, {}, {}, {}],
-  conditionText: `Sous Gurren Lagann. ${T.exCost} Spiral.`,
-  description: `Gurren Lagann tout entier devient une foreuse géante : 4 pièces perforantes (volontairement faibles). Coûte ${T.exCost} Spiral.`,
+  conditionText: `Sous Gurren Lagann. ${T.exCost} Spiral. UNE SEULE FOIS par combat.`,
+  description: `Gurren Lagann tout entier devient une foreuse géante : 4 pièces perforantes (volontairement faibles). Utilisable UNE SEULE FOIS par combat. Coûte ${T.exCost} Spiral.`,
 };
 const ttForm: SkillDef = {
   id: 'sim_tt', name: 'Tengen Toppa Gurren Lagann !', slot: 'def', sin: 'pride', kind: 'evade', damageType: 'pierce',
@@ -142,12 +143,18 @@ const ttS3: SkillDef = {
 };
 const ttEx: SkillDef = {
   id: 'sim_tex', name: 'Tengen Toppa: Galaxy Drill', slot: 'ex', sin: 'pride', kind: 'attack', damageType: 'pierce',
-  basePower: 9, coinPower: 6, target: 'all', allAtOnce: true, replaces: 'sim_gex',
+  basePower: 6, coinPower: 4, target: 'all', allAtOnce: true, replaces: 'sim_gex',
   cost: { res: 'spiral', amount: T.ttExCost }, costText: `${T.ttExCost} Spiral`,
   available: (u) => tt(u) && sp(u) >= T.ttExCost,
   coins: [{}, {}, {}, {}, {}],
   conditionText: `Remplace Giga Drill Breaker sous Tengen Toppa (${T.ttExCost} Spiral).`,
-  description: `La galaxie devient une foreuse : 5 pièces perforantes sur TOUS les ennemis. Coûte ${T.ttExCost} Spiral.`,
+  description: `La galaxie devient une foreuse : 5 pièces perforantes sur TOUS les ennemis. Coûte ${T.ttExCost} Spiral, et après l'attaque Simon retombe à ${T.ttExSpiral} Spiral et ${T.ttExDet} Détermination.`,
+  afterAttack(c) {
+    const u = c.self;
+    c.addRes(u, 'spiral', T.ttExSpiral - sp(u));
+    c.addRes(u, 'det', T.ttExDet - det(u));
+    c.log(`L'effort est colossal : Simon retombe à ${T.ttExSpiral} Spiral et ${T.ttExDet} Détermination.`, 'info', { uid: u.uid });
+  },
 };
 // ---- Simon the Digger (au-delà de 1000 Spiral sous Tengen Toppa)
 const core: SkillDef = {

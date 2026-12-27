@@ -1,6 +1,7 @@
 import '../src/data';
 import { describe, expect, it } from 'vitest';
 import { createBattle, resolveTurn } from '../src/engine';
+import { getChar } from '../src/engine/registry';
 
 const mk = (seed = 3) => createBattle([['simon', 'sonic'], ['rodion', 'goku']], seed);
 const sm = (s: ReturnType<typeof mk>) => s.units.find((u) => u.charId === 'simon')!;
@@ -52,5 +53,17 @@ describe('Simon', () => {
     s = resolveTurn(s, [{ unit: sm(s).uid, skillId: 'sim_hold', target: null }]);
     expect(Number(sm(s).flags['tt'])).toBe(1);
     expect(Number(sm(s).flags['digger'] ?? 0)).toBe(0);
+  });
+  it('Giga Drill Breaker : une seule fois ; Galaxy Drill : retombe à 100 Spiral / 2 Détermination', () => {
+    let s = mk(); freeze(s); sm(s).res['spiral'] = 900; sm(s).flags['gl'] = 1;
+    s = resolveTurn(s, [{ unit: sm(s).uid, skillId: 'sim_gex', target: foe(s).uid }]);
+    expect(Number(sm(s).flags['gdbUsed'])).toBe(1);
+    sm(s).res['spiral'] = 900;
+    const gex = getChar('simon').skills.find((k) => k.id === 'sim_gex')!;
+    expect(gex.available!(sm(s), s)).toBe(false);
+    let s3 = mk(); freeze(s3); sm(s3).res['spiral'] = 900; sm(s3).res['det'] = 30; sm(s3).flags['gl'] = 1; sm(s3).flags['tt'] = 1;
+    s3 = resolveTurn(s3, [{ unit: sm(s3).uid, skillId: 'sim_tex', target: null }]);
+    expect(sm(s3).res['spiral']).toBeLessThan(200);
+    expect(sm(s3).res['det']).toBeLessThanOrEqual(3);
   });
 });
