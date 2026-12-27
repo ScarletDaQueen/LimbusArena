@@ -3,7 +3,7 @@ import type { CharacterDef, CoinDef, Ctx, SkillDef, Unit } from '../../engine/ty
 // =====================================================================
 //  ERZA SCARLET « Titania, la Reine des Fées » — Fairy Tail.
 //  Mage de Requip : 8 ARMURES, chacune bâtie sur un archétype Limbus. On change d'armure avec une défense
-//  « Requip : <armure> » ; l'armure REMPLACE ses S2 / S3 (et sa S1 pour la Lightning Empress).
+//  « Requip : <armure> » ; l'armure REMPLACE ses S2 / S3 (et sa S1 pour la Giant Armor).
 //  Sa Magie monte chaque tour : elle paie les S3 et l'ultime « Requip : Finale ».
 // =====================================================================
 export const ERZA_TUNING = {
@@ -11,7 +11,7 @@ export const ERZA_TUNING = {
   // dégâts / dégâts subis selon l'armure
   flameDmg: 0.10, purgDmg: 0.15, purgTaken: 0.10, bwDmg: 0.08, bwHaste: 2, pgDmg: 0.12, wheelDmg: 0.10, adTaken: -0.25, adDmg: -0.10, lightDmg: 0.12, hwDmgPerPoise: 0.02, hwDmgCap: 0.6, hwTurnPoise: 3, hwTurnCount: 2,
   adShield: 18, knightPoise: 1,
-  // Lightning Empress : la Charge monte seule et améliore S1 / S2 / S3
+  // Giant Armor : la Charge monte seule et améliore S1 / S2 / S3
   chargeMax: 30, chargeTurn: 3, chargeHit: 1, chargeS1: 3, chargeS2: 6, chargeS3: 10,
   exSacrifice: 0.12, exFragile: 2,
 };
@@ -19,7 +19,7 @@ const T = ERZA_TUNING;
 
 /** index d'armure */
 export const ARMORS = ['knight', 'flame', 'purgatory', 'wheel', 'adamantine', 'seraph', 'lightning', 'sea', 'wheel2', 'blackwing', 'purgatory'] as const;
-const ARMOR_NAME = ['Armure de Chevalier', 'Flame Empress', 'Hellfire Armor', 'Sunblade Armor', 'Adamantine', 'Seraph Armor', 'Lightning Empress', 'Sea Empress', "Heaven's Wheel", 'Black Wing Armor', 'Purgatory Armor'];
+const ARMOR_NAME = ['Armure de Chevalier', 'Clothe Armor', 'Flame Empress', 'Fantasia Parade Armor', 'Adamantine', 'Farewell Fairy Tail Armor', 'Giant Armor', 'Sea Empress', "Heaven's Wheel", 'Black Wing Armor', 'Purgatory Armor'];
 const ARMOR_KEY = ['Bleed · Poise · Protection', 'Bleed + Burn (Bleed dominant)', 'Burn + Tremor Scorch', 'Rupture', 'Tremor + Tremor Burst', 'Bind + Paralyze', 'Charge (S1 / S2 / S3 améliorées)', 'Sinking · Sinking Deluge', 'Poise EXTRÊMEMENT positif', 'Haste · Slash Damage Up · Slash Fragility', 'Tremor · Tremor Burst · Blunt Fragility'];
 
 const n = (u: Unit, k: string): number => Number(u.flags[k] ?? 0);
@@ -43,7 +43,7 @@ const s1: SkillDef = {
   basePower: 3, coinPower: 3, target: 'single',
   coins: [{}, { headText: 'Magie +4', onHead: (c) => gain(c, 4) }],
   afterAttack(c) { gain(c, 4); },
-  description: "Deux coups d'épée précis. Head sur la 2e pièce : +4 Magie. Utilisable avec toutes les armures (sauf Lightning Empress chargée).",
+  description: "Deux coups d'épée précis. Head sur la 2e pièce : +4 Magie. Utilisable avec toutes les armures (sauf Giant Armor chargée).",
 };
 
 // ------------------------------------------------------------------ S2 / S3 par armure
@@ -52,26 +52,26 @@ const S2: SkillDef[] = [
     coins: [{}, {}, hit((c) => inf(c, 'bleed', 2, 2), 'Bleed 2/2')],
     afterAttack(c) { c.addStatus(c.self, 'poise', 2, 1); },
     conditionText: ARMOR_NAME[0] + '.', description: 'Chevalier. Trois lames invoquées. Le 3e coup inflige Bleed 2/2. Elle gagne Poise 2/1.' },
-  { id: 'ere_fl2', name: 'Flame Empress : Flame Blade', slot: 's2', sin: 'wrath', kind: 'attack', damageType: 'slash', basePower: 3, coinPower: 4, target: 'single', replaces: 'ere_s2', available: inArmor(1),
+  { id: 'ere_fl2', name: 'Clothe : Flame Blade', slot: 's2', sin: 'wrath', kind: 'attack', damageType: 'slash', basePower: 3, coinPower: 4, target: 'single', replaces: 'ere_s2', available: inArmor(1),
     coins: [hit((c) => inf(c, 'bleed', 3, 2), 'Bleed 3/2'), hit((c) => inf(c, 'bleed', 3, 2), 'Bleed 3/2'), hit((c) => inf(c, 'burn', 2, 2), 'Burn 2/2')],
     conditionText: ARMOR_NAME[1] + '.', description: 'Trois coups de lame de feu : les deux premiers infligent Bleed 3/2, le 3e Burn 2/2.' },
-  { id: 'ere_hf2', name: 'Hellfire : Cleave', slot: 's2', sin: 'wrath', kind: 'attack', damageType: 'blunt', basePower: 3, coinPower: 4, target: 'single', replaces: 'ere_s2', available: inArmor(2),
+  { id: 'ere_hf2', name: 'Flame Empress : Cleave', slot: 's2', sin: 'wrath', kind: 'attack', damageType: 'blunt', basePower: 3, coinPower: 4, target: 'single', replaces: 'ere_s2', available: inArmor(2),
     coins: [hit((c) => inf(c, 'burn', 3, 2), 'Burn 3/2'), hit((c) => inf(c, 'tremor', 3, 2), 'Tremor 3/2')],
     conditionText: ARMOR_NAME[2] + '.', description: 'Deux coups lourds : Burn 3/2 puis Tremor 3/2.' },
-  { id: 'ere_wh2', name: 'Sunblade : Wing Slash', slot: 's2', sin: 'pride', kind: 'attack', damageType: 'slash', basePower: 2, coinPower: 2, target: 'single', allAtOnce: true, replaces: 'ere_s2', available: inArmor(3),
+  { id: 'ere_wh2', name: 'Fantasia Parade : Wing Slash', slot: 's2', sin: 'pride', kind: 'attack', damageType: 'slash', basePower: 2, coinPower: 2, target: 'single', allAtOnce: true, replaces: 'ere_s2', available: inArmor(3),
     coins: [0, 1, 2, 3, 4].map(() => ({ onHead: (c: Ctx) => inf(c, 'rupture', 1, 1), headText: 'Rupture 1/1' })),
     conditionText: ARMOR_NAME[3] + '.', description: "Les ailes dorées taillent l'ennemi : 5 petites pièces lancées d'un coup. Chaque Head inflige Rupture 1/1." },
   { id: 'ere_ad2', name: 'Adamantine : Shield Bash', slot: 's2', sin: 'sloth', kind: 'attack', damageType: 'blunt', basePower: 3, coinPower: 4, target: 'single', replaces: 'ere_s2', available: inArmor(4),
     coins: [hit((c) => inf(c, 'tremor', 2, 2), 'Tremor 2/2'), hit((c) => inf(c, 'tremor', 2, 2), 'Tremor 2/2')],
     afterAttack(c) { c.addStatus(c.self, 'shield', T.adShield, 0); },
     conditionText: ARMOR_NAME[4] + '.', description: `Coup de bouclier : 2 pièces, chacune inflige Tremor 2/2. Elle gagne ${T.adShield} de Shield.` },
-  { id: 'ere_se2', name: 'Seraph : Holy Thrust', slot: 's2', sin: 'pride', kind: 'attack', damageType: 'pierce', basePower: 3, coinPower: 4, target: 'single', replaces: 'ere_s2', available: inArmor(5),
+  { id: 'ere_se2', name: 'Farewell : Holy Thrust', slot: 's2', sin: 'pride', kind: 'attack', damageType: 'pierce', basePower: 3, coinPower: 4, target: 'single', replaces: 'ere_s2', available: inArmor(5),
     coins: [{ onHead: (c) => inf(c, 'bind', 2, 0, true), headText: 'Bind 2 (prochain tour)' }, { onHead: (c) => inf(c, 'paralyze', 1, 0, true), headText: 'Paralyze 1 (prochain tour)' }],
     conditionText: ARMOR_NAME[5] + '.', description: 'Estoc de lance : le Head de la 1re pièce inflige Bind 2, celui de la 2e Paralyze 1 (au prochain tour).' },
-  { id: 'ere_li2', name: 'Lightning Empress : Thunder Blade', slot: 's2', sin: 'envy', kind: 'attack', damageType: 'slash', basePower: 3, coinPower: 4, target: 'single', replaces: 'ere_s2', available: (u) => armor(u) === 6 && chg(u) < T.chargeS2,
+  { id: 'ere_li2', name: 'Giant Armor : Thunder Blade', slot: 's2', sin: 'envy', kind: 'attack', damageType: 'slash', basePower: 3, coinPower: 4, target: 'single', replaces: 'ere_s2', available: (u) => armor(u) === 6 && chg(u) < T.chargeS2,
     coins: [{}, {}, {}], afterAttack(c) { c.addRes(c.self, 'charge', 3); },
     conditionText: `${ARMOR_NAME[6]}, Charge < ${T.chargeS2}.`, description: `3 coups de foudre. Elle gagne +3 Charge. Avec ${T.chargeS2} Charge, devient « Thunder Blade ↑ ».` },
-  { id: 'ere_li2u', name: 'Lightning Empress : Thunder Blade ↑', slot: 's2', sin: 'envy', kind: 'attack', damageType: 'slash', basePower: 4, coinPower: 5, target: 'single', replaces: 'ere_s2', cost: { res: 'charge', amount: T.chargeS2 }, costText: `${T.chargeS2} Charge`, available: (u) => armor(u) === 6 && chg(u) >= T.chargeS2,
+  { id: 'ere_li2u', name: 'Giant Armor : Thunder Blade ↑', slot: 's2', sin: 'envy', kind: 'attack', damageType: 'slash', basePower: 4, coinPower: 5, target: 'single', replaces: 'ere_s2', cost: { res: 'charge', amount: T.chargeS2 }, costText: `${T.chargeS2} Charge`, available: (u) => armor(u) === 6 && chg(u) >= T.chargeS2,
     coins: [{}, {}, {}, {}, {}], allAtOnce: true,
     conditionText: `${ARMOR_NAME[6]}, ${T.chargeS2} Charge.`, description: `Version chargée : 5 coups de foudre d'un coup. Consomme ${T.chargeS2} Charge.` },
   { id: 'ere_sea2', name: 'Sea Empress : Tide Strike', slot: 's2', sin: 'gloom', kind: 'attack', damageType: 'pierce', basePower: 3, coinPower: 3, target: 'single', replaces: 'ere_s2', available: inArmor(7),
@@ -84,26 +84,26 @@ const S3: SkillDef[] = [
     coins: [{}, {}, {}, hit((c) => inf(c, 'bleed', 3, 2), 'Bleed 3/2')],
     afterAttack(c) { c.addStatus(c.self, 'protection', 2, 0, { next: true }); c.addStatus(c.self, 'poise', 2, 1); },
     conditionText: `${ARMOR_NAME[0]}. ${T.s3Cost} Magie.`, description: `4 pièces tranchantes, la dernière inflige Bleed 3/2. Elle gagne Protection 2 (prochain tour) et Poise 2/1. Coûte ${T.s3Cost} Magie.` },
-  { id: 'ere_fl3', name: 'Flame Empress : Crimson Slash', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'slash', basePower: 5, coinPower: 6, target: 'single', replaces: 'ere_s3', ...S3COST, available: withMagic(1),
+  { id: 'ere_fl3', name: 'Clothe : Crimson Slash', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'slash', basePower: 5, coinPower: 6, target: 'single', replaces: 'ere_s3', ...S3COST, available: withMagic(1),
     coins: [hit((c) => inf(c, 'bleed', 4, 3), 'Bleed 4/3'), hit((c) => inf(c, 'burn', 3, 2), 'Burn 3/2'), hit((c) => inf(c, 'bleed', 4, 3), 'Bleed 4/3')],
     conditionText: `${ARMOR_NAME[1]}. ${T.s3Cost} Magie.`, description: `3 pièces lourdes : Bleed 4/3, Burn 3/2, Bleed 4/3. Coûte ${T.s3Cost} Magie.` },
-  { id: 'ere_hf3', name: 'Hellfire : Scorching Blade', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'blunt', basePower: 5, coinPower: 6, target: 'single', replaces: 'ere_s3', ...S3COST, available: withMagic(2),
+  { id: 'ere_hf3', name: 'Flame Empress : Scorching Blade', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'blunt', basePower: 5, coinPower: 6, target: 'single', replaces: 'ere_s3', ...S3COST, available: withMagic(2),
     coins: [hit((c) => inf(c, 'burn', 4, 2), 'Burn 4/2'), hit((c) => inf(c, 'tremor', 4, 2), 'Tremor 4/2'), hit((c) => { scorch(c); burst(c); }, 'Tremor Burst - Scorch')],
     conditionText: `${ARMOR_NAME[2]}. ${T.s3Cost} Magie.`, description: `3 pièces : Burn 4/2, Tremor 4/2, puis TREMOR BURST — SCORCH (convertit le Burn de la cible en dégâts fixes). Coûte ${T.s3Cost} Magie.` },
-  { id: 'ere_wh3', name: 'Sunblade : Judgement Rain', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'slash', basePower: 3, coinPower: 3, target: 'all', allAtOnce: true, replaces: 'ere_s3', ...S3COST, available: withMagic(3),
+  { id: 'ere_wh3', name: 'Fantasia Parade : Judgement Rain', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'slash', basePower: 3, coinPower: 3, target: 'all', allAtOnce: true, replaces: 'ere_s3', ...S3COST, available: withMagic(3),
     coins: [0, 1, 2, 3].map(() => hit((c: Ctx) => inf(c, 'rupture', 2, 1), 'Rupture 2/1')),
     conditionText: `${ARMOR_NAME[3]}. ${T.s3Cost} Magie.`, description: `Une pluie de lames dorées frappe TOUS les ennemis : 4 pièces chacun, chaque coup inflige Rupture 2/1. Coûte ${T.s3Cost} Magie.` },
   { id: 'ere_ad3', name: 'Adamantine : Bulwark Quake', slot: 's3', sin: 'sloth', kind: 'attack', damageType: 'blunt', basePower: 4, coinPower: 5, target: 'single', replaces: 'ere_s3', ...S3COST, available: withMagic(4),
     coins: [hit((c) => inf(c, 'tremor', 3, 2), 'Tremor 3/2'), hit((c) => inf(c, 'tremor', 3, 2), 'Tremor 3/2'), hit((c) => { inf(c, 'tremor', 3, 2); burst(c); }, 'Tremor 3/2 + Burst')],
     afterAttack(c) { c.addStatus(c.self, 'shield', T.adShield * 2, 0); },
     conditionText: `${ARMOR_NAME[4]}. ${T.s3Cost} Magie.`, description: `3 pièces contondantes, chacune inflige Tremor 3/2 ; la dernière déclenche TREMOR BURST. Elle gagne ${T.adShield * 2} de Shield. Coûte ${T.s3Cost} Magie.` },
-  { id: 'ere_se3', name: 'Seraph : Radiant Lance', slot: 's3', sin: 'pride', kind: 'attack', damageType: 'pierce', basePower: 4, coinPower: 5, target: 'single', replaces: 'ere_s3', ...S3COST, available: withMagic(5),
+  { id: 'ere_se3', name: 'Farewell : Radiant Lance', slot: 's3', sin: 'pride', kind: 'attack', damageType: 'pierce', basePower: 4, coinPower: 5, target: 'single', replaces: 'ere_s3', ...S3COST, available: withMagic(5),
     coins: [{ onHead: (c) => inf(c, 'bind', 3, 0, true), headText: 'Bind 3' }, { onHead: (c) => inf(c, 'bind', 3, 0, true), headText: 'Bind 3' }, { onHead: (c) => inf(c, 'paralyze', 2, 0, true), headText: 'Paralyze 2' }],
     conditionText: `${ARMOR_NAME[5]}. ${T.s3Cost} Magie.`, description: `3 pièces de lance : les Head des 2 premières infligent Bind 3, celui de la 3e Paralyze 2 (prochain tour). Coûte ${T.s3Cost} Magie.` },
-  { id: 'ere_li3', name: 'Lightning Empress : Lightning Lance', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'pierce', basePower: 4, coinPower: 5, target: 'single', replaces: 'ere_s3', ...S3COST, available: (u) => withMagic(6)(u) && chg(u) < T.chargeS3,
+  { id: 'ere_li3', name: 'Giant Armor : Lightning Lance', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'pierce', basePower: 4, coinPower: 5, target: 'single', replaces: 'ere_s3', ...S3COST, available: (u) => withMagic(6)(u) && chg(u) < T.chargeS3,
     coins: [{}, {}, {}], afterAttack(c) { c.addRes(c.self, 'charge', 4); },
     conditionText: `${ARMOR_NAME[6]}, Charge < ${T.chargeS3}. ${T.s3Cost} Magie.`, description: `3 pièces de foudre. +4 Charge. Avec ${T.chargeS3} Charge, devient « Lightning Lance ↑ ». Coûte ${T.s3Cost} Magie.` },
-  { id: 'ere_li3u', name: 'Lightning Empress : Lightning Lance ↑', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'pierce', basePower: 6, coinPower: 8, target: 'single', replaces: 'ere_s3', allAtOnce: true, cost: { res: 'charge', amount: T.chargeS3 }, costText: `${T.chargeS3} Charge`,
+  { id: 'ere_li3u', name: 'Giant Armor : Lightning Lance ↑', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'pierce', basePower: 6, coinPower: 8, target: 'single', replaces: 'ere_s3', allAtOnce: true, cost: { res: 'charge', amount: T.chargeS3 }, costText: `${T.chargeS3} Charge`,
     available: (u) => armor(u) === 6 && mp(u) >= T.s3Cost && chg(u) >= T.chargeS3,
     coins: [{}, {}, {}, {}], beforeAttack(c) { c.addRes(c.self, 'magic', -T.s3Cost); },
     conditionText: `${ARMOR_NAME[6]}, ${T.chargeS3} Charge et ${T.s3Cost} Magie.`, description: `Version chargée : 4 énormes pièces de foudre d'un coup. Consomme ${T.chargeS3} Charge et ${T.s3Cost} Magie.` },
@@ -142,9 +142,9 @@ const PG3: SkillDef = { id: 'ere_pg3', name: 'Purgatory : Giant Sword Descent', 
   coins: [hit((c) => inf(c, 'tremor', 4, 2), 'Tremor 4/2'), hit((c) => inf(c, 'tremor', 4, 2), 'Tremor 4/2'), hit((c) => { inf(c, 'blunt_fragility', 3, 0); burst(c); }, 'Blunt Fragility 3 + Tremor Burst')],
   conditionText: ARMOR_NAME[10] + `. ${T.s3Cost} Magie.`, description: `3 pièces écrasantes : Tremor 4/2 ×2, puis Blunt Fragility 3 et TREMOR BURST. Coûte ${T.s3Cost} Magie.` };
 
-// ------------------------------------------------------------------ Lightning Empress : S1 chargée
+// ------------------------------------------------------------------ Giant Armor : S1 chargée
 const li1u: SkillDef = {
-  id: 'ere_li1u', name: 'Lightning Empress : Thunder Cut ↑', slot: 's1', sin: 'envy', kind: 'attack', damageType: 'slash',
+  id: 'ere_li1u', name: 'Giant Armor : Thunder Cut ↑', slot: 's1', sin: 'envy', kind: 'attack', damageType: 'slash',
   basePower: 4, coinPower: 4, target: 'single', replaces: 'ere_s1', cost: { res: 'charge', amount: T.chargeS1 }, costText: `${T.chargeS1} Charge`,
   available: (u) => armor(u) === 6 && chg(u) >= T.chargeS1, coins: [{}, {}, {}],
   conditionText: `${ARMOR_NAME[6]}, ${T.chargeS1} Charge.`,
@@ -199,13 +199,13 @@ const PASSIVES = [
   { id: 'requip', name: 'Requip', description: "8 armures, chacune bâtie sur un archétype Limbus. La défense « Requip : … » change d'armure (+1 Haste). L'armure remplace ses S2 et S3." },
   { id: 'magic', name: 'Réserve de Magie', description: `+${T.turnGain} Magie par tour, +${T.hitGain} par coup, +${T.clashGain} par Clash gagné (max ${T.magicMax}). Paie les S3 (${T.s3Cost}) et l'ultime (${T.exCost}).` },
   { id: 'knight', name: 'Armure de Chevalier', description: `Bleed, Poise, Protection. Début de tour : +${T.knightPoise} Poise (1 Count).` },
-  { id: 'flame', name: 'Flame Empress', description: `Bleed + Burn, Bleed dominant. Dégâts +${T.flameDmg * 100} %.` },
-  { id: 'hellfire', name: 'Hellfire Armor', description: `Burn + Tremor Scorch. Dégâts +${T.purgDmg * 100} %, dégâts subis +${T.purgTaken * 100} %.` },
-  { id: 'sun', name: 'Sunblade Armor', description: `Rupture, S3 de zone. Dégâts +${T.wheelDmg * 100} %.` },
+  { id: 'flame', name: 'Clothe Armor', description: `Bleed + Burn, Bleed dominant. Dégâts +${T.flameDmg * 100} %.` },
+  { id: 'hellfire', name: 'Flame Empress', description: `Burn + Tremor Scorch. Dégâts +${T.purgDmg * 100} %, dégâts subis +${T.purgTaken * 100} %.` },
+  { id: 'sun', name: 'Fantasia Parade Armor', description: `Rupture, S3 de zone. Dégâts +${T.wheelDmg * 100} %.` },
   { id: 'wheel', name: "Heaven's Wheel", description: `Poise EXTRÊMEMENT positif : +${T.hwTurnPoise} Poise (${T.hwTurnCount} Count) par tour, dégâts +${T.hwDmgPerPoise * 100} % par Poise (max +${T.hwDmgCap * 100} %), ses S2 / S3 donnent encore du Poise. Beaucoup de critiques.` },
   { id: 'adamantine', name: 'Adamantine', description: `Tremor et Tremor Burst. Dégâts subis ${T.adTaken * 100} %, dégâts infligés ${T.adDmg * 100} %. Ses coups donnent du Shield.` },
-  { id: 'seraph', name: 'Seraph Armor', description: 'Bind + Paralyze : elle ralentit et bride le Coin Power des ennemis.' },
-  { id: 'lightning', name: 'Lightning Empress', description: `Charge : +${T.chargeTurn} par tour, +${T.chargeHit} par coup. À ${T.chargeS1} / ${T.chargeS2} / ${T.chargeS3} Charge, ses S1 / S2 / S3 deviennent des versions améliorées. Dégâts +${T.lightDmg * 100} % si Charge ≥ ${T.chargeS2}.` },
+  { id: 'seraph', name: 'Farewell Fairy Tail Armor', description: 'Bind + Paralyze : elle ralentit et bride le Coin Power des ennemis.' },
+  { id: 'lightning', name: 'Giant Armor', description: `Charge : +${T.chargeTurn} par tour, +${T.chargeHit} par coup. À ${T.chargeS1} / ${T.chargeS2} / ${T.chargeS3} Charge, ses S1 / S2 / S3 deviennent des versions améliorées. Dégâts +${T.lightDmg * 100} % si Charge ≥ ${T.chargeS2}.` },
   { id: 'sea', name: 'Sea Empress', description: 'Sinking : chaque coup noie un peu plus ; la S3 « Sinking Deluge » frappe tous les ennemis et leur fait perdre de la Sanity.' },
   { id: 'blackwing', name: 'Black Wing Armor', description: `Haste, Slash Damage Up et Slash Fragility : elle frappe vite et fait subir plus de dégâts Slash. +${T.bwHaste} Haste par tour, dégâts +${T.bwDmg * 100} %.` },
   { id: 'purgatory', name: 'Purgatory Armor', description: `Tremor, Tremor Burst et Blunt Fragility. Une épée géante qui fait trembler puis écrase. Dégâts +${T.pgDmg * 100} %.` },
@@ -222,7 +222,7 @@ export const erza: CharacterDef = {
   skills: [s1, li1u, ...S2, ...S3, HW2, HW3, BW2, BW3, PG2, PG3, ...ARMORS.map((_, k) => requipTo(k)), ex],
   resources: [
     { key: 'magic', label: 'Magie', max: T.magicMax, initial: 20, color: '#e0463c', counter: true, desc: `+${T.turnGain} par tour, +${T.hitGain} par coup, +${T.clashGain} par Clash gagné. Paie les S3 (${T.s3Cost}) et l'ultime (${T.exCost}).` },
-    { key: 'charge', label: 'Charge', max: T.chargeMax, initial: 0, color: '#f2c230', counter: true, desc: `Armure Lightning Empress : +${T.chargeTurn} par tour, +${T.chargeHit} par coup. Améliore S1 / S2 / S3.` },
+    { key: 'charge', label: 'Charge', max: T.chargeMax, initial: 0, color: '#f2c230', counter: true, desc: `Armure Giant Armor : +${T.chargeTurn} par tour, +${T.chargeHit} par coup. Améliore S1 / S2 / S3.` },
   ],
   statuses: [],
   passives: PASSIVES.map((p) => ({ ...p, icon: `erza_${p.id}.webp` })),
