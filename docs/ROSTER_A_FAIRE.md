@@ -6,7 +6,7 @@ Statut : [ ] à faire · [x] fini. Pas de kit ni de placeholder en jeu avant que
 2. [x] Josuke (Part 4, JoJo)
 3. [x] Mahito (Jujutsu Kaisen) — jouable (sprites à venir)
 4. [x] Simon (Gurren Lagann) — jouable (sprites à venir)
-5. [ ] Erza (Scarlet, Fairy Tail)
+5. [x] Erza (Scarlet, Fairy Tail) — jouable (sprites à venir)
 6. [ ] Jeanne Alter (Fate/Grand Order)
 7. [ ] Zani (Wuthering Waves)
 8. [ ] Tooru / WOU (Wonder of U) (JoJolion, partie 8)
