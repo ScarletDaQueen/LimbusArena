@@ -29,7 +29,7 @@ describe('Erza', () => {
   });
   it('chaque armure a un S2 et un S3 disponibles (avec Magie)', () => {
     const s = mk(); ez(s).res['magic'] = 100;
-    for (let k = 0; k < 9; k++) {
+    for (let k = 0; k < 11; k++) {
       ez(s).flags['armor'] = k; ez(s).res['charge'] = 0;
       const a2 = getChar('erza').skills.filter((x) => x.slot === 's2' && x.available!(ez(s), s));
       const a3 = getChar('erza').skills.filter((x) => x.slot === 's3' && x.available!(ez(s), s));
@@ -45,7 +45,7 @@ describe('Erza', () => {
     expect(s.history.some((h) => /Rupture/.test(h.text))).toBe(true);
   });
   it('Seraph pose Bind / Paralyze, Sea pose Sinking, Purgatory pose Burn + Tremor', () => {
-    for (const [k, id, st] of [[5, 'ere_se2', 'bind'], [7, 'ere_sea2', 'sinking'], [2, 'ere_pu2', 'burn']] as const) {
+    for (const [k, id, st] of [[5, 'ere_se2', 'bind'], [7, 'ere_sea2', 'sinking'], [2, 'ere_hf2', 'burn']] as const) {
       let s = mk(); freeze(s); ez(s).flags['armor'] = k;
       s = act(s, id, rod(s).uid);
       expect(Object.keys(rod(s).statuses), id).toContain(st);
