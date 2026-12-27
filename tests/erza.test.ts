@@ -20,16 +20,16 @@ describe('Erza', () => {
   });
   it('Requip change d\'armure et remplace S2/S3', () => {
     let s = mk(); freeze(s);
-    expect(sk('ere_wh2').available!(ez(s), s)).toBe(false);
-    s = act(s, 'ere_def3', null);
-    expect(Number(ez(s).flags['armor'])).toBe(3);
-    expect(sk('ere_wh2').available!(ez(s), s)).toBe(true);
+    expect(sk('ere_hw2').available!(ez(s), s)).toBe(false);
+    s = act(s, 'ere_def8', null);
+    expect(Number(ez(s).flags['armor'])).toBe(8);
+    expect(sk('ere_hw2').available!(ez(s), s)).toBe(true);
     expect(sk('ere_s2').available!(ez(s), s)).toBe(false);
-    expect(sk('ere_def3').available!(ez(s), s)).toBe(false);
+    expect(sk('ere_def8').available!(ez(s), s)).toBe(false);
   });
   it('chaque armure a un S2 et un S3 disponibles (avec Magie)', () => {
     const s = mk(); ez(s).res['magic'] = 100;
-    for (let k = 0; k < 8; k++) {
+    for (let k = 0; k < 9; k++) {
       ez(s).flags['armor'] = k; ez(s).res['charge'] = 0;
       const a2 = getChar('erza').skills.filter((x) => x.slot === 's2' && x.available!(ez(s), s));
       const a3 = getChar('erza').skills.filter((x) => x.slot === 's3' && x.available!(ez(s), s));

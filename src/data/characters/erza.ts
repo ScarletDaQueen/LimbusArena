@@ -9,7 +9,7 @@ import type { CharacterDef, CoinDef, Ctx, SkillDef, Unit } from '../../engine/ty
 export const ERZA_TUNING = {
   magicMax: 100, turnGain: 12, hitGain: 2, clashGain: 6, s3Cost: 30, exCost: 100, swapHaste: 1,
   // dégâts / dégâts subis selon l'armure
-  flameDmg: 0.10, purgDmg: 0.15, purgTaken: 0.10, wheelDmg: 0.10, adTaken: -0.25, adDmg: -0.10, lightDmg: 0.12,
+  flameDmg: 0.10, purgDmg: 0.15, purgTaken: 0.10, wheelDmg: 0.10, adTaken: -0.25, adDmg: -0.10, lightDmg: 0.12, hwDmgPerPoise: 0.02, hwDmgCap: 0.6, hwTurnPoise: 3, hwTurnCount: 2,
   adShield: 18, knightPoise: 1,
   // Lightning Empress : la Charge monte seule et améliore S1 / S2 / S3
   chargeMax: 30, chargeTurn: 3, chargeHit: 1, chargeS1: 3, chargeS2: 6, chargeS3: 10,
@@ -18,9 +18,9 @@ export const ERZA_TUNING = {
 const T = ERZA_TUNING;
 
 /** index d'armure */
-export const ARMORS = ['knight', 'flame', 'purgatory', 'wheel', 'adamantine', 'seraph', 'lightning', 'sea'] as const;
-const ARMOR_NAME = ['Armure de Chevalier', 'Flame Empress', 'Purgatory Armor', "Heaven's Wheel", 'Adamantine', 'Seraph Armor', 'Lightning Empress', 'Sea Empress'];
-const ARMOR_KEY = ['Bleed · Poise · Protection', 'Bleed + Burn (Bleed dominant)', 'Burn + Tremor Scorch', 'Rupture', 'Tremor + Tremor Burst', 'Bind + Paralyze', 'Charge (S1 / S2 / S3 améliorées)', 'Sinking · Sinking Deluge'];
+export const ARMORS = ['knight', 'flame', 'purgatory', 'wheel', 'adamantine', 'seraph', 'lightning', 'sea', 'wheel2'] as const;
+const ARMOR_NAME = ['Armure de Chevalier', 'Flame Empress', 'Purgatory Armor', 'Sunblade Armor', 'Adamantine', 'Seraph Armor', 'Lightning Empress', 'Sea Empress', "Heaven's Wheel"];
+const ARMOR_KEY = ['Bleed · Poise · Protection', 'Bleed + Burn (Bleed dominant)', 'Burn + Tremor Scorch', 'Rupture', 'Tremor + Tremor Burst', 'Bind + Paralyze', 'Charge (S1 / S2 / S3 améliorées)', 'Sinking · Sinking Deluge', 'Poise EXTRÊMEMENT positif'];
 
 const n = (u: Unit, k: string): number => Number(u.flags[k] ?? 0);
 const armor = (u: Unit): number => n(u, 'armor');
@@ -58,9 +58,9 @@ const S2: SkillDef[] = [
   { id: 'ere_pu2', name: 'Purgatory : Hellfire Cleave', slot: 's2', sin: 'wrath', kind: 'attack', damageType: 'blunt', basePower: 3, coinPower: 4, target: 'single', replaces: 'ere_s2', available: inArmor(2),
     coins: [hit((c) => inf(c, 'burn', 3, 2), 'Burn 3/2'), hit((c) => inf(c, 'tremor', 3, 2), 'Tremor 3/2')],
     conditionText: ARMOR_NAME[2] + '.', description: 'Deux coups lourds : Burn 3/2 puis Tremor 3/2.' },
-  { id: 'ere_wh2', name: "Heaven's Wheel : Circle Sword", slot: 's2', sin: 'pride', kind: 'attack', damageType: 'slash', basePower: 2, coinPower: 2, target: 'single', allAtOnce: true, replaces: 'ere_s2', available: inArmor(3),
+  { id: 'ere_wh2', name: 'Sunblade : Wing Slash', slot: 's2', sin: 'pride', kind: 'attack', damageType: 'slash', basePower: 2, coinPower: 2, target: 'single', allAtOnce: true, replaces: 'ere_s2', available: inArmor(3),
     coins: [0, 1, 2, 3, 4].map(() => ({ onHead: (c: Ctx) => inf(c, 'rupture', 1, 1), headText: 'Rupture 1/1' })),
-    conditionText: ARMOR_NAME[3] + '.', description: "Une roue d'épées : 5 petites pièces lancées d'un coup. Chaque Head inflige Rupture 1/1." },
+    conditionText: ARMOR_NAME[3] + '.', description: "Les ailes dorées taillent l'ennemi : 5 petites pièces lancées d'un coup. Chaque Head inflige Rupture 1/1." },
   { id: 'ere_ad2', name: 'Adamantine : Shield Bash', slot: 's2', sin: 'sloth', kind: 'attack', damageType: 'blunt', basePower: 3, coinPower: 4, target: 'single', replaces: 'ere_s2', available: inArmor(4),
     coins: [hit((c) => inf(c, 'tremor', 2, 2), 'Tremor 2/2'), hit((c) => inf(c, 'tremor', 2, 2), 'Tremor 2/2')],
     afterAttack(c) { c.addStatus(c.self, 'shield', T.adShield, 0); },
@@ -90,9 +90,9 @@ const S3: SkillDef[] = [
   { id: 'ere_pu3', name: 'Purgatory : Scorching Giant Sword', slot: 's3', sin: 'wrath', kind: 'attack', damageType: 'blunt', basePower: 5, coinPower: 6, target: 'single', replaces: 'ere_s3', ...S3COST, available: withMagic(2),
     coins: [hit((c) => inf(c, 'burn', 4, 2), 'Burn 4/2'), hit((c) => inf(c, 'tremor', 4, 2), 'Tremor 4/2'), hit((c) => { scorch(c); burst(c); }, 'Tremor Burst - Scorch')],
     conditionText: `${ARMOR_NAME[2]}. ${T.s3Cost} Magie.`, description: `3 pièces : Burn 4/2, Tremor 4/2, puis TREMOR BURST — SCORCH (convertit le Burn de la cible en dégâts fixes). Coûte ${T.s3Cost} Magie.` },
-  { id: 'ere_wh3', name: "Heaven's Wheel : Blumenblatt", slot: 's3', sin: 'envy', kind: 'attack', damageType: 'slash', basePower: 3, coinPower: 3, target: 'all', allAtOnce: true, replaces: 'ere_s3', ...S3COST, available: withMagic(3),
+  { id: 'ere_wh3', name: 'Sunblade : Judgement Rain', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'slash', basePower: 3, coinPower: 3, target: 'all', allAtOnce: true, replaces: 'ere_s3', ...S3COST, available: withMagic(3),
     coins: [0, 1, 2, 3].map(() => hit((c: Ctx) => inf(c, 'rupture', 2, 1), 'Rupture 2/1')),
-    conditionText: `${ARMOR_NAME[3]}. ${T.s3Cost} Magie.`, description: `« Blumenblatt ! » Des centaines d'épées frappent TOUS les ennemis : 4 pièces chacun, chaque coup inflige Rupture 2/1. Coûte ${T.s3Cost} Magie.` },
+    conditionText: `${ARMOR_NAME[3]}. ${T.s3Cost} Magie.`, description: `Une pluie de lames dorées frappe TOUS les ennemis : 4 pièces chacun, chaque coup inflige Rupture 2/1. Coûte ${T.s3Cost} Magie.` },
   { id: 'ere_ad3', name: 'Adamantine : Bulwark Quake', slot: 's3', sin: 'sloth', kind: 'attack', damageType: 'blunt', basePower: 4, coinPower: 5, target: 'single', replaces: 'ere_s3', ...S3COST, available: withMagic(4),
     coins: [hit((c) => inf(c, 'tremor', 3, 2), 'Tremor 3/2'), hit((c) => inf(c, 'tremor', 3, 2), 'Tremor 3/2'), hit((c) => { inf(c, 'tremor', 3, 2); burst(c); }, 'Tremor 3/2 + Burst')],
     afterAttack(c) { c.addStatus(c.self, 'shield', T.adShield * 2, 0); },
@@ -112,6 +112,16 @@ const S3: SkillDef[] = [
     afterAttack(c) { for (const e of c.enemiesOf(c.self)) { const s = e.statuses['sinking']; if (e.alive && s) c.changeSp(e, -Math.round(s.potency * 2), 'Sinking Deluge'); } },
     conditionText: `${ARMOR_NAME[7]}. ${T.s3Cost} Magie.`, description: `Un déluge sur TOUS les ennemis : 3 pièces chacun, chacune inflige Sinking 3/2. Ensuite chaque ennemi perd des Sanity égaux à 2 × sa Potency de Sinking. Coûte ${T.s3Cost} Magie.` },
 ];
+
+
+// ------------------------------------------------------------------ Heaven's Wheel (Poise extrêmement positif)
+const poiseUp = (c: Ctx, p: number, k: number): void => { c.addStatus(c.self, 'poise', p, k, { capPotency: 99 }); };
+const HW2: SkillDef = { id: 'ere_hw2', name: "Heaven's Wheel : Circle Sword", slot: 's2', sin: 'pride', kind: 'attack', damageType: 'slash', basePower: 2, coinPower: 3, target: 'single', allAtOnce: true, replaces: 'ere_s2', available: inArmor(8),
+  coins: [0, 1, 2, 3, 4].map(() => ({ onHit: (c: Ctx) => poiseUp(c, 1, 1), headText: 'Poise +1/+1' })),
+  conditionText: ARMOR_NAME[8] + '.', description: "Une roue d'épées glacées : 5 pièces lancées d'un coup. Chaque coup donne Poise +1/+1 à Erza." };
+const HW3: SkillDef = { id: 'ere_hw3', name: 'Heaven\'s Wheel : Blumenblatt', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'slash', basePower: 3, coinPower: 4, target: 'all', allAtOnce: true, replaces: 'ere_s3', ...S3COST, available: withMagic(8),
+  coins: [0, 1, 2, 3].map(() => ({ onHit: (c: Ctx) => poiseUp(c, 2, 1), headText: 'Poise +2/+1' })),
+  conditionText: ARMOR_NAME[8] + `. ${T.s3Cost} Magie.`, description: `« Blumenblatt ! » Des centaines d'épées frappent TOUS les ennemis : 4 pièces chacun, chaque coup donne Poise +2/+1 à Erza. Coûte ${T.s3Cost} Magie.` };
 
 // ------------------------------------------------------------------ Lightning Empress : S1 chargée
 const li1u: SkillDef = {
@@ -146,6 +156,7 @@ const finaleHit = (c: Ctx): void => {
     case 4: inf(c, 'tremor', 4, 3); burst(c); break;
     case 5: inf(c, 'bind', 3, 0, true); inf(c, 'paralyze', 2, 0, true); break;
     case 6: c.addRes(c.self, 'charge', 4); break;
+    case 8: poiseUp(c, 4, 2); break;
     default: inf(c, 'sinking', 5, 3); break;
   }
 };
@@ -169,7 +180,8 @@ const PASSIVES = [
   { id: 'knight', name: 'Armure de Chevalier', description: `Bleed, Poise, Protection. Début de tour : +${T.knightPoise} Poise (1 Count).` },
   { id: 'flame', name: 'Flame Empress', description: `Bleed + Burn, Bleed dominant. Dégâts +${T.flameDmg * 100} %.` },
   { id: 'purgatory', name: 'Purgatory Armor', description: `Burn + Tremor Scorch. Dégâts +${T.purgDmg * 100} %, dégâts subis +${T.purgTaken * 100} %.` },
-  { id: 'wheel', name: "Heaven's Wheel", description: `Rupture, S3 de zone. Dégâts +${T.wheelDmg * 100} %.` },
+  { id: 'sun', name: 'Sunblade Armor', description: `Rupture, S3 de zone. Dégâts +${T.wheelDmg * 100} %.` },
+  { id: 'wheel', name: "Heaven's Wheel", description: `Poise EXTRÊMEMENT positif : +${T.hwTurnPoise} Poise (${T.hwTurnCount} Count) par tour, dégâts +${T.hwDmgPerPoise * 100} % par Poise (max +${T.hwDmgCap * 100} %), ses S2 / S3 donnent encore du Poise. Beaucoup de critiques.` },
   { id: 'adamantine', name: 'Adamantine', description: `Tremor et Tremor Burst. Dégâts subis ${T.adTaken * 100} %, dégâts infligés ${T.adDmg * 100} %. Ses coups donnent du Shield.` },
   { id: 'seraph', name: 'Seraph Armor', description: 'Bind + Paralyze : elle ralentit et bride le Coin Power des ennemis.' },
   { id: 'lightning', name: 'Lightning Empress', description: `Charge : +${T.chargeTurn} par tour, +${T.chargeHit} par coup. À ${T.chargeS1} / ${T.chargeS2} / ${T.chargeS3} Charge, ses S1 / S2 / S3 deviennent des versions améliorées. Dégâts +${T.lightDmg * 100} % si Charge ≥ ${T.chargeS2}.` },
@@ -184,7 +196,7 @@ export const erza: CharacterDef = {
   hp: 220, speed: [3, 6], defense: 50, offense: 55, staggerThresholds: [50],
   res: { slash: 0.8, pierce: 1, blunt: 1.1 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1 },
-  skills: [s1, li1u, ...S2, ...S3, ...ARMORS.map((_, k) => requipTo(k)), ex],
+  skills: [s1, li1u, ...S2, ...S3, HW2, HW3, ...ARMORS.map((_, k) => requipTo(k)), ex],
   resources: [
     { key: 'magic', label: 'Magie', max: T.magicMax, initial: 20, color: '#e0463c', counter: true, desc: `+${T.turnGain} par tour, +${T.hitGain} par coup, +${T.clashGain} par Clash gagné. Paie les S3 (${T.s3Cost}) et l'ultime (${T.exCost}).` },
     { key: 'charge', label: 'Charge', max: T.chargeMax, initial: 0, color: '#f2c230', counter: true, desc: `Armure Lightning Empress : +${T.chargeTurn} par tour, +${T.chargeHit} par coup. Améliore S1 / S2 / S3.` },
@@ -197,6 +209,7 @@ export const erza: CharacterDef = {
       gain(c, T.turnGain);
       if (armor(c.self) === 6) c.addRes(c.self, 'charge', T.chargeTurn);
       if (armor(c.self) === 0) c.addStatus(c.self, 'poise', T.knightPoise, 1);
+      if (armor(c.self) === 8) c.addStatus(c.self, 'poise', T.hwTurnPoise, T.hwTurnCount, { capPotency: 99 });
     },
     onHitDealt(c) { gain(c, T.hitGain); if (armor(c.self) === 6) c.addRes(c.self, 'charge', T.chargeHit); },
     onClashResult(c, _sk, won) { if (won) gain(c, T.clashGain); },
@@ -207,6 +220,7 @@ export const erza: CharacterDef = {
         case 3: return T.wheelDmg;
         case 4: return T.adDmg;
         case 6: return chg(c.self) >= T.chargeS2 ? T.lightDmg : 0;
+        case 8: return Math.min(T.hwDmgCap, c.potency(c.self, 'poise') * T.hwDmgPerPoise);
         default: return 0;
       }
     },
