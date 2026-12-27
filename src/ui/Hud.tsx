@@ -11,7 +11,7 @@ import type { SkillDef, Unit } from '../engine';
 // =====================================================================
 
 /** URL d'icône de compétence ; ?v change quand l'illustration est remplacée (contourne le cache navigateur / service worker). */
-const skillIcon = (id: string) => asset(`skills/${id}.webp`) + (/^(uryu|jos)_/.test(id) ? '?v=2' : '');
+const skillIcon = (id: string) => asset(`skills/${id}.webp`) + (/^(uryu|jos)_/.test(id) ? '?v=2' : /^sim_/.test(id) ? '?v=2' : '');
 
 /** Glyphes génériques (utilisés tant qu'aucune image de compétence n'est fournie dans public/skills/<id>.webp). */
 function Glyph({ sk }: { sk: SkillDef }) {
