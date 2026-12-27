@@ -64,6 +64,8 @@ export interface CoinDef {
 
 export interface SkillDef {
   id: string;
+  /** Regroupe plusieurs compétences en UN bouton qui ouvre un menu de choix (ex : Requip d'Erza). */
+  pickGroup?: string;
   name: string;
   /** Emplacement logique : 's1' | 's2' | 's3' | 'ex' | 'def' ... (affichage). */
   slot: string;
@@ -205,6 +207,8 @@ export interface CharacterHooks {
 }
 
 export interface CharacterDef {
+  /** Groupes de compétences à menu : id du groupe -> nom, id d'icône et description du bouton. */
+  pickGroups?: Record<string, { name: string; iconId: string; description: string }>;
   /** Si vrai, toutes les pièces de ses compétences sont Unbreakable (ex. Domaine). */
   unbreakableCoins?: (u: Unit) => boolean;
   id: string;

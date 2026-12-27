@@ -1,4 +1,4 @@
-import { CountBadge, MarkedCtx, SkinCtx, Portrait, asset, coinImg } from './sprites';
+import { CountBadge, MarkedCtx, SkinCtx, Portrait, asset, coinImg, spriteUrl } from './sprites';
 import { SKINS, skinSkillKey } from '../data/skins';
 import type { CharacterDef } from '../engine/types';
 import { SKILLFX } from '../data/skillfx';
@@ -500,6 +500,7 @@ export function BattleScreen({ h }: { h: Handle }) {
   const grade = useStageGrade(stageUrl);
   const [selected, setSelected] = useState<string | null>(null);
   const [plan, setPlan] = useState<Record<string, { skillId: string; target: string | null }>>({});
+  const [armorMenu, setArmorMenu] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [rp, setRp] = useState<Replay | null>(null);
@@ -784,7 +785,12 @@ export function BattleScreen({ h }: { h: Handle }) {
           const av = can ? getAvailableSkills(battle, lu) : [];
           const list = getChar(lu.charId).skills.filter((s) => s.slot !== 'hidden' && av.some((x) => x.id === s.id));
           const atk = list.filter((s) => s.kind !== 'evade');
-          const dfn = list.filter((s) => s.kind === 'evade');
+          const dfnAll = list.filter((s) => s.kind === 'evade');
+          const grp = dfnAll.filter((s) => s.pickGroup);
+          const dfn = dfnAll.filter((s) => !s.pickGroup);
+          const gdef = grp.length ? getChar(lu.charId).pickGroups?.[grp[0].pickGroup!] : undefined;
+          const gAll = getChar(lu.charId).skills.filter((s) => s.pickGroup && s.pickGroup === grp[0]?.pickGroup);
+          const gPicked = grp.find((s) => s.id === pk);
           const pk = plan[lu.uid]?.skillId;
           const icon = (s: SkillDef) => (
             <button key={s.id} className={`sk-btn ${pk === s.id ? 'picked' : ''}`} draggable={can} title={s.name}
@@ -804,6 +810,17 @@ export function BattleScreen({ h }: { h: Handle }) {
                   {atk.map(icon)}
                   {dfn.length > 0 && <i className="sk-sep" />}
                   {dfn.map(icon)}
+                  {gdef && (() => {
+                    const rep: SkillDef = { ...grp[0], id: gdef.iconId, name: gPicked ? gPicked.name : gdef.name, description: gdef.description };
+                    return (
+                      <button key="grp" className={`sk-btn ${gPicked ? 'picked' : ''}`} title={gdef.name}
+                        onPointerEnter={(e) => { if (e.pointerType === 'mouse') { setPreview(gPicked ? gPicked.id : grp[0].id); setPreviewUid(lu.uid); } }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setPreviewUid(null); }}
+                        onClick={() => { setSelected(lu.uid); setPreviewUid(null); setArmorMenu(lu.uid); }}>
+                        <SkillIcon sk={rep} picked={!!gPicked} />
+                        <span className="sk-name">{gPicked ? gPicked.name.replace('Requip : ', '↻ ') : gdef.name}</span>
+                      </button>
+                    );
+                  })()}
                   {(() => {
                     const ps = pk ? getChar(lu.charId).skills.find((k) => k.id === pk) : null;
                     if (!ps?.allyChoice) return null;
@@ -838,6 +855,37 @@ export function BattleScreen({ h }: { h: Handle }) {
         </div>
         {previewUid && previewSkill2 && <div className="hud-detail"><SkillDetail sk={previewSkill2} sp={live.find((x) => x.uid === previewUid)?.sp} /></div>}
       </div>
+      {armorMenu && (() => {
+        const mu = live.find((x) => x.uid === armorMenu);
+        if (!mu) return null;
+        const mdef = getChar(mu.charId);
+        const mav = getAvailableSkills(battle, mu);
+        const members = mdef.skills.filter((s) => s.pickGroup);
+        const g = mdef.pickGroups?.[members[0]?.pickGroup ?? ''];
+        return (
+          <div className="pick-overlay" onClick={() => setArmorMenu(null)}>
+            <div className="pick-menu" onClick={(e) => e.stopPropagation()}>
+              <div className="pick-title">{g?.name ?? 'Choix'} <small>Choisis l’armure du prochain tour</small><button className="pick-x" onClick={() => setArmorMenu(null)}>✕</button></div>
+              <div className="pick-grid">
+                {members.map((s) => {
+                  const k = Number(s.id.replace(/\D+/g, ''));
+                  const ok = mav.some((x) => x.id === s.id);
+                  const fake = { ...mu, flags: { ...mu.flags, armor: k } } as Unit;
+                  const url = spriteUrl(mu.charId, 'idle', fake, null, 'def');
+                  return (
+                    <button key={s.id} className={`pick-card ${plan[mu.uid]?.skillId === s.id ? 'picked' : ''}`} disabled={!ok}
+                      onClick={() => { pickSkill(mu, s); setArmorMenu(null); }}>
+                      {url && <img src={url} alt="" draggable={false} />}
+                      <b>{s.name.replace('Requip : ', '')}</b>
+                      <small>{ok ? s.conditionText?.replace(/^Armure : /, '') : 'Armure actuelle'}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       {chain && (() => {
         const dx = chain.mx - chain.x, dy = chain.my - chain.y; const len = Math.hypot(dx, dy);
         if (len < 12) return null;

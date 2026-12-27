@@ -153,7 +153,7 @@ const li1u: SkillDef = {
 
 // ------------------------------------------------------------------ Défenses : Requip
 const requipTo = (k: number): SkillDef => ({
-  id: `ere_def${k}`, name: `Requip : ${ARMOR_NAME[k]}`, slot: 'def', sin: 'pride', kind: 'evade', damageType: 'slash',
+  id: `ere_def${k}`, name: `Requip : ${ARMOR_NAME[k]}`, pickGroup: 'requip', slot: 'def', sin: 'pride', kind: 'evade', damageType: 'slash',
   basePower: 3, coinPower: 3, target: 'self', coins: [{}], available: (u) => armor(u) !== k,
   conditionText: `Armure : ${ARMOR_KEY[k]}.`,
   description: `Elle esquive en revêtant l'armure ${ARMOR_NAME[k]} (${ARMOR_KEY[k]}). +${T.swapHaste} Haste au prochain tour. Parade réussie : +8 Magie.`,
@@ -219,6 +219,7 @@ export const erza: CharacterDef = {
   hp: 220, speed: [3, 6], defense: 50, offense: 55, staggerThresholds: [50],
   res: { slash: 0.8, pierce: 1, blunt: 1.1 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1 },
+  pickGroups: { requip: { name: 'Requip !', iconId: 'ere_requip', description: "Elle esquive en changeant d'armure : ouvre le menu des armures (+1 Haste au prochain tour, +8 Magie sur parade réussie). Chaque armure remplace ses S2 / S3." } },
   skills: [s1, li1u, ...S2, ...S3, HW2, HW3, BW2, BW3, PG2, PG3, ...ARMORS.map((_, k) => requipTo(k)), ex],
   resources: [
     { key: 'magic', label: 'Magie', max: T.magicMax, initial: 20, color: '#e0463c', counter: true, desc: `+${T.turnGain} par tour, +${T.hitGain} par coup, +${T.clashGain} par Clash gagné. Paie les S3 (${T.s3Cost}) et l'ultime (${T.exCost}).` },
