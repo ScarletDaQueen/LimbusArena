@@ -790,8 +790,8 @@ export function BattleScreen({ h }: { h: Handle }) {
           const dfn = dfnAll.filter((s) => !s.pickGroup);
           const gdef = grp.length ? getChar(lu.charId).pickGroups?.[grp[0].pickGroup!] : undefined;
           const gAll = getChar(lu.charId).skills.filter((s) => s.pickGroup && s.pickGroup === grp[0]?.pickGroup);
-          const gPicked = grp.find((s) => s.id === pk);
           const pk = plan[lu.uid]?.skillId;
+          const gPicked = grp.find((s) => s.id === pk);
           const icon = (s: SkillDef) => (
             <button key={s.id} className={`sk-btn ${pk === s.id ? 'picked' : ''}`} draggable={can} title={s.name}
               onDragStart={(e) => { e.dataTransfer.setData('text/plain', `${lu.uid}|${s.id}`); const gh = document.createElement('canvas'); gh.width = gh.height = 1; e.dataTransfer.setDragImage(gh, 0, 0); const rc = (e.currentTarget.querySelector('.sk-icon') ?? e.currentTarget).getBoundingClientRect(); setChain({ x: rc.left + rc.width / 2, y: rc.top + rc.height / 2, mx: e.clientX, my: e.clientY }); setSelected(lu.uid); pickSkill(lu, s); }}

@@ -48,7 +48,7 @@ const s1: SkillDef = {
 
 // ------------------------------------------------------------------ S2 / S3 par armure
 const S2: SkillDef[] = [
-  { id: 'ere_s2', name: 'Requip : Blade Dance', slot: 's2', sin: 'pride', kind: 'attack', damageType: 'slash', basePower: 3, coinPower: 3, target: 'single', available: inArmor(0),
+  { id: 'ere_s2', name: 'Chevalier : Blade Dance', slot: 's2', sin: 'pride', kind: 'attack', damageType: 'slash', basePower: 3, coinPower: 3, target: 'single', available: inArmor(0),
     coins: [{}, {}, hit((c) => inf(c, 'bleed', 2, 2), 'Bleed 2/2')],
     afterAttack(c) { c.addStatus(c.self, 'poise', 2, 1); },
     conditionText: ARMOR_NAME[0] + '.', description: 'Chevalier. Trois lames invoquées. Le 3e coup inflige Bleed 2/2. Elle gagne Poise 2/1.' },
