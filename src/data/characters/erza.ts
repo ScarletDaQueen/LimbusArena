@@ -213,7 +213,7 @@ const PASSIVES = [
 ];
 
 export const erza: CharacterDef = {
-  id: 'erza', name: 'Erza', title: 'Titania, la Reine des Fées', franchise: 'Fairy Tail', color: '#c1272d',
+  id: 'erza', name: 'Erza', title: 'Titania : Blade of Fairy', franchise: 'Fairy Tail', color: '#c1272d',
   source: 'Fairy Tail (adaptation)', official: false,
   description: "Mage de Requip de Fairy Tail. Elle change d'armure avec sa défense : 8 armures, chacune dédiée à un statut (Bleed/Burn, Rupture, Tremor, Bind/Paralyze, Charge, Sinking...). Sa Magie monte chaque tour pour libérer son ultime.",
   hp: 220, speed: [3, 6], defense: 50, offense: 55, staggerThresholds: [50],
