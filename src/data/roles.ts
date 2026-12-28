@@ -39,6 +39,7 @@ export const CHAR_ROLES: Record<string, RoleId[]> = {
   simon: ['stacker', 'burst'],
   erza: ['dps', 'cond', 'tank'],
   jeannealter: ['dps', 'cond'],
+  jeannedarc: ['tank', 'support'],
 };
 
 export const rolesOf = (id: string): RoleId[] => CHAR_ROLES[id] ?? [];

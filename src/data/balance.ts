@@ -31,6 +31,7 @@ export const BALANCE: Record<string, { hp: number; dmg: number }> = {
   simon: { hp: 1, dmg: 2.7 },
   erza: { hp: 2.9, dmg: 4.8 },
   jeannealter: { hp: 0.85, dmg: 0.57 },
+  jeannedarc: { hp: 1.1, dmg: 1.6 },
   kiwi: { hp: 1.9, dmg: 2.4 },
   yuno: { hp: 1.3, dmg: 1.5 },
 };
