@@ -1,4 +1,4 @@
-import { canAct, enemiesOf, getAvailableSkills, nextRand } from '../engine';
+import { canAct, enemiesOf, getAvailableSkills, getChar, nextRand, spellReady } from '../engine';
 import type { Action, BattleState, PlayerId } from '../engine';
 
 /**
@@ -27,7 +27,8 @@ export function chooseActions(state: BattleState, player: PlayerId, rng: { rng: 
     // Préfère l'ennemi le plus abîmé (60 %), sinon au hasard.
     let target = foes[Math.floor(nextRand(rng) * foes.length)];
     if (nextRand(rng) < 0.6) target = [...foes].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-    acts.push({ unit: u.uid, skillId: pick.id, target: pick.target === 'single' ? target?.uid ?? null : null });
+    const spells = (getChar(u.charId).spells ?? []).filter((sp) => spellReady(u, sp.id) && nextRand(rng) < 0.5).map((sp) => sp.id);
+    acts.push({ unit: u.uid, skillId: pick.id, target: pick.target === 'single' ? target?.uid ?? null : null, ...(spells.length ? { spells } : {}) });
   }
   return acts;
 }

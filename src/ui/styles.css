@@ -1347,3 +1347,8 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .pick-card b { font-size: 12px; }
 .pick-card small { font-size: 10px; opacity: .7; line-height: 1.2; }
 @media (max-width: 700px) { .pick-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); } .pick-card img { height: 84px; } }
+
+/* --- Cartes FGO (Jeanne Alter) --- */
+.sk-card{position:absolute;left:-2px;top:-2px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 system-ui;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #000a;z-index:3}
+.cc-quick{background:#2e9e4f}.cc-arts{background:#2f6fd6}.cc-buster{background:#d63a3a}
+.chain-prev{margin-left:8px;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;color:#fff}

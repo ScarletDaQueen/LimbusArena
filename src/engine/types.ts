@@ -62,8 +62,21 @@ export interface CoinDef {
   dmgBonus?: number;
 }
 
+export type CardType = 'quick' | 'arts' | 'buster';
+
+/** Sort activable manuellement (gratuit, une fois par tour, avec temps de recharge) : activé en même temps que l'action de l'unité. */
+export interface SpellDef {
+  id: string;
+  name: string;
+  cooldown: number;
+  description: string;
+  use(c: Ctx): void;
+}
+
 export interface SkillDef {
   id: string;
+  /** Type de carte façon FGO (Quick / Arts / Buster) : sert aux combos. */
+  card?: CardType;
   /** Regroupe plusieurs compétences en UN bouton qui ouvre un menu de choix (ex : Requip d'Erza). */
   pickGroup?: string;
   name: string;
@@ -159,6 +172,8 @@ export interface ResourceDef {
   desc?: string;
   /** Affiche aussi un compteur chiffré « x/max » à côté de la jauge. */
   counter?: boolean;
+  /** Suffixe affiché derrière les valeurs (ex. « % »). */
+  suffix?: string;
   /** Jauge en forme de balles (chargeur). */
   bullets?: boolean;
   /** Ressource sans limite : affichée comme un simple nombre. */
@@ -207,6 +222,9 @@ export interface CharacterHooks {
 }
 
 export interface CharacterDef {
+  /** Sorts manuels (un seul bouton dans le HUD) : nom, icône et description du bouton. */
+  spells?: SpellDef[];
+  spellButton?: { name: string; iconId: string; description: string };
   /** Groupes de compétences à menu : id du groupe -> nom, id d'icône et description du bouton. */
   pickGroups?: Record<string, { name: string; iconId: string; description: string }>;
   /** Si vrai, toutes les pièces de ses compétences sont Unbreakable (ex. Domaine). */
@@ -324,6 +342,8 @@ export interface Action {
   unit: string; // uid
   skillId: string;
   target: string | null; // uid ennemi (null pour 'all'/'self')
+  /** Sorts activés ce tour (ids de CharacterDef.spells). */
+  spells?: string[];
 }
 
 export interface BattleState {

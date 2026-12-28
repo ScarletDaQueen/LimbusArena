@@ -140,7 +140,16 @@ export function validateAction(s: BattleState, player: PlayerId, a: Action): str
     const allyOk = !!sk.allyChoice && !!t && t.team === u.team && t.uid !== u.uid;
     if (!t || !t.alive || (t.team === u.team && !allyOk)) return 'Cible invalide.';
   }
+  if (a.spells?.length) {
+    if (new Set(a.spells).size !== a.spells.length) return 'Sort utilisé deux fois.';
+    for (const id of a.spells) if (!spellReady(u, id)) return 'Sort indisponible.';
+  }
   return null;
+}
+
+/** Le sort existe pour cette unité et son temps de recharge est écoulé. */
+export function spellReady(u: Unit, id: string): boolean {
+  return !!defOf(u).spells?.some((x) => x.id === id) && (Number(u.flags['cd_' + id] ?? 0) <= 0);
 }
 
 export function validateActions(s: BattleState, player: PlayerId, actions: Action[]): string | null {
@@ -183,6 +192,18 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
   for (const p of s.teamOf.map((_, i) => i)) {
     for (const a of fillMissing(s, p, [...plans.values()].filter((x) => unitById(s, x.unit).owner === p))) {
       if (!plans.has(a.unit)) plans.set(a.unit, a);
+    }
+  }
+
+  // Sorts manuels : gratuits, appliqués avant la résolution du tour.
+  for (const a of plans.values()) {
+    const u = unitById(s, a.unit);
+    for (const id of a.spells ?? []) {
+      const sp = defOf(u).spells?.find((x) => x.id === id);
+      if (!sp || !u.alive || !spellReady(u, id)) continue;
+      u.flags['cd_' + id] = sp.cooldown;
+      pushEvent(s, 'info', `${defOf(u).name} active le sort ${sp.name} !`, { uid: u.uid, spell: id });
+      sp.use(makeCtx(s, u));
     }
   }
 

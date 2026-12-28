@@ -53,6 +53,7 @@ export function SkillIcon({ sk, size = 62, picked, locked, count = true }: { sk:
       </div>
       <img className="sk-frame" src={asset(`ui/frames/${frame}.png`)} alt="" draggable={false} />
       {count && sk.coins.length > 0 && <CountBadge n={sk.coins.length} className="sk-count" />}
+      {sk.card && <span className={`sk-card cc-${sk.card}`} title={`Carte ${sk.card}`}>{sk.card === 'quick' ? 'Q' : sk.card === 'arts' ? 'A' : 'B'}</span>}
       {sk.slot !== 'hidden' && <span className="sk-slot">{SLOT_LABEL[sk.slot] ?? sk.slot.toUpperCase()}</span>}
     </div>
   );
@@ -123,7 +124,7 @@ export function FieldUnit(p: FieldUnitProps) {
             if (r.unbounded) return <div key={r.key} className="gauge" title={`${r.label} — ${r.desc}`}><span>{r.label} <b>{v}</b></span><div className="mini"><i style={{ width: `${(v / (v + 150)) * 100}%`, background: r.color }} /></div></div>;
             return r.max <= 9
               ? <div key={r.key} className={`gauge pips${r.bullets ? ' bullets' : ''}`} title={`${r.label} — ${r.desc}`}><span>{r.counter ? `${r.label} ${v}/${r.max}` : r.label}</span>{Array.from({ length: r.max }, (_, i) => <em key={i} className={i < v ? 'on' : ''} style={i < v ? { background: r.color } : undefined} />)}</div>
-              : <div key={r.key} className="gauge" title={`${r.label} — ${r.desc}`}><span>{r.label} {v}/{r.max}</span><div className="mini"><i style={{ width: `${(v / r.max) * 100}%`, background: r.color }} /></div></div>;
+              : <div key={r.key} className="gauge" title={`${r.label} — ${r.desc}`}><span>{r.label} {v}{r.suffix ?? ''}/{r.max}{r.suffix ?? ''}</span><div className="mini"><i style={{ width: `${(v / r.max) * 100}%`, background: r.color }} /></div></div>;
           })}
         </div>
       )}

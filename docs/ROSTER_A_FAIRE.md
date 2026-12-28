@@ -7,7 +7,7 @@ Statut : [ ] à faire · [x] fini. Pas de kit ni de placeholder en jeu avant que
 3. [x] Mahito (Jujutsu Kaisen) — jouable (sprites à venir)
 4. [x] Simon (Gurren Lagann) — jouable (sprites à venir)
 5. [x] Erza (Scarlet, Fairy Tail) — jouable
-6. [x] Jeanne Alter (Fate/Grand Order) — jouable (sprites à venir)
+6. [x] Jeanne Alter (Fate/Grand Order) — jouable (cartes FGO, NP 300 %, spells)
 7. [ ] Zani (Wuthering Waves)
 8. [ ] Tooru / WOU (Wonder of U) (JoJolion, partie 8)
 9. [ ] Guts (Berserk)

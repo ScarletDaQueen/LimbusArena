@@ -212,7 +212,7 @@ function UnitCard({ upgraded, u, view, selected, targetable, onClick, onInfo, fl
         return r.max <= 9 ? (
           <div key={r.key} className={`gauge pips${r.bullets ? ' bullets' : ''}`} title={r.desc}><span>{r.counter ? `${r.label} ${v}/${r.max}` : r.label}</span>{Array.from({ length: r.max }, (_, i) => <em key={i} className={i < v ? 'on' : ''} style={i < v ? { background: r.color } : undefined} />)}</div>
         ) : (
-          <div key={r.key} className="gauge" title={r.desc}><span>{r.label} {v}/{r.max}</span><div className="mini"><i style={{ width: `${(v / r.max) * 100}%`, background: r.color }} /></div></div>
+          <div key={r.key} className="gauge" title={r.desc}><span>{r.label} {v}{r.suffix ?? ''}/{r.max}{r.suffix ?? ''}</span><div className="mini"><i style={{ width: `${(v / r.max) * 100}%`, background: r.color }} /></div></div>
         );
       })}
       {upgraded && upgraded.length > 0 && !view.dead && (
@@ -501,6 +501,8 @@ export function BattleScreen({ h }: { h: Handle }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [plan, setPlan] = useState<Record<string, { skillId: string; target: string | null }>>({});
   const [armorMenu, setArmorMenu] = useState<string | null>(null);
+  const [spellMenu, setSpellMenu] = useState<string | null>(null);
+  const [spellPlan, setSpellPlan] = useState<Record<string, string[]>>({});
   const [preview, setPreview] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [rp, setRp] = useState<Replay | null>(null);
@@ -518,7 +520,7 @@ export function BattleScreen({ h }: { h: Handle }) {
       const p = core.prevBattle;
       const hp: Record<string, number> = {}, sp: Record<string, number> = {}, dead: Record<string, boolean> = {}, stag: Record<string, boolean> = {};
       p.units.forEach((u) => { hp[u.uid] = u.hp; sp[u.uid] = u.sp; dead[u.uid] = !u.alive; stag[u.uid] = u.staggered; });
-      setPlan({}); setSelected(null); setPreview(null);
+      setPlan({}); setSpellPlan({}); setSelected(null); setPreview(null);
       setRp({ events: groupAoe(core.lastEvents), i: 0, cur: null, hp, sp, dead, stag, shield: {}, stage: null, focus: null });
     }
   });
@@ -688,7 +690,7 @@ export function BattleScreen({ h }: { h: Handle }) {
   };
   const ready = actors.every((u) => plan[u.uid]);
   const submit = () => {
-    const actions: Action[] = actors.map((u) => ({ unit: u.uid, skillId: plan[u.uid].skillId, target: plan[u.uid].target }));
+    const actions: Action[] = actors.map((u) => ({ unit: u.uid, skillId: plan[u.uid].skillId, target: plan[u.uid].target, ...(spellPlan[u.uid]?.length ? { spells: spellPlan[u.uid] } : {}) }));
     const e = core.submitActions(actions);
     setErr(e);
     h.session.flush();
@@ -804,6 +806,7 @@ export function BattleScreen({ h }: { h: Handle }) {
           return (
             <div key={u.uid} className={`hud-panel ${selected === u.uid ? 'sel' : ''} ${can ? '' : 'off'}`} onClick={() => can && setSelected(u.uid)} style={{ ['--accent' as string]: getChar(u.charId).color }}>
               <div className="hp-title">{getChar(u.charId).name.toUpperCase()} <small>{getChar(u.charId).title}</small>{!lu.alive ? ' ☠' : lu.staggered ? ' — STAGGER' : ''}
+                {getChar(lu.charId).spells && Number(lu.flags['card1'] ?? 0) > 0 && <span className={`chain-prev cc-${['', 'quick', 'arts', 'buster'][Number(lu.flags['card1'])]}`} title="Dernière carte jouée : la prochaine forme un combo avec elle">Chain : {['', 'Quick', 'Arts', 'Buster'][Number(lu.flags['card1'])]} →</span>}
                 {can && lu.hand.length > 0 && <span className="hand">{lu.hand.map((x, i) => <b key={i} className={`tier t-${x}`}>{x.toUpperCase()}</b>)}</span>}</div>
               {can ? (
                 <div className="sk-row">
@@ -818,6 +821,19 @@ export function BattleScreen({ h }: { h: Handle }) {
                         onClick={() => { setSelected(lu.uid); setPreviewUid(null); setArmorMenu(lu.uid); }}>
                         <SkillIcon sk={rep} picked={!!gPicked} />
                         <span className="sk-name">{gPicked ? gPicked.name.replace('Requip : ', '↻ ') : gdef.name}</span>
+                      </button>
+                    );
+                  })()}
+                  {(() => {
+                    const sd = getChar(lu.charId);
+                    if (!sd.spells?.length || !sd.spellButton) return null;
+                    const chosen = spellPlan[lu.uid] ?? [];
+                    const rep: SkillDef = { ...atk[0], id: sd.spellButton.iconId, slot: 'hidden', name: sd.spellButton.name, description: sd.spellButton.description, coins: [] };
+                    return (
+                      <button key="spells" className={`sk-btn ${chosen.length ? 'picked' : ''}`} title={sd.spellButton.name}
+                        onClick={() => { setSelected(lu.uid); setPreviewUid(null); setSpellMenu(lu.uid); }}>
+                        <SkillIcon sk={rep} picked={chosen.length > 0} count={false} />
+                        <span className="sk-name">{chosen.length ? `✦ ${sd.spellButton.name} (${chosen.length})` : sd.spellButton.name}</span>
                       </button>
                     );
                   })()}
@@ -878,6 +894,33 @@ export function BattleScreen({ h }: { h: Handle }) {
                       {url && <img src={url} alt="" draggable={false} />}
                       <b>{s.name.replace('Requip : ', '')}</b>
                       <small>{ok ? s.conditionText?.replace(/^Armure : /, '') : 'Armure actuelle'}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+      {spellMenu && (() => {
+        const mu = live.find((x) => x.uid === spellMenu);
+        if (!mu) return null;
+        const md = getChar(mu.charId);
+        const chosen = spellPlan[mu.uid] ?? [];
+        return (
+          <div className="pick-overlay" onClick={() => setSpellMenu(null)}>
+            <div className="pick-menu" onClick={(e) => e.stopPropagation()}>
+              <div className="pick-title">{md.spellButton?.name ?? 'Spells'} <small>Active les sorts de ce tour (gratuits, avec recharge)</small><button className="pick-x" onClick={() => setSpellMenu(null)}>✕</button></div>
+              <div className="pick-grid">
+                {(md.spells ?? []).map((sp) => {
+                  const cd = Number(mu.flags['cd_' + sp.id] ?? 0);
+                  const on = chosen.includes(sp.id);
+                  return (
+                    <button key={sp.id} className={`pick-card ${on ? 'picked' : ''}`} disabled={cd > 0}
+                      onClick={() => setSpellPlan((p) => ({ ...p, [mu.uid]: on ? chosen.filter((x) => x !== sp.id) : [...chosen, sp.id] }))}>
+                      <b>{sp.name}</b>
+                      <small>{cd > 0 ? `Recharge : ${cd} tour${cd > 1 ? 's' : ''}` : on ? '✔ Activé ce tour' : 'Prêt'}</small>
+                      <small>{sp.description}</small>
                     </button>
                   );
                 })}
