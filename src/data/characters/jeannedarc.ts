@@ -10,11 +10,11 @@ import type { CardType, CharacterDef, Ctx, SkillDef, SkillRuntime, SpellDef, Uni
 // =====================================================================
 export const JD_TUNING = {
   npMax: 300, npCost: 100,
-  npTurn: 5, npHurt: 8, npHit: 2,
-  npCard: { quick: 8, arts: 16, buster: 8 } as Record<CardType, number>,
+  npTurn: 3, npHurt: 5, npHit: 1,
+  npCard: { quick: 5, arts: 10, buster: 5 } as Record<CardType, number>,
   magicRes: 0.1,
-  quickPoise: 3, quickPoiseCount: 2, artsNp: 60, busterClash: 1, busterDmg: 1,
-  mixedPoise: 1, mixedNp: 15, rainbowHeal: 0.1, rainbowNp: 25,
+  quickPoise: 3, quickPoiseCount: 2, artsNp: 40, busterClash: 1, busterDmg: 1,
+  mixedPoise: 1, mixedNp: 10, rainbowHeal: 0.1, rainbowNp: 15,
   b1: { prot: 1, clash: 1 }, b2: { prot: 2, clash: 2 }, b3: { prot: 3, clash: 3 }, npClash: 4,
   protNp: 3, healPerOc: 0.08,
   cd: { revelation: 5, prayer: 6, light: 6 },
@@ -116,10 +116,10 @@ const SPELLS: SpellDef[] = [
   },
   {
     id: 'prayer', name: 'After Pure Prayer EX', cooldown: T.cd.prayer,
-    description: `Toute l'équipe : +1 Damage Up ce tour. Jeanne gagne +30 % de NP et ses cartes Arts infligent +30 % ce tour. Recharge ${T.cd.prayer} tours.`,
+    description: `Toute l'équipe : +1 Damage Up ce tour. Jeanne gagne +20 % de NP et ses cartes Arts infligent +30 % ce tour. Recharge ${T.cd.prayer} tours.`,
     use(c) {
       for (const a of c.alliesOf(c.self)) if (a.alive) c.addStatus(a, 'damage_up', 1, 0);
-      c.addRes(c.self, NP, 30); c.setFlag(c.self, 'prayer', 1);
+      c.addRes(c.self, NP, 20); c.setFlag(c.self, 'prayer', 1);
     },
   },
   {
