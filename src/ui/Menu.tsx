@@ -62,8 +62,8 @@ function Announce() {
     <div className="ann" onClick={() => setI((n) => (n + 1) % Math.max(1, slides.length))} title="Annonce suivante">
       {s && <div className="ann-slide" key={i} style={{ background: s.bg }}>
         <div className="ann-grid" />
-        {s.left && <img className="ann-sp l" src={s.left} alt="" draggable={false} />}
-        {s.right && <img className="ann-sp r" src={s.right} alt="" draggable={false} />}
+        {s.left && <img className={`ann-sp l ${s.left.includes('jeannedarc/') ? 'inv' : ''}`} src={s.left} alt="" draggable={false} />}
+        {s.right && <img className={`ann-sp r ${s.right.includes('jeannedarc/') ? 'inv' : ''}`} src={s.right} alt="" draggable={false} />}
         <div className="ann-clash" />
         <div className="ann-text">{s.text}<small>annonce temporaire</small></div>
       </div>}

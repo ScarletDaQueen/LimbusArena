@@ -1355,3 +1355,9 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 /* --- Jeanne Alter : cadrage (agrandie) --- */
 .hud-sprite.portrait[data-char=jeannealter] img,.fgt .portrait.sprite[data-char=jeannealter] img{scale:1.4;transform-origin:50% 100%}
 .cc-art .portrait[data-char=jeannealter] img,.im-portrait.portrait[data-char=jeannealter] img{scale:1.25;transform-origin:50% 100%}
+
+/* Sprites dessinés vers la gauche (Jeanne d'Arc) : annonce du menu inversée */
+.ann-sp.l.inv{transform:scaleX(-1);animation-name:lungeLi}
+.ann-sp.r.inv{transform:none;animation-name:lungeRi}
+@keyframes lungeLi{0%{transform:scaleX(-1) translateX(80%);opacity:0}35%{transform:scaleX(-1) translateX(-18%);opacity:1}50%{transform:scaleX(-1) translateX(-8%)}100%{transform:scaleX(-1) translateX(0)}}
+@keyframes lungeRi{0%{transform:translateX(80%);opacity:0}35%{transform:translateX(-18%);opacity:1}50%{transform:translateX(-8%)}100%{transform:translateX(0)}}
