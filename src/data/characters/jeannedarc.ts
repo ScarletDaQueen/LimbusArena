@@ -146,9 +146,9 @@ export const jeannedarc: CharacterDef = {
     { key: NP, label: 'NP', max: T.npMax, initial: 0, color: '#e8d27a', counter: true, suffix: '%', desc: `Noble Phantasm : ${T.npCard.quick}/${T.npCard.arts}/${T.npCard.buster} % par carte Quick/Arts/Buster, +${T.npHit} % par coup, +${T.npTurn} % par tour, +${T.npHurt} % quand elle encaisse un coup. ${T.npCost} % pour lancer le NP ; au-delà : Overcharge (max 300 %).` },
   ],
   passives: [
-    { id: 'cards', name: 'Command Cards', description: 'S1 = Quick, S2 = Arts, S3 = Buster. La carte jouée forme un COMBO avec celle du tour précédent : Double Quick = Poise, Double Arts = gros NP, Double Buster = Clash Power Up + Damage Up. Quick + Arts + Buster sur 3 tours = Arc-en-ciel (soin + NP).' },
-    { id: 'mres', name: 'Magic Resistance EX', description: `Subit ${T.magicRes * 100} % de dégâts en moins.` },
-    { id: 'saint', name: 'Saint', description: `+${T.npTurn} % de NP par tour et +${T.npHurt} % quand elle encaisse un coup.` },
+    { id: 'cards', icon: 'jeannedarc_cards.webp', name: 'Command Cards', description: 'S1 = Quick, S2 = Arts, S3 = Buster. La carte jouée forme un COMBO avec celle du tour précédent : Double Quick = Poise, Double Arts = gros NP, Double Buster = Clash Power Up + Damage Up. Quick + Arts + Buster sur 3 tours = Arc-en-ciel (soin + NP).' },
+    { id: 'mres', icon: 'jeannedarc_mres.webp', name: 'Magic Resistance EX', description: `Subit ${T.magicRes * 100} % de dégâts en moins.` },
+    { id: 'saint', icon: 'jeannedarc_saint.webp', name: 'Saint', description: `+${T.npTurn} % de NP par tour et +${T.npHurt} % quand elle encaisse un coup.` },
   ],
   notes: ['Chaque attaque est une carte (Quick / Arts / Buster) : enchaîne-les pour les combos.', "Sa barre de NP monte jusqu'à 300 % (Overcharge).", 'Son NP protège toute l\'équipe (invulnérabilité).'],
   hooks: {

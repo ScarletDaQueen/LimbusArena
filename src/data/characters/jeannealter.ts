@@ -174,10 +174,10 @@ export const jeannealter: CharacterDef = {
     { key: NP, label: 'NP', max: T.npMax, initial: 0, color: '#d6a73a', counter: true, suffix: '%', desc: `Noble Phantasm : ${T.npCard.quick}/${T.npCard.arts}/${T.npCard.buster} % par carte Quick/Arts/Buster, +${T.npHit} % par coup, +${T.npTurn} % par tour, +${T.npHurt} % quand elle encaisse un coup. ${T.npCost} % pour lancer le NP ; au-delà : Overcharge (max 300 %).` },
   ],
   passives: [
-    { id: 'cards', name: 'Command Cards', description: 'S1 = Quick, S2 = Arts, S3 = Buster. La carte jouée forme un COMBO avec celle du tour précédent : Double Quick = Poise, Double Arts = gros NP, Double Buster = Clash Power Up + Damage Up. Quick + Arts + Buster sur 3 tours = Arc-en-ciel (soin + NP).' },
-    { id: 'avenger', name: 'Avenger', description: `Gagne +${T.npHurt} % de NP quand elle encaisse un coup, et l'attaquant prend ${T.thornBurn} Burn (1 Count).` },
-    { id: 'restore', name: 'Self-Restoration (Magical Energy) A+', description: `+${T.npTurn} % de NP au début de chaque tour.` },
-    { id: 'oblivion', name: 'Oblivion Correction A', description: `+${T.oblivion * 100} % de dégâts infligés.` },
+    { id: 'cards', icon: 'jeannealter_cards.webp', name: 'Command Cards', description: 'S1 = Quick, S2 = Arts, S3 = Buster. La carte jouée forme un COMBO avec celle du tour précédent : Double Quick = Poise, Double Arts = gros NP, Double Buster = Clash Power Up + Damage Up. Quick + Arts + Buster sur 3 tours = Arc-en-ciel (soin + NP).' },
+    { id: 'avenger', icon: 'jeannealter_avenger.webp', name: 'Avenger', description: `Gagne +${T.npHurt} % de NP quand elle encaisse un coup, et l'attaquant prend ${T.thornBurn} Burn (1 Count).` },
+    { id: 'restore', icon: 'jeannealter_restore.webp', name: 'Self-Restoration (Magical Energy) A+', description: `+${T.npTurn} % de NP au début de chaque tour.` },
+    { id: 'oblivion', icon: 'jeannealter_oblivion.webp', name: 'Oblivion Correction A', description: `+${T.oblivion * 100} % de dégâts infligés.` },
   ],
   notes: ['Chaque attaque est une carte (Quick / Arts / Buster) : enchaîne-les pour les combos.', 'Sa barre de NP monte jusqu\'à 300 % (Overcharge).', 'Ses sorts s\'activent manuellement via le bouton « Spells ».'],
   hooks: {
