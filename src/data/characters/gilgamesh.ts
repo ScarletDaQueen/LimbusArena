@@ -94,7 +94,7 @@ const enkiduHit: SkillDef = {
 };
 const enuma: SkillDef = {
   id: 'gil_ex', name: 'Enuma Elish', slot: 'ex', sin: 'pride', kind: 'attack', damageType: 'slash',
-  basePower: 0, coinPower: 0, target: 'self', unclashable: true, coins: [],
+  basePower: 0, coinPower: 0, target: 'self', unclashable: true, priority: true, coins: [],
   forced: (u) => gate(u) && (u.res['ea'] ?? 0) >= T.eaMax,
   available: (u) => gate(u) && (u.res['ea'] ?? 0) >= T.eaMax,
   cost: { res: 'ea', amount: T.eaMax }, costText: `${T.eaMax} EA`, conditionText: `${T.eaMax} EA : OBLIGATOIRE dès que la jauge est pleine.`,
