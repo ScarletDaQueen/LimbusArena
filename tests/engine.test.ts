@@ -80,13 +80,13 @@ describe('Clash', () => {
     expect(rounds[0].data?.aCoins).toBe(2);
     expect(rounds[0].data?.bCoins).toBe(2);
   });
-  it('Unbreakable : ne se brise pas, le clash se termine et son Coin Power est divisé par 2', () => {
+  it('Unbreakable : ne se brise pas, le clash se termine et son Coin Power est figé à 1', () => {
     const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{}, { unbreakable: true }] }, { basePower: 30, coins: [{}, {}] });
     const r = resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
     expect(r.winner).toBe('b');
     expect(ra.coins.length).toBe(1); // la pièce normale est cassée, l'Unbreakable survit
     expect(ra.coins[0].unbreakable).toBe(true);
-    expect(ra.coins[0].halved).toBe(1);
+    expect(ra.coins[0].fixedPower).toBe(1);
     expect(rb.coins.length).toBe(2);
   });
   it('seules des pièces Unbreakable : le perdant ne perd rien, le clash se termine après un échange', () => {
@@ -102,14 +102,14 @@ describe('Clash', () => {
     expect(ra.coins.length).toBe(1);
     expect(ra.coins[0].unbreakable).toBe(true);
     expect(rb.coins.length).toBe(2); // le gagnant garde toutes ses pièces
-    expect(rb.coins.every((c) => c.halved === undefined)).toBe(true);
+    expect(rb.coins.every((c) => c.fixedPower === undefined)).toBe(true);
   });
   it('Unbreakable du GAGNANT : garde sa vraie puissance, rien n’est figé', () => {
     const { s, A, B, ra, rb } = setup({ basePower: 30, coins: [{ unbreakable: true }, { unbreakable: true }] }, { basePower: 1, coins: [{}, {}] });
     const r = resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
     expect(r.winner).toBe('a');
     expect(rb.coins.length).toBe(0);
-    expect(ra.coins.every((c) => c.halved === undefined)).toBe(true);
+    expect(ra.coins.every((c) => c.fixedPower === undefined)).toBe(true);
   });
   it('un camp 100 % Unbreakable qui gagne continue d’écraser les pièces adverses jusqu’à la dernière', () => {
     const { s, A, B, ra, rb } = setup({ basePower: 30, coins: [{ unbreakable: true }] }, { basePower: 1, coins: [{}, {}, {}] });

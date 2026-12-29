@@ -289,7 +289,7 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
     const others = rt.hitsAll ? enemiesOf(s, A).filter((e) => e.uid !== main.uid) : [];
     let attackMain = true;
     let attackCoins = full;
-    // Unbreakable du perdant du clash : elles attaquent APRÈS avoir été touchées (Coin Power divisé par 2).
+    // Unbreakable du perdant du clash : elles attaquent APRÈS avoir été touchées (Coin Power figé à 1).
     let followUp: (() => void) | null = null;
     // Compétence de zone : les effets « après l'attaque » (épuisement, Stagger…) ne s'appliquent qu'après la dernière cible.
     const deferAfter = rt.hitsAll && others.length > 0;

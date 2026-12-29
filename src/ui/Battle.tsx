@@ -828,7 +828,7 @@ export function BattleScreen({ h }: { h: Handle }) {
                     const sd = getChar(lu.charId);
                     if (!sd.spells?.length || !sd.spellButton) return null;
                     const chosen = spellPlan[lu.uid] ?? [];
-                    const rep: SkillDef = { ...atk[0], id: sd.spellButton.iconId, slot: 'hidden', name: sd.spellButton.name, description: sd.spellButton.description, coins: [] };
+                    const rep: SkillDef = { ...atk[0], id: sd.spellButton.iconId, slot: 'hidden', card: undefined, name: sd.spellButton.name, description: sd.spellButton.description, coins: [] };
                     return (
                       <button key="spells" className={`sk-btn ${chosen.length ? 'picked' : ''}`} title={sd.spellButton.name}
                         onClick={() => { setSelected(lu.uid); setPreviewUid(null); setSpellMenu(lu.uid); }}>
