@@ -1352,7 +1352,6 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .sk-card{position:absolute;left:-2px;top:-2px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 system-ui;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #000a;z-index:3}
 .cc-quick{background:#2e9e4f}.cc-arts{background:#2f6fd6}.cc-buster{background:#d63a3a}
 .chain-prev{margin-left:8px;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;color:#fff}
-/* --- Jeanne Alter / Jeanne d'Arc : cadrage (l'étendard déborde du cadre) --- */
-.hud-sprite.portrait[data-char=jeannealter] img,.fgt .portrait.sprite[data-char=jeannealter] img,.cc-art .portrait[data-char=jeannealter] img,.im-portrait.portrait[data-char=jeannealter] img{scale:.82;transform-origin:50% 100%}
-.hud-sprite.portrait[data-char=jeannedarc] img,.fgt .portrait.sprite[data-char=jeannedarc] img{scale:1.2;transform-origin:50% 100%}
-.cc-art .portrait[data-char=jeannedarc] img,.im-portrait.portrait[data-char=jeannedarc] img{scale:1.3;transform-origin:50% 100%}
+/* --- Jeanne Alter : cadrage (agrandie) --- */
+.hud-sprite.portrait[data-char=jeannealter] img,.fgt .portrait.sprite[data-char=jeannealter] img{scale:1.4;transform-origin:50% 100%}
+.cc-art .portrait[data-char=jeannealter] img,.im-portrait.portrait[data-char=jeannealter] img{scale:1.25;transform-origin:50% 100%}
