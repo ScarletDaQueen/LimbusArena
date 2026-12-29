@@ -6,7 +6,7 @@ import type { CardType, CharacterDef, Ctx, SkillDef, SkillRuntime, SpellDef, Uni
 //   (Double Quick = Poise, Double Arts = gros NP, Double Buster = Clash Power Up + Damage Up),
 //   barre de NP jusqu'à 300 % (Overcharge), sorts manuels (bouton « Spells »).
 //   NP « Luminosité Eternelle » (Arts) : toute l'équipe est invulnérable ce tour + Protection,
-//   soins selon l'Overcharge ; Jeanne est Bind au tour suivant (le « stun » du jeu).
+//   soins selon l'Overcharge (sans malus).
 // =====================================================================
 export const JD_TUNING = {
   npMax: 300, npCost: 100,
@@ -15,6 +15,7 @@ export const JD_TUNING = {
   magicRes: 0.1,
   quickPoise: 3, quickPoiseCount: 2, artsNp: 60, busterClash: 1, busterDmg: 1,
   mixedPoise: 1, mixedNp: 15, rainbowHeal: 0.1, rainbowNp: 25,
+  b1: { prot: 1, clash: 1 }, b2: { prot: 2, clash: 2 }, b3: { prot: 3, clash: 3 }, npClash: 4,
   protNp: 3, healPerOc: 0.08,
   cd: { revelation: 5, prayer: 6, light: 6 },
 };
@@ -25,6 +26,14 @@ const CODE: Record<CardType, number> = { quick: 1, arts: 2, buster: 3 };
 const CARD_NAME: Record<CardType, string> = { quick: 'Quick', arts: 'Arts', buster: 'Buster' };
 const CARDS: CardType[] = ['quick', 'arts', 'buster'];
 const fromCode = (n: number): CardType | null => CARDS[n - 1] ?? null;
+/** Avant les clashs : Protection + Clash Power Up à toute l'équipe (Jeanne comprise). */
+const bless = (c: Ctx, prot: number, clash: number): void => {
+  for (const a of c.alliesOf(c.self)) {
+    if (!a.alive) continue;
+    c.addStatus(a, 'protection', prot, 1);
+    c.addStatus(a, 'clash_power_up', clash, 0);
+  }
+};
 const inf = (c: Ctx, id: string, p: number, k: number): void => { if (c.target?.alive) c.addStatus(c.target, id, p, k); };
 
 function cardEffect(c: Ctx, card: CardType, full: boolean): void {
@@ -56,35 +65,38 @@ const s1: SkillDef = {
   id: 'jd_s1', name: 'Holy Banner Thrust', slot: 's1', sin: 'pride', kind: 'attack', damageType: 'pierce', card: 'quick',
   basePower: 3, coinPower: 3, target: 'single',
   coins: [{ onHit: (c) => c.addStatus(c.self, 'protection', 1, 1) }, { onHit: (c) => c.addStatus(c.self, 'protection', 1, 1) }],
-  description: `[QUICK] Deux coups d'étendard : chaque pièce qui touche donne 1 Protection (1 Count) à Jeanne. NP +${T.npCard.quick}.`,
+  onUse(c) { bless(c, T.b1.prot, T.b1.clash); },
+  description: `[QUICK] Avant les clashs : toute l'équipe gagne ${T.b1.prot} Protection et ${T.b1.clash} Clash Power Up. Deux coups d'étendard : chaque pièce qui touche donne 1 Protection (1 Count) à Jeanne. NP +${T.npCard.quick}.`,
 };
 const s2: SkillDef = {
   id: 'jd_s2', name: 'Divine Judgement', slot: 's2', sin: 'pride', kind: 'attack', damageType: 'blunt', card: 'arts',
   basePower: 4, coinPower: 4, target: 'single',
   coins: [{}, { onHead: (c) => inf(c, 'bind', 1, 1), headText: 'Bind 1' }],
-  description: `[ARTS] Jugement divin : 2 coups. La 2e pièce, sur Face, inflige 1 Bind (la cible est « Bound »). NP +${T.npCard.arts}.`,
+  onUse(c) { bless(c, T.b2.prot, T.b2.clash); },
+  description: `[ARTS] Avant les clashs : toute l'équipe gagne ${T.b2.prot} Protection et ${T.b2.clash} Clash Power Up. Jugement divin : 2 coups. La 2e pièce, sur Face, inflige 1 Bind (la cible est « Bound »). NP +${T.npCard.arts}.`,
 };
 const s3: SkillDef = {
   id: 'jd_s3', name: 'True Name Revelation', slot: 's3', sin: 'pride', kind: 'attack', damageType: 'slash', card: 'buster',
   basePower: 5, coinPower: 4, target: 'single',
   coins: [0, 1, 2].map(() => ({ onHit: (c: Ctx) => inf(c, 'fragile', 1, 1) })),
-  description: `[BUSTER] La vérité mise à nu : 3 coups, chaque pièce qui touche inflige 1 Fragile (1 Count) — la défense de la cible s'effondre. NP +${T.npCard.buster}.`,
+  onUse(c) { bless(c, T.b3.prot, T.b3.clash); },
+  description: `[BUSTER] Avant les clashs : toute l'équipe gagne ${T.b3.prot} Protection et ${T.b3.clash} Clash Power Up. La vérité mise à nu : 3 coups, chaque pièce qui touche inflige 1 Fragile (1 Count) — la défense de la cible s'effondre. NP +${T.npCard.buster}.`,
 };
 const ex: SkillDef = {
   id: 'jd_ex', name: 'Luminosité Eternelle', slot: 'ex', sin: 'pride', kind: 'attack', damageType: 'blunt', card: 'arts',
   basePower: 0, coinPower: 0, target: 'self', unclashable: true, coins: [],
   cost: { res: NP, amount: T.npCost }, costText: `${T.npCost} % NP`, conditionText: `NP ≥ ${T.npCost} %.`,
-  description: `NOBLE PHANTASM [ARTS] : TOUTE l'équipe est INVULNÉRABLE ce tour et gagne ${T.protNp} Protection (ce tour et le suivant). OVERCHARGE (200 % / 300 %) : soigne l'équipe de ${T.healPerOc * 100} % des PV max par niveau. Demerit : Jeanne est Bind au tour suivant. Vide toute la jauge.`,
+  description: `NOBLE PHANTASM [ARTS] : TOUTE l'équipe est INVULNÉRABLE ce tour et gagne ${T.protNp} Protection (ce tour et le suivant) et ${T.npClash} Clash Power Up. OVERCHARGE (200 % / 300 %) : soigne l'équipe de ${T.healPerOc * 100} % des PV max par niveau. Vide toute la jauge (aucun malus pour Jeanne).`,
   onUse(c, _sk: SkillRuntime) {
     const oc = 1 + Math.floor(np(c.self) / 100);
     c.log(`LUMINOSITÉ ETERNELLE ! Overcharge ×${oc}`, 'ultimate', { uid: c.self.uid });
-    for (const a of c.alliesOf(c.self).concat(c.self)) {
+    for (const a of c.alliesOf(c.self)) {
       if (!a.alive) continue;
       a.invulnerable = true;
       c.addStatus(a, 'protection', T.protNp, 1); c.addStatus(a, 'protection', T.protNp, 1, { next: true });
+      c.addStatus(a, 'clash_power_up', T.npClash, 0);
       if (oc > 1) c.heal(a, Math.round(a.maxHp * T.healPerOc * (oc - 1)));
     }
-    c.addStatus(c.self, 'bind', 2, 1, { next: true });
     c.addRes(c.self, NP, -np(c.self));
   },
 };
@@ -106,7 +118,7 @@ const SPELLS: SpellDef[] = [
     id: 'prayer', name: 'After Pure Prayer EX', cooldown: T.cd.prayer,
     description: `Toute l'équipe : +1 Damage Up ce tour. Jeanne gagne +30 % de NP et ses cartes Arts infligent +30 % ce tour. Recharge ${T.cd.prayer} tours.`,
     use(c) {
-      for (const a of c.alliesOf(c.self).concat(c.self)) if (a.alive) c.addStatus(a, 'damage_up', 1, 0);
+      for (const a of c.alliesOf(c.self)) if (a.alive) c.addStatus(a, 'damage_up', 1, 0);
       c.addRes(c.self, NP, 30); c.setFlag(c.self, 'prayer', 1);
     },
   },
@@ -115,7 +127,7 @@ const SPELLS: SpellDef[] = [
     description: `Tous les adversaires : 2 Fragile ce tour (défense en baisse). Toute l'équipe : 1 Protection (1 Count). Recharge ${T.cd.light} tours.`,
     use(c) {
       for (const e of c.enemiesOf(c.self)) if (e.alive) c.addStatus(e, 'fragile', 2, 0);
-      for (const a of c.alliesOf(c.self).concat(c.self)) if (a.alive) c.addStatus(a, 'protection', 1, 1);
+      for (const a of c.alliesOf(c.self)) if (a.alive) c.addStatus(a, 'protection', 1, 1);
     },
   },
 ];
@@ -138,7 +150,7 @@ export const jeannedarc: CharacterDef = {
     { id: 'mres', name: 'Magic Resistance EX', description: `Subit ${T.magicRes * 100} % de dégâts en moins.` },
     { id: 'saint', name: 'Saint', description: `+${T.npTurn} % de NP par tour et +${T.npHurt} % quand elle encaisse un coup.` },
   ],
-  notes: ['Chaque attaque est une carte (Quick / Arts / Buster) : enchaîne-les pour les combos.', "Sa barre de NP monte jusqu'à 300 % (Overcharge).", 'Son NP protège toute l\'équipe (invulnérabilité), au prix de son tour suivant.'],
+  notes: ['Chaque attaque est une carte (Quick / Arts / Buster) : enchaîne-les pour les combos.', "Sa barre de NP monte jusqu'à 300 % (Overcharge).", 'Son NP protège toute l\'équipe (invulnérabilité).'],
   hooks: {
     onTurnStart(c) {
       const u = c.self;

@@ -1,6 +1,7 @@
 import '../src/data';
 import { describe, expect, it } from 'vitest';
 import { createBattle, resolveTurn } from '../src/engine';
+import { getChar } from '../src/engine/registry';
 
 const mk = (seed = 3) => createBattle([['jeannedarc', 'sonic'], ['rodion', 'goku']], seed);
 type S = ReturnType<typeof mk>;
@@ -25,6 +26,16 @@ describe("Jeanne d'Arc (Ruler)", () => {
     expect(s.history.some((e) => e.text.includes('Overcharge ×3'))).toBe(true);
     expect(s.units.find((u) => u.uid === ally.uid)!.hp).toBeGreaterThan(10);
     expect(jd(s).res['np']).toBeLessThan(30);
+  });
+  it('ses cartes donnent Protection + Clash Power Up aux alliés avant les clashs', () => {
+    let s = mk(); freeze(s);
+    const sk = getChar('jeannedarc').skills.find((k) => k.id === 'jd_s3')!;
+    const orig = sk.onUse!; let seen: Record<string, { potency: number }> | null = null;
+    sk.onUse = (c, rt) => { orig(c, rt); seen = { ...c.alliesOf(c.self)[0].statuses }; };
+    s = act(s, 'jd_s3');
+    sk.onUse = orig;
+    expect(seen!['protection']?.potency).toBe(3);
+    expect(seen!['clash_power_up']?.potency).toBe(3);
   });
   it('sorts utilisables et en recharge', () => {
     let s = mk(); freeze(s);

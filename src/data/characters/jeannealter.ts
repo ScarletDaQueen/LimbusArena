@@ -140,7 +140,7 @@ const SPELLS: SpellDef[] = [
     id: 'witch', name: 'Dragon Witch EX', cooldown: T.cd.witch,
     description: `Tous les alliés : +2 Damage Up ce tour et le suivant (+3 pour les alliés Dragon : Natsu, Ragna). Recharge ${T.cd.witch} tours.`,
     use(c) {
-      for (const a of c.alliesOf(c.self).concat(c.self)) {
+      for (const a of c.alliesOf(c.self)) {
         if (!a.alive) continue;
         const p = ['natsu', 'ragna'].includes(a.charId) ? 3 : 2;
         c.addStatus(a, 'damage_up', p, 0); c.addStatus(a, 'damage_up', p, 0, { next: true });
