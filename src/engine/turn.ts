@@ -256,9 +256,14 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
 
   function runUnit(uid: string): void {
     const u = unitById(s, uid);
-    if (!u.alive || u.staggered || done.has(uid)) return;
+    if (!u.alive || done.has(uid)) return;
     const plan = plans.get(uid)!;
     const def = getSkillDef(u, plan.skillId);
+    if (u.staggered) {
+      // Staggered avant d'avoir agi : la compétence est perdue (et on le dit, pour que ça ne ressemble pas à un bug).
+      if (def.kind !== 'evade') pushEvent(s, 'info', `${defOf(u).name} est en Stagger avant d'avoir agi : ${def.name} est annulée.`, { uid: u.uid, cancelled: def.id });
+      return;
+    }
     if (def.kind === 'evade') return;
     done.add(uid);
     const target = resolveTarget(u, plan, def.target, !!def.allyChoice);
