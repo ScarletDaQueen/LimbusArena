@@ -31,7 +31,7 @@ describe('Gilgamesh', () => {
   it('Gate ouverte : EA se charge (S1 +5, S2/Gate +10, S3 +15) puis Enuma Elish est obligatoire', () => {
     let s = mk();
     const g = gil(s); const foes = s.units.filter((u) => u.team === 1);
-    g.flags['gate'] = true;
+    g.flags['gate'] = true; g.hp = g.maxHp = 99999; // les ennemis le frappent pendant sa pause : on évite qu'il soit en Stagger
     foes.forEach((f) => { f.hp = f.maxHp = 5000; });
     const hit = (id: string) => { s = resolveTurn(s, [{ unit: gil(s).uid, skillId: id, target: foes[0].uid }]); };
     hit('gil_s1'); expect(gil(s).res['ea']).toBe(5);
@@ -40,7 +40,8 @@ describe('Gilgamesh', () => {
     const before = s.units.filter((u) => u.team === 1).map((u) => u.hp);
     s = resolveTurn(s, [{ unit: gil(s).uid, skillId: 'gil_ex', target: null }]);
     const after = s.units.filter((u) => u.team === 1);
-    after.forEach((u, i) => { expect(u.hp).toBeLessThanOrEqual(before[i] * 0.76); expect(u.statuses['rupture']?.potency).toBeGreaterThanOrEqual(24); expect(u.statuses['bleed']?.potency).toBeGreaterThanOrEqual(24); });
+    after.forEach((u, i) => { expect(u.hp).toBeLessThanOrEqual(before[i] * 0.76); expect(u.statuses['rupture']?.potency).toBeGreaterThanOrEqual(24); });
+    expect(s.events.filter((e) => /reçoit Bleed 24/.test(e.text)).length).toBe(2); // Enuma agit en priorité : le Bleed est déjà consommé quand les ennemis agissent
     expect(gil(s).res['ea']).toBe(0);
     // 2 tours sans agir
     expect(canAct(gil(s))).toBe(false);
