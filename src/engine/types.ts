@@ -133,8 +133,8 @@ export interface CoinRuntime {
   power: number;
   unbreakable: boolean;
   dmgBonus: number;
-  /** Coin Power figé (Unbreakable qui a perdu un clash : fixé à 1). */
-  fixedPower?: number;
+  /** Unbreakable ayant perdu des manches : son Coin Power est divisé par 2 à chaque manche perdue (nombre de divisions). */
+  halved?: number;
 }
 
 /** Instance d'une compétence en cours d'utilisation (modifiable par les hooks). */

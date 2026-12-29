@@ -220,13 +220,13 @@ const p = (u: Unit, id: string) => u.statuses[id]?.potency ?? 0;
 //  Puissance
 // ---------------------------------------------------------------------
 function coinPowerOf(s: BattleState, u: Unit, rt: SkillRuntime, coin: CoinRuntime, isClash: boolean): number {
-  if (coin.fixedPower !== undefined) return coin.fixedPower;
   let v = coin.power;
   v += p(u, 'coin_power_up') - p(u, 'coin_power_down');
   if (coin.power > 0) v += p(u, 'plus_coin_boost') - p(u, 'plus_coin_drop');
   const h = defOf(u).hooks?.coinPowerMod;
   if (h) v += h(makeCtx(s, u, { sk: rt, coin }), rt, coin, isClash);
   const par = p(u, 'paralyze');
+  if (coin.halved) v = Math.floor(v / 2 ** coin.halved);
   if (par > coin.index && !rt.def.id.startsWith('__')) v = Math.min(v, 0);
   return v;
 }
@@ -483,7 +483,7 @@ const canClash = (u: Unit): boolean => u.alive && !u.staggered;
 /**
  * Clash façon Limbus :
  *  - les deux camps lancent toutes leurs pièces ; la puissance la plus basse perd UNE pièce (la dernière pièce cassable) ;
- *  - une pièce Unbreakable ne se casse jamais : à chaque manche perdue son Coin Power est figé à 1 immédiatement et la compétence perdante attaque APRÈS avoir été touchée ;
+ *  - une pièce Unbreakable ne se casse jamais : à chaque manche perdue son Coin Power est divisé par 2 immédiatement et la compétence perdante attaque APRÈS avoir été touchée ;
  *  - le clash se termine quand un camp n'a plus de pièce cassable, ou dès que l'un des deux meurt / est Stagger.
  */
 export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B: { u: Unit; rt: SkillRuntime }): ClashResult {
@@ -524,8 +524,8 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
     } else {
       note = `${nameOf(L.u)} n'a que des pièces Unbreakable : elles ne se brisent pas`;
     }
-    // Unbreakable : elle ne se brise pas, mais dès qu'on perd une manche son Coin Power est figé à 1 (pour la suite du clash comme pour l'attaque).
-    for (const c of L.rt.coins) if (c.unbreakable) c.fixedPower = 1;
+    // Unbreakable : elle ne se brise pas, mais à chaque manche perdue son Coin Power est divisé par 2 (pour la suite du clash comme pour l'attaque).
+    for (const c of L.rt.coins) if (c.unbreakable) c.halved = (c.halved ?? 0) + 1;
     lastLoser = loser;
     pushEvent(s, 'clashRound', `${nameOf(A.u)} ${ra.power} vs ${rb.power} ${nameOf(B.u)} — ${note}${tieBreak ? ' (arbitrage pile/face)' : ''}. Pièces : ${A.rt.coins.length} / ${B.rt.coins.length}`, { ...common, loser, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length });
     // Plus de pièce cassable chez le perdant : le clash est terminé.
@@ -549,8 +549,8 @@ function concludeClash(s: BattleState, A: Side, B: Side, winner: 'a' | 'b' | nul
   if (winner) {
     const W = winner === 'a' ? A : B;
     const L = winner === 'a' ? B : A;
-    // Unbreakable survivantes du perdant : Coin Power figé à 1 (elles attaqueront après avoir été touchées).
-    if (canClash(L.u)) for (const c of L.rt.coins) if (c.unbreakable) c.fixedPower = 1;
+    // Unbreakable survivantes du perdant : Coin Power divisé par 2 au moins une fois (elles attaqueront après avoir été touchées).
+    if (canClash(L.u)) for (const c of L.rt.coins) if (c.unbreakable && !c.halved) c.halved = 1;
     pushEvent(s, 'clash', `${nameOf(W.u)} remporte le Clash !`, { winner: W.u.uid, loser: L.u.uid });
     W.u.stats.clashWon++;
     L.u.stats.clashLost++;
