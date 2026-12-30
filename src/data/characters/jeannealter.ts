@@ -24,7 +24,7 @@ export const JA_TUNING = {
   mixedPoise: 1, mixedNp: 15,
   rainbowHeal: 0.1, rainbowNp: 25,
   thornBurn: 1,
-  ocDmg: 0.25, npBurn: 2, npBurnCount: 2, curse: 1,
+  npClash: 1, npClash300: 2, ocDmg: 0.25, npBurn: 2, npBurnCount: 2, curse: 1,
   cd: { selfMod: 5, witch: 6, dream: 6 },
   dreamHp: 0.15, dreamBuster: 0.5, dreamNp: 30,
 };
@@ -100,16 +100,22 @@ const ex: SkillDef = {
   id: 'ja_ex', name: 'La Grondement du Haine', slot: 'ex', sin: 'wrath', kind: 'attack', damageType: 'blunt', card: 'buster',
   basePower: 7, coinPower: 5, target: 'single',
   coins: [0, 1, 2, 3].map((i) => ({
-    onHit: (c: Ctx) => inf(c, 'burn', T.npBurn + Math.max(0, Number(c.self.flags['oc'] ?? 1) - 1), T.npBurnCount),
+    unbreakable: true,
+    onHit: (c: Ctx) => {
+      inf(c, 'burn', T.npBurn + Math.max(0, Number(c.self.flags['oc'] ?? 1) - 1), T.npBurnCount);
+      // Dernière pièce : le Burn de la cible se déclenche aussitôt (sa Potency est infligée en dégâts).
+      if (i === 3 && c.target?.alive) c.activateStatus(c.target, 'burn');
+    },
     onHead: i === 3 ? (c: Ctx) => inf(c, 'fragile', T.curse * Number(c.self.flags['oc'] ?? 1), 2) : undefined,
-    headText: i === 3 ? 'Curse (Fragile) selon l’Overcharge' : undefined,
+    headText: i === 3 ? 'Curse (Fragile) selon l’Overcharge · le Burn de la cible se déclenche' : undefined,
   })),
   cost: { res: NP, amount: T.npCost }, costText: `${T.npCost} % NP`, conditionText: `NP ≥ ${T.npCost} %.`,
-  description: `NOBLE PHANTASM [BUSTER] : annule les buffs de la cible, puis 4 frappes (Burn par pièce). OVERCHARGE (NP 200 % / 300 %) : +${T.ocDmg * 100} % de dégâts par niveau, Burn renforcé, et la dernière pièce (Face) maudit la cible (Fragile). Vide toute la jauge.`,
+  description: `NOBLE PHANTASM [BUSTER] : annule les buffs de la cible, puis 4 frappes Unbreakable (Burn par pièce ; la dernière déclenche le Burn de la cible). Clash Power Up +1 (+2 à 300 % de NP). OVERCHARGE (NP 200 % / 300 %) : +${T.ocDmg * 100} % de dégâts par niveau, Burn renforcé, et la dernière pièce (Face) maudit la cible (Fragile). Vide toute la jauge.`,
   onUse(c, sk: SkillRuntime) {
     const oc = 1 + Math.floor(np(c.self) / 100); // le coût (100) est déjà payé : le reste donne l'Overcharge
     c.setFlag(c.self, 'oc', oc);
     sk.dmgBonus += T.ocDmg * (oc - 1);
+    c.addStatus(c.self, 'clash_power_up', oc >= 3 ? T.npClash300 : T.npClash, 0, { next: false }); // utilisé dès le clash de ce tour
     c.log(`Overcharge ×${oc} !`, 'info', { uid: c.self.uid });
   },
   beforeAttack(c) {

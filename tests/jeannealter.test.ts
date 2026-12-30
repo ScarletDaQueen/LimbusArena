@@ -1,5 +1,6 @@
 import '../src/data';
 import { describe, expect, it } from 'vitest';
+import { getChar } from '../src/engine/registry';
 import { createBattle, resolveTurn, validateActions } from '../src/engine';
 
 const mk = (seed = 3) => createBattle([['jeannealter', 'sonic'], ['rodion', 'goku']], seed);
@@ -55,5 +56,22 @@ describe('Jeanne Alter (FGO)', () => {
     let s = mk(); freeze(s);
     s = act(s, 'ja_s1', ['selfmod', 'witch']);
     expect(Number(ja(s).flags['selfmod'])).toBeGreaterThan(0);
+  });
+  it('NP : pièces Unbreakable, Clash Power Up +1 (+2 à 300 %) et dernière pièce qui déclenche le Burn', () => {
+    const def = getChar('jeannealter').skills.find((x) => x.id === 'ja_ex')!;
+    expect(def.coins.length).toBe(4);
+    expect(def.coins.every((c) => c.unbreakable)).toBe(true);
+    const orig = def.onUse!;
+    let seen = 0;
+    def.onUse = function (c, sk) { orig.call(this, c, sk); seen = c.self.statuses['clash_power_up']?.potency ?? 0; };
+    try {
+      for (const [npv, cpu] of [[100, 1], [200, 1], [300, 2]] as const) {
+        let s = mk(); freeze(s);
+        ja(s).res['np'] = npv; seen = 0;
+        s = act(s, 'ja_ex');
+        expect(seen, `Clash Power Up à ${npv} % NP`).toBe(cpu);
+        expect(s.history.some((e) => /Burn \(activé\)/.test(e.text)), `Burn déclenché à ${npv} %`).toBe(true);
+      }
+    } finally { def.onUse = orig; }
   });
 });
