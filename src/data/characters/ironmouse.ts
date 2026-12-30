@@ -58,7 +58,7 @@ export const ironmouse: CharacterDef = {
   source: 'Création originale', official: false,
   description: "La reine démon du chaos : chaque pièce Tails nourrit son Chaos, qui amplifie ses dégâts. Plus elle rate, plus elle devient dangereuse, jusqu'à son décret qui embrase tous les ennemis.",
   spMin: T.spFloor, hp: 175, speed: [3, 6], defense: 52, offense: 60, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1.25, blunt: 1 },
+  res: { slash: 0.25, pierce: 2, blunt: 1 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 0.75 },
   skills: [s1, s2, s3, ex, dodge],
   resources: [{ key: 'chaos', label: 'Chaos', max: T.chaosMax, initial: 0, color: '#b455e8', desc: `+1 par pièce Tails. Dégâts +${T.dmgPerChaos * 100} %/pt. Tantrum à ${T.tantrumCost}, Decree à ${T.decreeCost}.` }],

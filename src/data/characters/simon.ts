@@ -201,7 +201,7 @@ export const simon: CharacterDef = {
   description: "Le Foreur au pendentif-foreuse. Faible tout seul, mais sa Spiral Power monte sans limite et de plus en plus vite. Avec 100 Spiral, il fusionne avec Gurren Lagann et sa Détermination le rend invincible.",
   clashCap: 20,
   hp: 777, speed: [3, 6], defense: 50, offense: 55, staggerThresholds: [50],
-  res: { slash: 2, pierce: 0.9, blunt: 1 },
+  res: { slash: 2, pierce: 0.25, blunt: 1 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 0.85, envy: 1 },
   skills: [s1, s2, s3, def, combine, glS1, glS2, glS3, glEx, ttForm, ttS1, ttS2, ttS3, ttEx, core, hold],
   resources: [

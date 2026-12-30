@@ -75,7 +75,7 @@ export const yuno: CharacterDef = {
   source: 'Création originale', official: false,
   description: "L'élu de l'esprit du vent Sylph. Chaque coup nourrit sa jauge Gale : plus elle monte, plus ses attaques deviennent tranchantes, jusqu'à la tempête qui balaie tout le champ de bataille.",
   hp: 220, speed: [4, 7], defense: 52, offense: 58, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1, blunt: 1 },
+  res: { slash: 1, pierce: 0.25, blunt: 2 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 0.75, gloom: 1, pride: 1, envy: 1 },
   skills: [s1, s2, rising, cutter, barrier, tempest],
   resources: [

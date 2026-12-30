@@ -165,7 +165,7 @@ export const roland: CharacterDef = {
   source: 'Création originale (inspirée de Library of Ruina)', official: false,
   description: "Combattant technique à quatre styles d'armes. Chaque compétence change l'arme suivante : il faut planifier l'enchaînement pour charger la jauge Furioso et déclencher l'ultime.",
   hp: 235, speed: [3, 6], defense: 60, offense: 61, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1, blunt: 1 },
+  res: { slash: 1, pierce: 0.25, blunt: 2 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 0.75, envy: 1.25 },
   skills: [...weaponSkills, ...ORDER.map(follow), parry, furioso, ...furSteps],
   resources: [{ key: 'furioso', label: 'Furioso', max: T.furiosoMax, initial: 0, color: '#d9dde5', desc: `${T.furiosoCost} = ultime Furioso.` }],

@@ -50,7 +50,7 @@ export const teto: CharacterDef = {
   source: 'Création originale', official: false,
   description: "Une bagarreuse au pain : elle accumule du Pain, se soigne avec son pain chimère et déclenche EXECUTION CLAP, un ultime qui écrase tous les ennemis — surtout ceux déjà Stagger.",
   hp: 200, speed: [3, 6], defense: 58, offense: 61, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1, blunt: 1 },
+  res: { slash: 2, pierce: 0.25, blunt: 1 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 0.75, gloom: 1, pride: 1, envy: 1 },
   skills: [s1, s2, s3, ex, guard],
   resources: [{ key: 'bread', label: 'Pain', max: T.breadMax, initial: T.breadStart, color: '#e0a14a', desc: `+${T.breadPerTurn} par tour. Soin à ${T.chimeraCost}, Execution Clap à ${T.clapCost}.` }],

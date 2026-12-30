@@ -66,7 +66,7 @@ export const natsu: CharacterDef = {
   source: 'Fairy Tail (adaptation)', official: false,
   description: "Le Dragon Slayer du feu de Fairy Tail. Immunisé au Burn, il en inflige à chaque coup et se nourrit des flammes du champ de bataille.",
   hp: 215, speed: [3, 6], defense: 50, offense: 62, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1, blunt: 1 },
+  res: { slash: 1, pierce: 2, blunt: 0.25 },
   sinRes: { wrath: 0.75, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1 },
   immune: ['burn'],
   skills: [s1, s2, s3, guard, ex],

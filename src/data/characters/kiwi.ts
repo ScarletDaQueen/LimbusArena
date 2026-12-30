@@ -116,7 +116,7 @@ export const kiwi: CharacterDef = {
   source: 'Gushing over Magical Girls (adaptation)', official: false,
   description: "Une écolière qui cache une soldate d'Enormita. Forme 1 (écolière) : elle clashe moins fort mais galvanise son allié. Forme 2 (Leopard, après 2 compétences) : elle regagne du SP, frappe fort, ses grenades et roquettes touchent tout le monde. Elle couvre son allié en prenant ses coups.",
   hp: 210, speed: [3, 6], defense: 54, offense: 52, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1, blunt: 1 },
+  res: { slash: 2, pierce: 1, blunt: 0.25 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 0.75, envy: 1 },
   skills: [order, s1, cover, s2, fullLoad, s3, leap, strahl],
   resources: [

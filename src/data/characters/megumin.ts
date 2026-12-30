@@ -132,7 +132,7 @@ export const megumin: CharacterDef = {
   source: 'Création originale', official: false,
   description: 'Une archimage obsédée par les explosions. Elle gère sa Mana, chante un tour entière (vulnérable), puis lâche EXPLOSION : une seule pièce monstrueuse sur toute l’équipe adverse. Elle est ensuite en Stagger 3 tours, puis se relève avec 4 Fragile.',
   hp: 185, speed: [2, 5], defense: 50, offense: 62, staggerThresholds: [50],
-  res: { slash: 1.5, pierce: 1.5, blunt: 1 },
+  res: { slash: 2, pierce: 1, blunt: 0.25 },
   sinRes: { wrath: 0.5, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1 },
   skills: [s1, s2, s3, chant, explosion, barrier],
   statuses,

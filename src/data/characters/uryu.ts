@@ -166,7 +166,7 @@ export const uryu: CharacterDef = {
   source: 'Bleach : Thousand-Year Blood War (adaptation)', official: false,
   description: "Le Quincy de la guerre de sang. Il enchaîne derrière ses alliés, endurcit son sang avec Blut Vene, libère Vollständig et peut renvoyer la mort à l'envoyeur grâce à l'Antithesis.",
   hp: 195, speed: [3, 6], defense: 50, offense: 58, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1, blunt: 1 },
+  res: { slash: 2, pierce: 0.25, blunt: 1 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 0.75, envy: 1 },
   skills: [s1, assist, schwarm, regen, sprenger, seele, feder, letzt, hiren, bvSkill, vollst, sternen],
   resources: [

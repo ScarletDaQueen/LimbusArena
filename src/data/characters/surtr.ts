@@ -125,7 +125,7 @@ export const surtr: CharacterDef = {
   source: "Création originale (inspirée d'Arknights)", official: false,
   description: "Épéiste de feu qui paie sa puissance en PV. Plus elle est blessée, plus elle frappe fort ; avec 10 Flame elle déclenche Twilight : deux tours de puissance extrême au prix de sa propre survie.",
   hp: 250, speed: [4, 6], defense: 60, offense: 62, staggerThresholds: [30],
-  res: { slash: 1, pierce: 1.5, blunt: 1 },
+  res: { slash: 0.25, pierce: 2, blunt: 1 },
   sinRes: { wrath: 0.75, lust: 1, sloth: 1, gluttony: 1, gloom: 1.25, pride: 1, envy: 1 },
   skills: [s1, s2, s3, ex, parry],
   resources: [{ key: 'flame', label: 'Flame', max: 10, initial: 0, color: '#ff6a2b', desc: '10 Flame = Twilight.' }],

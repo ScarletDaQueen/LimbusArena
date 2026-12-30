@@ -142,7 +142,7 @@ export const gilgamesh: CharacterDef = {
   source: 'Création originale', official: false,
   description: "Le roi des héros. Chaque coup porte un effet négatif aléatoire. Quand on le fait plier, la Gate of Babylon s'ouvre : son clash devient écrasant et sa jauge EA se remplit jusqu'à l'inévitable Enuma Elish.",
   hp: 230, speed: [3, 6], defense: 56, offense: 60, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1, blunt: 1 },
+  res: { slash: 1, pierce: 0.25, blunt: 2 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 0.75, envy: 1 },
   skills: [s1, s2, gateSkill, s3, enkidu, enkiduHit, enuma],
   resources: [

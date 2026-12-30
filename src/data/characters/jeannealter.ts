@@ -171,7 +171,7 @@ export const jeannealter: CharacterDef = {
   source: 'Fate/Grand Order (adaptation)', official: false,
   description: "L'Avenger née de la haine. Elle enchaîne cartes Quick, Arts et Buster pour former des combos, charge son Noble Phantasm jusqu'à 300 % et déchaîne ses flammes noires.",
   hp: 220, speed: [3, 6], defense: 50, offense: 60, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1, blunt: 1 },
+  res: { slash: 0.25, pierce: 2, blunt: 1 },
   sinRes: { wrath: 0.75, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1 },
   skills: [s1, s2, s3, guard, ex],
   spells: SPELLS,

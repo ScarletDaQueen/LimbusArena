@@ -168,7 +168,7 @@ export const subaru: CharacterDef = {
   source: 'Création originale', official: false,
   description: "Un combattant fragile qui apprend en souffrant. Chaque coup encaissé nourrit son Savoir (bonus de Coin Power et de dégâts). Il peut mourir UNE fois : il revient avec 35 % de PV, une partie de son Savoir, mais traumatisé (Sanity écrasée, Fragile, Power Down).",
   hp: 215, speed: [2, 5], defense: 56, offense: 60, staggerThresholds: [50],
-  res: { slash: 1.5, pierce: 1, blunt: 1 },
+  res: { slash: 2, pierce: 0.25, blunt: 1 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1.25, pride: 1, envy: 1 },
   skills: [s1, invisibleHand, s2, minya, s3, alShamak, dodge],
   resources: [

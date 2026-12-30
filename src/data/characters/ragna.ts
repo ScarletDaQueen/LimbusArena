@@ -127,7 +127,7 @@ export const ragna: CharacterDef = {
   source: 'Création originale (inspirée de Ragna Crimson)', official: false,
   description: "Chasseur de dragons : ses coups chargent la Silverine, qui amplifie ses dégâts. Il n'a aucune défense — chaque compétence lourde se paie en PV, SP ou vulnérabilité.",
   hp: 240, speed: [4, 7], defense: 56, offense: 63, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1, blunt: 1.25 },
+  res: { slash: 1, pierce: 2, blunt: 0.25 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1.25, pride: 1, envy: 0.75 },
   skills: [s1, s2, s3, s32, ex, aura, parry],
   resources: [{ key: 'silverine', label: 'Silverine', max: T.silverineMax, initial: 0, color: '#c8d3e6', desc: 'Amplifie les dégâts (+2 %/pt). 6 = Overdrive, 10 = Crimson Dragon Slayer.' }],

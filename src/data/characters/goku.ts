@@ -118,7 +118,7 @@ export const goku: CharacterDef = {
   source: 'Création originale', official: false,
   description: `Combattant polyvalent : mêlée (Blunt) et attaques de Ki (Pierce). Sa rage monte quand il frappe et encaisse ; jauge pleine = Super Saiyan (${G.ssjTurns} tours), puis retour à la normale. Ultime : Kamehameha.`,
   hp: 250, speed: [3, 6], defense: 58, offense: 61, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1.5, blunt: 1 },
+  res: { slash: 1, pierce: 2, blunt: 0.25 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1.25 },
   skills: [s1, s2, s3, s32, kame, teleport],
   resources: [

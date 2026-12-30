@@ -92,7 +92,7 @@ export const miku: CharacterDef = {
   source: 'Création originale', official: false,
   description: "La diva virtuelle : elle monte le Hype en chantant, galvanise et soigne toute son équipe avec Tell Your World, puis déclenche son concert final sur tous les ennemis.",
   hp: 190, speed: [3, 7], defense: 54, offense: 60, staggerThresholds: [50],
-  res: { slash: 1.25, pierce: 1, blunt: 1 },
+  res: { slash: 0.25, pierce: 1, blunt: 2 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 0.75, pride: 1, envy: 1 },
   skills: [s1, s2, anthem, finale, dive, beam],
   resources: [{ key: 'countdown', label: 'Countdown', max: 3, initial: 0, color: '#c58bff', desc: 'S1 → S2 → S3 : au 3e temps, Miku Miku Beam.' }, { key: 'hype', label: 'Hype', max: T.hypeMax, initial: 0, color: '#39c5bb', desc: `+${T.hypePerTurn} par tour, +${T.hypeOnClashWin} en gagnant un clash. Hymne à ${T.anthemCost}, Finale à ${T.finaleCost}.` }],

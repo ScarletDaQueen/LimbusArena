@@ -137,7 +137,7 @@ export const jeannedarc: CharacterDef = {
   source: 'Fate/Grand Order (adaptation)', official: false,
   description: "La Ruler, sainte protectrice. Elle enchaîne cartes Quick, Arts et Buster, protège toute l'équipe avec Luminosité Eternelle et brise la défense adverse.",
   hp: 240, speed: [3, 6], defense: 55, offense: 50, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1, blunt: 1 },
+  res: { slash: 1, pierce: 0.25, blunt: 2 },
   sinRes: { pride: 0.75, wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, envy: 1 },
   skills: [s1, s2, s3, guard, ex],
   spells: SPELLS,

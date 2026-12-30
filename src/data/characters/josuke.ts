@@ -90,7 +90,7 @@ export const josuke: CharacterDef = {
   source: "JoJo's Bizarre Adventure : Diamond is Unbreakable (adaptation)", official: false,
   description: "Le lycéen au pompadour et son Stand Crazy Diamond : un rush dévastateur, et le pouvoir de restaurer ses alliés. Ne parlez jamais de ses cheveux.",
   hp: 200, speed: [3, 6], defense: 52, offense: 56, staggerThresholds: [50],
-  res: { slash: 1, pierce: 1, blunt: 0.85 },
+  res: { slash: 0.25, pierce: 2, blunt: 1 },
   sinRes: { wrath: 0.75, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1 },
   skills: [s1, debris, dora, fusion, restore, finale, guard],
   resources: [

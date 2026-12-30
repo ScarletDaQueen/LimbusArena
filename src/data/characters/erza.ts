@@ -217,7 +217,7 @@ export const erza: CharacterDef = {
   source: 'Fairy Tail (adaptation)', official: false,
   description: "Mage de Requip de Fairy Tail. Elle change d'armure avec sa défense : 8 armures, chacune dédiée à un statut (Bleed/Burn, Rupture, Tremor, Bind/Paralyze, Charge, Sinking...). Sa Magie monte chaque tour pour libérer son ultime.",
   hp: 220, speed: [3, 6], defense: 50, offense: 55, staggerThresholds: [50],
-  res: { slash: 0.8, pierce: 1, blunt: 1.1 },
+  res: { slash: 0.25, pierce: 1, blunt: 2 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 1, envy: 1 },
   pickGroups: { requip: { name: 'Requip !', iconId: 'ere_requip', description: "Elle esquive en changeant d'armure : ouvre le menu des armures (+1 Haste au prochain tour, +8 Magie sur parade réussie). Chaque armure remplace ses S2 / S3." } },
   skills: [s1, li1u, ...S2, ...S3, HW2, HW3, BW2, BW3, PG2, PG3, ...ARMORS.map((_, k) => requipTo(k)), ex],
