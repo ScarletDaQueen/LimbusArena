@@ -32,8 +32,8 @@ export const SPRITES: Record<string, string[]> = {
   yuno: ['idle.webp', 'mid.webp', 'hurt.webp', 's1.webp', 's2.webp', 's22.webp', 's3.webp', 'ex.webp', 'def.webp'],
   kiwi: ['school_idle.webp', 'school_hurt.webp', 'school_def.webp', 'school_order.webp', 'idle.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp', 'hurt.webp'],
   simon: ['d2_def.webp','d2_def_a.webp','d2_ex.webp','d2_hurt.webp','d2_hurt_a.webp','d2_idle.webp','d2_idle_a.webp','d2_s1.webp','d2_s2.webp','d2_s3.webp','g2_def.webp','g2_def_a.webp','g2_ex.webp','g2_hurt.webp','g2_hurt_a.webp','g2_idle.webp','g2_idle_a.webp','g2_s1.webp','g2_s2.webp','g2_s3.webp','h2_idle.webp','h2_idle_a.webp','h_def.webp','h_def_a.webp','h_ex.webp','h_hurt.webp','h_hurt_a.webp','h_s1.webp','h_s2.webp','h_s3.webp','u2_def.webp','u2_def_a.webp','u2_ex.webp','u2_ex_a.webp','u2_hurt.webp','u2_hurt_a.webp','u2_idle.webp','u2_idle_a.webp','u2_s1.webp','u2_s1_a.webp','u2_s2.webp','u2_s2_a.webp','u2_s3.webp','u2_s3_a.webp'],
-  jeannealter: ['j_atk_a.webp','j_hurt_a.webp','j_idle_a.webp'],
-  jeannedarc: ['j_atk_a.webp','j_hurt_a.webp','j_idle_a.webp'],
+  jeannealter: ['j_atk_a.webp','j_idle_a.webp'],
+  jeannedarc: ['j_atk_a.webp','j_idle_a.webp'],
   erza: ['a0_atk_a.webp','a0_hurt_a.webp','a0_idle_a.webp','a10_atk_a.webp','a10_hurt_a.webp','a10_idle_a.webp','a1_atk_a.webp','a1_hurt_a.webp','a1_idle_a.webp','a2_atk_a.webp','a2_hurt_a.webp','a2_idle_a.webp','a3_atk_a.webp','a3_hurt_a.webp','a3_idle_a.webp','a4_atk_a.webp','a4_hurt_a.webp','a4_idle_a.webp','a5_atk_a.webp','a5_hurt_a.webp','a5_idle_a.webp','a6_atk_a.webp','a6_hurt_a.webp','a6_idle_a.webp','a7_atk_a.webp','a7_hurt_a.webp','a7_idle_a.webp','a8_atk_a.webp','a8_hurt_a.webp','a8_idle_a.webp','a9_atk_a.webp','a9_hurt_a.webp','a9_idle_a.webp'],
   mahito: ['m_idle.webp','m_hurt.webp','m_def.webp','m_s1.webp','m_s1v.webp','m_s2.webp','m_s22.webp','m_s3.webp','m_s33.webp','m_s3v.webp','m_iso.webp','m_ex.webp','m_ex2.webp'],
   natsu: ['idle.webp', 'hurt.webp', 's1.webp', 's2.webp', 's3.webp', 'ex.webp', 'def.webp'],
@@ -114,7 +114,7 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
     }
     case 'jeannedarc':
     case 'jeannealter': {
-      const k = pose === 'idle' ? 'idle' : pose === 'hurt' ? 'hurt' : pose === 'defense' || slot === 'def' ? 'idle' : 'atk';
+      const k = pose === 'idle' || pose === 'hurt' || pose === 'defense' || slot === 'def' ? 'idle' : 'atk'; // pas d'animation « touché » spéciale : elle reste en attente
       f = pick(`j_${k}_a`, 'j_idle_a');
       break;
     }
