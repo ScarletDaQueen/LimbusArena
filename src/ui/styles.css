@@ -1363,3 +1363,33 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .ann-sp.r.inv{transform:none;animation-name:lungeRi}
 @keyframes lungeLi{0%{transform:scaleX(-1) translateX(80%);opacity:0}35%{transform:scaleX(-1) translateX(-18%);opacity:1}50%{transform:scaleX(-1) translateX(-8%)}100%{transform:scaleX(-1) translateX(0)}}
 @keyframes lungeRi{0%{transform:translateX(80%);opacity:0}35%{transform:translateX(-18%);opacity:1}50%{transform:translateX(-8%)}100%{transform:translateX(0)}}
+
+/* Normalisation de la hauteur : tous les persos (sprites) a la meme hauteur a l ecran. */
+.hud-sprite.portrait[data-char=erza] img,.fgt .portrait.sprite[data-char=erza] img{scale:1.133;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=gilgamesh] img,.fgt .portrait.sprite[data-char=gilgamesh] img{scale:1.83;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=goku] img,.fgt .portrait.sprite[data-char=goku] img{scale:1.12;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=honglu] img,.fgt .portrait.sprite[data-char=honglu] img{scale:0.928;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=ironmouse] img,.fgt .portrait.sprite[data-char=ironmouse] img{scale:0.837;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=jeannealter] img,.fgt .portrait.sprite[data-char=jeannealter] img{scale:1.318;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=jeannedarc] img,.fgt .portrait.sprite[data-char=jeannedarc] img{scale:1.924;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=josuke] img,.fgt .portrait.sprite[data-char=josuke] img{scale:1.952;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=kiwi] img,.fgt .portrait.sprite[data-char=kiwi] img{scale:1.059;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=mahito] img,.fgt .portrait.sprite[data-char=mahito] img{scale:1.624;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=megumin] img,.fgt .portrait.sprite[data-char=megumin] img{scale:0.84;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=miku] img,.fgt .portrait.sprite[data-char=miku] img{scale:0.923;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=natsu] img,.fgt .portrait.sprite[data-char=natsu] img{scale:1.954;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=outis] img,.fgt .portrait.sprite[data-char=outis] img{scale:0.869;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=ragna] img,.fgt .portrait.sprite[data-char=ragna] img{scale:2.657;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=rodion] img,.fgt .portrait.sprite[data-char=rodion] img{scale:0.872;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=roland] img,.fgt .portrait.sprite[data-char=roland] img{scale:1.025;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=ryoshu] img,.fgt .portrait.sprite[data-char=ryoshu] img{scale:1.265;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=simon] img,.fgt .portrait.sprite[data-char=simon] img{scale:1.306;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=sonic] img,.fgt .portrait.sprite[data-char=sonic] img{scale:0.94;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=subaru] img,.fgt .portrait.sprite[data-char=subaru] img{scale:0.907;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=surtr] img,.fgt .portrait.sprite[data-char=surtr] img{scale:0.869;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=teto] img,.fgt .portrait.sprite[data-char=teto] img{scale:1.062;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=uryu] img,.fgt .portrait.sprite[data-char=uryu] img{scale:1.841;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=yisang] img,.fgt .portrait.sprite[data-char=yisang] img{scale:0.833;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=yuno] img,.fgt .portrait.sprite[data-char=yuno] img{scale:1.852;transform-origin:50% 100%}
+/* Les skins ont leur propre echelle (k) : ils ne subissent pas celle du perso de base. */
+.hud-sprite.portrait[data-char] img.skin-img,.fgt .portrait.sprite[data-char] img.skin-img{scale:1}
