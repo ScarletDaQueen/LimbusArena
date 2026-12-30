@@ -1393,3 +1393,5 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .hud-sprite.portrait[data-char=yuno] img,.fgt .portrait.sprite[data-char=yuno] img{scale:1.852;transform-origin:50% 100%}
 /* Les skins ont leur propre echelle (k) : ils ne subissent pas celle du perso de base. */
 .hud-sprite.portrait[data-char] img.skin-img,.fgt .portrait.sprite[data-char] img.skin-img{scale:1}
+.hud-sprite.portrait[data-char=zani] img,.fgt .portrait.sprite[data-char=zani] img{scale:0.919;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=zani] img.skin-img,.fgt .portrait.sprite[data-char=zani] img.skin-img{scale:1}

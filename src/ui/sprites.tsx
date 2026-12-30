@@ -23,6 +23,7 @@ export const SPRITES: Record<string, string[]> = {
   ragna: ['idle', 'attack', 'special', 'hit', 'v2_idle.webp', 'v2_hurt.webp', 'v2_def.webp', 'v2_s1.webp', 'v2_s2.webp', 'v2_s3.webp', 'v2_ex.webp'],
   outis: ['idle.gif', 'seal1.gif', 'seal2.gif', 'laev.gif'],
   honglu: ['idle.gif'],
+  zani: ['idle.gif'],
   ryoshu: ['idle.gif'],
   rodion: ['idle.gif'],
   yisang: ['idle.gif', 'sizzling.gif'],
