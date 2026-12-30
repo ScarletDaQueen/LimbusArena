@@ -119,7 +119,7 @@ export async function loadInventory(): Promise<string[]> {
   const { data } = await getSupabase().from('inventory').select('item_id');
   return (data ?? []).map((r) => r.item_id as string);
 }
-const BUY_MSG: Record<string, string> = { ok: 'Acheté !', owned: 'Déjà possédé.', poor: 'Pas assez d’Enkephalin.', unknown: 'Objet introuvable.', auth: 'Connecte-toi d’abord.' };
+const BUY_MSG: Record<string, string> = { ok: 'Acheté !', owned: 'Déjà possédé.', poor: 'Pas assez de Modules.', unknown: 'Objet introuvable.', auth: 'Connecte-toi d’abord.' };
 export async function buyItem(id: string): Promise<string> {
   const { data, error } = await getSupabase().rpc('buy_item', { p_id: id });
   await loadProfile();

@@ -185,7 +185,8 @@ export function InventoryScreen({ onBack }: { onBack: () => void }) {
 export function DispenseScreen({ onBack }: { onBack: () => void }) {
   const { profile: p, status } = useAccount();
   const cat = useCatalog();
-  const enk = useEnk();
+  const mods = useEnkInfo()?.modules ?? 0;
+  const cost = (price: number) => (price <= 0 ? 0 : Math.max(1, Math.ceil(price / 5)));
   const [owned, setOwned] = useState<string[]>([]);
   const [msg, setMsg] = useState('');
   const refresh = useCallback(() => { void loadInventory().then(setOwned).catch(() => undefined); }, []);
@@ -193,7 +194,7 @@ export function DispenseScreen({ onBack }: { onBack: () => void }) {
   const shop = cat.filter((i) => (!i.gacha || i.kind === 'skin') && !owned.includes(i.id)).sort((a, b) => (a.kind === 'skin' ? 0 : 1) - (b.kind === 'skin' ? 0 : 1) || b.rarity - a.rarity || a.price - b.price);
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 2000); };
   return (
-    <Screen title="Dispense" sub={p ? `${enk} Enkephalin` : undefined} onBack={onBack}>
+    <Screen title="Dispense" sub={p ? `${mods} Module${mods > 1 ? 's' : ''}` : undefined} onBack={onBack}>
       {status === 'out' && supabaseConfigured() && <div className="notice">Connecte-toi (Profil) pour acheter.</div>}
       <div className="lb-card">
         <h3>Dispense{msg && <small className="pf-msg">{msg}</small>}</h3>
@@ -203,7 +204,7 @@ export function DispenseScreen({ onBack }: { onBack: () => void }) {
             <div key={i.id} className="shop-item">
               <ItemArt it={i} />
               <b>{i.name}</b><span className="muted small">{i.kind === 'skin' ? `Skin ${'★'.repeat(i.rarity)} · ${ALL_CHARACTERS.find((c) => c.id === i.char_id)?.name ?? ''}` : i.kind === 'deco' ? 'Bannière de profil' : 'Image de profil'}</span>
-              <button className="lb-btn small" disabled={!p || enk < i.price} onClick={() => void buyItem(i.id).then((m) => { flash(m); refresh(); })}>{i.price} ✦</button>
+              <button className="lb-btn small" disabled={!p || mods < cost(i.price)} onClick={() => void buyItem(i.id).then((m) => { flash(m); refresh(); })}>{cost(i.price)} Module{cost(i.price) > 1 ? 's' : ''}</button>
             </div>
           ))}
         </div>
