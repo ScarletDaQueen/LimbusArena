@@ -89,12 +89,13 @@ describe('Clash', () => {
     expect(ra.coins[0].fixedPower).toBe(1);
     expect(rb.coins.length).toBe(2);
   });
-  it('seules des pièces Unbreakable : elles restent clashables (power 1), le perdant ne perd rien, le clash s’arrête après CLASH_UNBREAKABLE_ROUNDS manches', () => {
+  it('seules des pièces Unbreakable : chacune clashe une fois (comme une normale), puis elles attaquent quand même avec Coin Power 1', () => {
     const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{ unbreakable: true }, { unbreakable: true }] }, { basePower: 30, coins: [{}, {}] });
     const r = resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
     expect(r.winner).toBe('b');
     expect(ra.coins.length).toBe(2);
-    expect(s.events.filter((e) => e.kind === 'clashRound').length).toBe(CONFIG.CLASH_UNBREAKABLE_ROUNDS);
+    expect(s.events.filter((e) => e.kind === 'clashRound').length).toBe(2);
+    expect(ra.coins.every((c) => c.fixedPower === 1)).toBe(true);
   });
   it('Unbreakable : la pièce normale en dernier est cassée, l’Unbreakable placée avant reste (ordre indifférent)', () => {
     const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{ unbreakable: true }, {}, {}] }, { basePower: 30, coins: [{}, {}] });

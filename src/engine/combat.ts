@@ -483,8 +483,8 @@ const canClash = (u: Unit): boolean => u.alive && !u.staggered;
 /**
  * Clash façon Limbus :
  *  - les deux camps lancent toutes leurs pièces ; la puissance la plus basse perd UNE pièce (la dernière pièce cassable) ;
- *  - une pièce Unbreakable ne se casse jamais et reste clashable : à chaque manche perdue son Coin Power est figé à 1 et la compétence perdante attaque APRÈS avoir été touchée ;
- *  - le clash se termine quand un camp n'a plus aucune pièce, après CLASH_UNBREAKABLE_ROUNDS manches où un camp n'a plus que des Unbreakable, ou dès que l'un des deux meurt / est Stagger.
+ *  - une pièce Unbreakable ne se brise jamais : perdue, elle quitte le clash (une fois par pièce, comme une normale) avec un Coin Power figé à 1 et attaquera quand même APRÈS avoir été touchée ;
+ *  - le clash se termine quand un camp n'a plus aucune pièce en jeu, ou dès que l'un des deux meurt / est Stagger.
  */
 export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B: { u: Unit; rt: SkillRuntime }): ClashResult {
   pushEvent(s, 'clash', `⚔ CLASH : ${nameOf(A.u)} (${A.rt.def.name}) contre ${nameOf(B.u)} (${B.rt.def.name})`, {
@@ -494,7 +494,7 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
   let rounds = 0;
   let ties = 0;
   let lastLoser: 'a' | 'b' | null = null;
-  let ubRounds = 0;
+  const parked = new Map<SkillRuntime, CoinRuntime[]>(); // Unbreakable sorties du clash (elles attaqueront ensuite)
   while (A.rt.coins.length > 0 && B.rt.coins.length > 0 && rounds < CONFIG.CLASH_MAX_ROUNDS && canClash(A.u) && canClash(B.u)) {
     rounds++;
     const aPre = A.rt.coins.length, bPre = B.rt.coins.length;
@@ -515,31 +515,30 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
       tieBreak = true;
     }
     const L = loser === 'a' ? A : B;
-    // La pièce cassée est la DERNIÈRE pièce cassable restante (les effets des dernières pièces sautent en premier).
-    let idx = -1;
-    for (let i = L.rt.coins.length - 1; i >= 0; i--) if (!L.rt.coins[i].unbreakable) { idx = i; break; }
+    // La pièce perdue est la DERNIÈRE pièce encore en jeu dans le clash (ses effets sautent en premier).
+    // Normale : elle est brisée (elle n'attaquera pas). Unbreakable : elle ne se brise pas, elle quitte seulement le clash
+    // (une fois par pièce, comme une pièce normale) avec son Coin Power figé à 1, et attaquera quand même après le clash.
+    const lost = L.rt.coins.pop()!;
     let note: string;
-    if (idx >= 0) {
-      L.rt.coins.splice(idx, 1);
-      note = `${nameOf(L.u)} perd une pièce`;
+    if (lost.unbreakable) {
+      lost.fixedPower = 1;
+      (parked.get(L.rt) ?? parked.set(L.rt, []).get(L.rt)!).push(lost);
+      note = `${nameOf(L.u)} perd une pièce (Unbreakable : elle quitte le clash, Coin Power 1, mais attaquera quand même)`;
     } else {
-      note = `${nameOf(L.u)} n'a que des pièces Unbreakable : elles ne se brisent pas`;
+      note = `${nameOf(L.u)} perd une pièce`;
     }
-    // Unbreakable : elle ne se brise pas, mais dès qu'on perd une manche son Coin Power est figé à 1 (pour la suite du clash comme pour l'attaque).
-    for (const c of L.rt.coins) if (c.unbreakable) c.fixedPower = 1;
     lastLoser = loser;
     pushEvent(s, 'clashRound', `${nameOf(A.u)} ${ra.power} vs ${rb.power} ${nameOf(B.u)} — ${note}${tieBreak ? ' (arbitrage pile/face)' : ''}. Pièces : ${A.rt.coins.length} / ${B.rt.coins.length}`, { ...common, loser, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length });
-    // Unbreakable : même quand il ne reste plus que des pièces Unbreakable (Coin Power figé à 1), elles restent clashables et le clash continue.
-    // Garde-fou : au bout de CLASH_UNBREAKABLE_ROUNDS manches de ce type, le clash s'arrête et le dernier gagnant l'emporte.
-    if ((breakable(A.rt) === 0 || breakable(B.rt) === 0) && ++ubRounds >= CONFIG.CLASH_UNBREAKABLE_ROUNDS) break;
   }
   let winner: 'a' | 'b' | null = null;
   const aOk = canClash(A.u), bOk = canClash(B.u);
   if (aOk && !bOk) winner = 'a';
   else if (bOk && !aOk) winner = 'b';
-  else if (aOk && bOk && lastLoser && (breakable(A.rt) === 0 || breakable(B.rt) === 0)) winner = lastLoser === 'a' ? 'b' : 'a';
   else if (aOk && bOk && A.rt.coins.length > 0 && B.rt.coins.length === 0) winner = 'a';
   else if (aOk && bOk && B.rt.coins.length > 0 && A.rt.coins.length === 0) winner = 'b';
+  else if (aOk && bOk && lastLoser) winner = lastLoser === 'a' ? 'b' : 'a';
+  // Les Unbreakable sorties du clash reviennent pour la phase d'attaque.
+  for (const [rt, list] of parked) rt.coins = [...rt.coins, ...list].sort((x, y) => x.index - y.index);
   concludeClash(s, A, B, winner);
   return { winner };
 }
