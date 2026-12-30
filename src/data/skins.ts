@@ -1489,6 +1489,94 @@ export const SKINS: Record<string, SkinSet> = {
   "evade": {"f":"skins/JeanneAlter/ja_crimson_evade.webp","w":222,"h":218,"ms":400,"cx":0.5,"fy":0.954},
   "k": 1.5,
   "skills": {"s1":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s2":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s3":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s4":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}]}
+ },
+ "jd_halo": {
+  "char": "jeannedarc",
+  "name": "Halo Dress",
+  "idle": {"f":"skins/JeanneDarc/jd_halo_idle.webp","w":299,"h":198,"ms":180,"cx":0.5,"fy":0.97},
+  "move": {"f":"skins/JeanneDarc/jd_halo_idle.webp","w":299,"h":198,"ms":180,"cx":0.5,"fy":0.97},
+  "damaged": {"f":"skins/JeanneDarc/jd_halo_damaged.webp","w":299,"h":198,"ms":420,"cx":0.5,"fy":0.97},
+  "guard": {"f":"skins/JeanneDarc/jd_halo_idle.webp","w":299,"h":198,"ms":180,"cx":0.5,"fy":0.97},
+  "evade": {"f":"skins/JeanneDarc/jd_halo_evade.webp","w":299,"h":198,"ms":400,"cx":0.5,"fy":0.97},
+  "k": 1.5,
+  "skills": {"s1":[{"f":"skins/JeanneDarc/jd_halo_s.webp","w":299,"h":198,"ms":720,"cx":0.5,"fy":0.97}],"s2":[{"f":"skins/JeanneDarc/jd_halo_s.webp","w":299,"h":198,"ms":720,"cx":0.5,"fy":0.97}],"s3":[{"f":"skins/JeanneDarc/jd_halo_s.webp","w":299,"h":198,"ms":720,"cx":0.5,"fy":0.97}],"s4":[{"f":"skins/JeanneDarc/jd_halo_s.webp","w":299,"h":198,"ms":720,"cx":0.5,"fy":0.97}]}
+ },
+ "jd_seaside": {
+  "char": "jeannedarc",
+  "name": "Seaside Swimsuit",
+  "idle": {"f":"skins/JeanneDarc/jd_seaside_idle.webp","w":259,"h":204,"ms":180,"cx":0.5,"fy":0.971},
+  "move": {"f":"skins/JeanneDarc/jd_seaside_idle.webp","w":259,"h":204,"ms":180,"cx":0.5,"fy":0.971},
+  "damaged": {"f":"skins/JeanneDarc/jd_seaside_damaged.webp","w":259,"h":204,"ms":420,"cx":0.5,"fy":0.971},
+  "guard": {"f":"skins/JeanneDarc/jd_seaside_idle.webp","w":259,"h":204,"ms":180,"cx":0.5,"fy":0.971},
+  "evade": {"f":"skins/JeanneDarc/jd_seaside_evade.webp","w":259,"h":204,"ms":400,"cx":0.5,"fy":0.971},
+  "k": 1.5,
+  "skills": {"s1":[{"f":"skins/JeanneDarc/jd_seaside_s.webp","w":259,"h":204,"ms":720,"cx":0.5,"fy":0.971}],"s2":[{"f":"skins/JeanneDarc/jd_seaside_s.webp","w":259,"h":204,"ms":720,"cx":0.5,"fy":0.971}],"s3":[{"f":"skins/JeanneDarc/jd_seaside_s.webp","w":259,"h":204,"ms":720,"cx":0.5,"fy":0.971}],"s4":[{"f":"skins/JeanneDarc/jd_seaside_s.webp","w":259,"h":204,"ms":720,"cx":0.5,"fy":0.971}]}
+ },
+ "jd_beach": {
+  "char": "jeannedarc",
+  "name": "Beach Braid",
+  "idle": {"f":"skins/JeanneDarc/jd_beach_idle.webp","w":248,"h":202,"ms":180,"cx":0.5,"fy":0.97},
+  "move": {"f":"skins/JeanneDarc/jd_beach_idle.webp","w":248,"h":202,"ms":180,"cx":0.5,"fy":0.97},
+  "damaged": {"f":"skins/JeanneDarc/jd_beach_damaged.webp","w":248,"h":202,"ms":420,"cx":0.5,"fy":0.97},
+  "guard": {"f":"skins/JeanneDarc/jd_beach_idle.webp","w":248,"h":202,"ms":180,"cx":0.5,"fy":0.97},
+  "evade": {"f":"skins/JeanneDarc/jd_beach_evade.webp","w":248,"h":202,"ms":400,"cx":0.5,"fy":0.97},
+  "k": 1.5,
+  "skills": {"s1":[{"f":"skins/JeanneDarc/jd_beach_s.webp","w":248,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s2":[{"f":"skins/JeanneDarc/jd_beach_s.webp","w":248,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s3":[{"f":"skins/JeanneDarc/jd_beach_s.webp","w":248,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s4":[{"f":"skins/JeanneDarc/jd_beach_s.webp","w":248,"h":202,"ms":720,"cx":0.5,"fy":0.97}]}
+ },
+ "jd_bridal": {
+  "char": "jeannedarc",
+  "name": "Bridal White",
+  "idle": {"f":"skins/JeanneDarc/jd_bridal_idle.webp","w":258,"h":202,"ms":180,"cx":0.5,"fy":0.97},
+  "move": {"f":"skins/JeanneDarc/jd_bridal_idle.webp","w":258,"h":202,"ms":180,"cx":0.5,"fy":0.97},
+  "damaged": {"f":"skins/JeanneDarc/jd_bridal_damaged.webp","w":258,"h":202,"ms":420,"cx":0.5,"fy":0.97},
+  "guard": {"f":"skins/JeanneDarc/jd_bridal_idle.webp","w":258,"h":202,"ms":180,"cx":0.5,"fy":0.97},
+  "evade": {"f":"skins/JeanneDarc/jd_bridal_evade.webp","w":258,"h":202,"ms":400,"cx":0.5,"fy":0.97},
+  "k": 1.5,
+  "skills": {"s1":[{"f":"skins/JeanneDarc/jd_bridal_s.webp","w":258,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s2":[{"f":"skins/JeanneDarc/jd_bridal_s.webp","w":258,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s3":[{"f":"skins/JeanneDarc/jd_bridal_s.webp","w":258,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s4":[{"f":"skins/JeanneDarc/jd_bridal_s.webp","w":258,"h":202,"ms":720,"cx":0.5,"fy":0.97}]}
+ },
+ "jd_banner": {
+  "char": "jeannedarc",
+  "name": "Pure Banner",
+  "idle": {"f":"skins/JeanneDarc/jd_banner_idle.webp","w":394,"h":376,"ms":180,"cx":0.5,"fy":0.984},
+  "move": {"f":"skins/JeanneDarc/jd_banner_idle.webp","w":394,"h":376,"ms":180,"cx":0.5,"fy":0.984},
+  "damaged": {"f":"skins/JeanneDarc/jd_banner_damaged.webp","w":394,"h":376,"ms":420,"cx":0.5,"fy":0.984},
+  "guard": {"f":"skins/JeanneDarc/jd_banner_idle.webp","w":394,"h":376,"ms":180,"cx":0.5,"fy":0.984},
+  "evade": {"f":"skins/JeanneDarc/jd_banner_evade.webp","w":394,"h":376,"ms":400,"cx":0.5,"fy":0.984},
+  "k": 1.5,
+  "skills": {"s1":[{"f":"skins/JeanneDarc/jd_banner_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s2":[{"f":"skins/JeanneDarc/jd_banner_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s3":[{"f":"skins/JeanneDarc/jd_banner_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s4":[{"f":"skins/JeanneDarc/jd_banner_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}]}
+ },
+ "jd_violet": {
+  "char": "jeannedarc",
+  "name": "Violet Banner",
+  "idle": {"f":"skins/JeanneDarc/jd_violet_idle.webp","w":394,"h":376,"ms":180,"cx":0.5,"fy":0.984},
+  "move": {"f":"skins/JeanneDarc/jd_violet_idle.webp","w":394,"h":376,"ms":180,"cx":0.5,"fy":0.984},
+  "damaged": {"f":"skins/JeanneDarc/jd_violet_damaged.webp","w":394,"h":376,"ms":420,"cx":0.5,"fy":0.984},
+  "guard": {"f":"skins/JeanneDarc/jd_violet_idle.webp","w":394,"h":376,"ms":180,"cx":0.5,"fy":0.984},
+  "evade": {"f":"skins/JeanneDarc/jd_violet_evade.webp","w":394,"h":376,"ms":400,"cx":0.5,"fy":0.984},
+  "k": 1.5,
+  "skills": {"s1":[{"f":"skins/JeanneDarc/jd_violet_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s2":[{"f":"skins/JeanneDarc/jd_violet_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s3":[{"f":"skins/JeanneDarc/jd_violet_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s4":[{"f":"skins/JeanneDarc/jd_violet_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}]}
+ },
+ "jd_cloak": {
+  "char": "jeannedarc",
+  "name": "Crusader Cloak",
+  "idle": {"f":"skins/JeanneDarc/jd_cloak_idle.webp","w":364,"h":342,"ms":180,"cx":0.5,"fy":0.982},
+  "move": {"f":"skins/JeanneDarc/jd_cloak_idle.webp","w":364,"h":342,"ms":180,"cx":0.5,"fy":0.982},
+  "damaged": {"f":"skins/JeanneDarc/jd_cloak_damaged.webp","w":364,"h":342,"ms":420,"cx":0.5,"fy":0.982},
+  "guard": {"f":"skins/JeanneDarc/jd_cloak_idle.webp","w":364,"h":342,"ms":180,"cx":0.5,"fy":0.982},
+  "evade": {"f":"skins/JeanneDarc/jd_cloak_evade.webp","w":364,"h":342,"ms":400,"cx":0.5,"fy":0.982},
+  "k": 1.5,
+  "skills": {"s1":[{"f":"skins/JeanneDarc/jd_cloak_s.webp","w":364,"h":342,"ms":720,"cx":0.5,"fy":0.982}],"s2":[{"f":"skins/JeanneDarc/jd_cloak_s.webp","w":364,"h":342,"ms":720,"cx":0.5,"fy":0.982}],"s3":[{"f":"skins/JeanneDarc/jd_cloak_s.webp","w":364,"h":342,"ms":720,"cx":0.5,"fy":0.982}],"s4":[{"f":"skins/JeanneDarc/jd_cloak_s.webp","w":364,"h":342,"ms":720,"cx":0.5,"fy":0.982}]}
+ },
+ "jd_holy": {
+  "char": "jeannedarc",
+  "name": "Holy Night",
+  "idle": {"f":"skins/JeanneDarc/jd_holy_idle.webp","w":447,"h":213,"ms":180,"cx":0.5,"fy":0.972},
+  "move": {"f":"skins/JeanneDarc/jd_holy_idle.webp","w":447,"h":213,"ms":180,"cx":0.5,"fy":0.972},
+  "damaged": {"f":"skins/JeanneDarc/jd_holy_damaged.webp","w":447,"h":213,"ms":420,"cx":0.5,"fy":0.972},
+  "guard": {"f":"skins/JeanneDarc/jd_holy_idle.webp","w":447,"h":213,"ms":180,"cx":0.5,"fy":0.972},
+  "evade": {"f":"skins/JeanneDarc/jd_holy_evade.webp","w":447,"h":213,"ms":400,"cx":0.5,"fy":0.972},
+  "k": 1.5,
+  "skills": {"s1":[{"f":"skins/JeanneDarc/jd_holy_s.webp","w":447,"h":213,"ms":720,"cx":0.5,"fy":0.972}],"s2":[{"f":"skins/JeanneDarc/jd_holy_s.webp","w":447,"h":213,"ms":720,"cx":0.5,"fy":0.972}],"s3":[{"f":"skins/JeanneDarc/jd_holy_s.webp","w":447,"h":213,"ms":720,"cx":0.5,"fy":0.972}],"s4":[{"f":"skins/JeanneDarc/jd_holy_s.webp","w":447,"h":213,"ms":720,"cx":0.5,"fy":0.972}]}
  }
 };
 
@@ -1498,6 +1586,7 @@ export const SKIN_ITEMS: Record<string, string> = {
   skin_miku_cooking: 'miku_cooking', skin_miku_crazy: 'miku_crazy', skin_miku_white: 'miku_white', skin_miku_bunny: 'miku_bunny', skin_teto_synth: 'teto_synth', skin_teto_plush: 'teto_plush',
   skin_gilgamesh_alter: 'gilgamesh_alter', skin_saber_alter: 'saber_alter', skin_gilgamesh_alpha: 'gilgamesh_alpha',
   skin_ja_shadow: 'ja_shadow', skin_ja_violet: 'ja_violet', skin_ja_crimson: 'ja_crimson',
+  skin_jd_halo: 'jd_halo', skin_jd_seaside: 'jd_seaside', skin_jd_beach: 'jd_beach', skin_jd_bridal: 'jd_bridal', skin_jd_banner: 'jd_banner', skin_jd_violet: 'jd_violet', skin_jd_cloak: 'jd_cloak', skin_jd_holy: 'jd_holy',
 };
 
 /** Quelle animation de compétence jouer pour cette compétence : clé 's1'…'s4' (ou null). */
