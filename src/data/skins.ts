@@ -1456,6 +1456,39 @@ export const SKINS: Record<string, SkinSet> = {
     }
    ]
   }
+ },
+ "ja_shadow": {
+  "char": "jeannealter",
+  "name": "Shadow Armor",
+  "idle": {"f":"skins/JeanneAlter/ja_shadow_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
+  "move": {"f":"skins/JeanneAlter/ja_shadow_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
+  "damaged": {"f":"skins/JeanneAlter/ja_shadow_damaged.webp","w":222,"h":218,"ms":420,"cx":0.5,"fy":0.954},
+  "guard": {"f":"skins/JeanneAlter/ja_shadow_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
+  "evade": {"f":"skins/JeanneAlter/ja_shadow_evade.webp","w":222,"h":218,"ms":400,"cx":0.5,"fy":0.954},
+  "k": 1.5,
+  "skills": {"s1":[{"f":"skins/JeanneAlter/ja_shadow_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s2":[{"f":"skins/JeanneAlter/ja_shadow_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s3":[{"f":"skins/JeanneAlter/ja_shadow_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s4":[{"f":"skins/JeanneAlter/ja_shadow_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}]}
+ },
+ "ja_violet": {
+  "char": "jeannealter",
+  "name": "Violet Regalia",
+  "idle": {"f":"skins/JeanneAlter/ja_violet_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
+  "move": {"f":"skins/JeanneAlter/ja_violet_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
+  "damaged": {"f":"skins/JeanneAlter/ja_violet_damaged.webp","w":222,"h":218,"ms":420,"cx":0.5,"fy":0.954},
+  "guard": {"f":"skins/JeanneAlter/ja_violet_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
+  "evade": {"f":"skins/JeanneAlter/ja_violet_evade.webp","w":222,"h":218,"ms":400,"cx":0.5,"fy":0.954},
+  "k": 1.5,
+  "skills": {"s1":[{"f":"skins/JeanneAlter/ja_violet_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s2":[{"f":"skins/JeanneAlter/ja_violet_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s3":[{"f":"skins/JeanneAlter/ja_violet_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s4":[{"f":"skins/JeanneAlter/ja_violet_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}]}
+ },
+ "ja_crimson": {
+  "char": "jeannealter",
+  "name": "Crimson Summer",
+  "idle": {"f":"skins/JeanneAlter/ja_crimson_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
+  "move": {"f":"skins/JeanneAlter/ja_crimson_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
+  "damaged": {"f":"skins/JeanneAlter/ja_crimson_damaged.webp","w":222,"h":218,"ms":420,"cx":0.5,"fy":0.954},
+  "guard": {"f":"skins/JeanneAlter/ja_crimson_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
+  "evade": {"f":"skins/JeanneAlter/ja_crimson_evade.webp","w":222,"h":218,"ms":400,"cx":0.5,"fy":0.954},
+  "k": 1.5,
+  "skills": {"s1":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s2":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s3":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s4":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}]}
  }
 };
 
@@ -1464,6 +1497,7 @@ export const SKIN_ITEMS: Record<string, string> = {
   skin_thumb: 'thumb', skin_ring: 'ring', skin_middle: 'middle', skin_index2: 'index2', skin_pinky: 'pinky', skin_vergilius: 'vergilius',
   skin_miku_cooking: 'miku_cooking', skin_miku_crazy: 'miku_crazy', skin_miku_white: 'miku_white', skin_miku_bunny: 'miku_bunny', skin_teto_synth: 'teto_synth', skin_teto_plush: 'teto_plush',
   skin_gilgamesh_alter: 'gilgamesh_alter', skin_saber_alter: 'saber_alter', skin_gilgamesh_alpha: 'gilgamesh_alpha',
+  skin_ja_shadow: 'ja_shadow', skin_ja_violet: 'ja_violet', skin_ja_crimson: 'ja_crimson',
 };
 
 /** Quelle animation de compétence jouer pour cette compétence : clé 's1'…'s4' (ou null). */
