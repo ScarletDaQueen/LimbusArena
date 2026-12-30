@@ -483,8 +483,8 @@ const canClash = (u: Unit): boolean => u.alive && !u.staggered;
 /**
  * Clash façon Limbus :
  *  - les deux camps lancent toutes leurs pièces ; la puissance la plus basse perd UNE pièce (la dernière pièce cassable) ;
- *  - une pièce Unbreakable ne se casse jamais : à chaque manche perdue son Coin Power est figé à 1 immédiatement et la compétence perdante attaque APRÈS avoir été touchée ;
- *  - le clash se termine quand un camp n'a plus de pièce cassable, ou dès que l'un des deux meurt / est Stagger.
+ *  - une pièce Unbreakable ne se casse jamais et reste clashable : à chaque manche perdue son Coin Power est figé à 1 et la compétence perdante attaque APRÈS avoir été touchée ;
+ *  - le clash se termine quand un camp n'a plus aucune pièce, après CLASH_UNBREAKABLE_ROUNDS manches où un camp n'a plus que des Unbreakable, ou dès que l'un des deux meurt / est Stagger.
  */
 export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B: { u: Unit; rt: SkillRuntime }): ClashResult {
   pushEvent(s, 'clash', `⚔ CLASH : ${nameOf(A.u)} (${A.rt.def.name}) contre ${nameOf(B.u)} (${B.rt.def.name})`, {
@@ -494,6 +494,7 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
   let rounds = 0;
   let ties = 0;
   let lastLoser: 'a' | 'b' | null = null;
+  let ubRounds = 0;
   while (A.rt.coins.length > 0 && B.rt.coins.length > 0 && rounds < CONFIG.CLASH_MAX_ROUNDS && canClash(A.u) && canClash(B.u)) {
     rounds++;
     const aPre = A.rt.coins.length, bPre = B.rt.coins.length;
@@ -528,8 +529,9 @@ export function resolveClash(s: BattleState, A: { u: Unit; rt: SkillRuntime }, B
     for (const c of L.rt.coins) if (c.unbreakable) c.fixedPower = 1;
     lastLoser = loser;
     pushEvent(s, 'clashRound', `${nameOf(A.u)} ${ra.power} vs ${rb.power} ${nameOf(B.u)} — ${note}${tieBreak ? ' (arbitrage pile/face)' : ''}. Pièces : ${A.rt.coins.length} / ${B.rt.coins.length}`, { ...common, loser, aCoins: A.rt.coins.length, bCoins: B.rt.coins.length });
-    // Plus de pièce cassable chez le perdant : le clash est terminé.
-    if (breakable(L.rt) === 0) break;
+    // Unbreakable : même quand il ne reste plus que des pièces Unbreakable (Coin Power figé à 1), elles restent clashables et le clash continue.
+    // Garde-fou : au bout de CLASH_UNBREAKABLE_ROUNDS manches de ce type, le clash s'arrête et le dernier gagnant l'emporte.
+    if ((breakable(A.rt) === 0 || breakable(B.rt) === 0) && ++ubRounds >= CONFIG.CLASH_UNBREAKABLE_ROUNDS) break;
   }
   let winner: 'a' | 'b' | null = null;
   const aOk = canClash(A.u), bOk = canClash(B.u);

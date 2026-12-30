@@ -80,7 +80,7 @@ describe('Clash', () => {
     expect(rounds[0].data?.aCoins).toBe(2);
     expect(rounds[0].data?.bCoins).toBe(2);
   });
-  it('Unbreakable : ne se brise pas, le clash se termine et son Coin Power est figé à 1', () => {
+  it('Unbreakable : ne se brise pas, reste clashable et son Coin Power est figé à 1', () => {
     const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{}, { unbreakable: true }] }, { basePower: 30, coins: [{}, {}] });
     const r = resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
     expect(r.winner).toBe('b');
@@ -89,12 +89,12 @@ describe('Clash', () => {
     expect(ra.coins[0].fixedPower).toBe(1);
     expect(rb.coins.length).toBe(2);
   });
-  it('seules des pièces Unbreakable : le perdant ne perd rien, le clash se termine après un échange', () => {
+  it('seules des pièces Unbreakable : elles restent clashables (power 1), le perdant ne perd rien, le clash s’arrête après CLASH_UNBREAKABLE_ROUNDS manches', () => {
     const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{ unbreakable: true }, { unbreakable: true }] }, { basePower: 30, coins: [{}, {}] });
     const r = resolveClash(s, { u: A, rt: ra }, { u: B, rt: rb });
     expect(r.winner).toBe('b');
     expect(ra.coins.length).toBe(2);
-    expect(s.events.filter((e) => e.kind === 'clashRound').length).toBe(1);
+    expect(s.events.filter((e) => e.kind === 'clashRound').length).toBe(CONFIG.CLASH_UNBREAKABLE_ROUNDS);
   });
   it('Unbreakable : la pièce normale en dernier est cassée, l’Unbreakable placée avant reste (ordre indifférent)', () => {
     const { s, A, B, ra, rb } = setup({ basePower: 1, coins: [{ unbreakable: true }, {}, {}] }, { basePower: 30, coins: [{}, {}] });

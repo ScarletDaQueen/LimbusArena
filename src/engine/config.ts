@@ -58,6 +58,8 @@ export const CONFIG = {
   /** Nombre max de relances en cas d'égalité avant arbitrage (évite toute boucle). */
   CLASH_TIE_REROLL_MAX: 8,
   CLASH_MAX_ROUNDS: 40,
+  /** Manches max d'un clash où un camp n'a plus que des pièces Unbreakable (elles restent clashables, Coin Power figé à 1). */
+  CLASH_UNBREAKABLE_ROUNDS: 8,
   // ---- Résonance ----
   RESONANCE: {
     chain2: { clashPower: 1, dmg: 0.05 },
