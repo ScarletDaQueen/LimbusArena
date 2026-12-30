@@ -1465,7 +1465,7 @@ export const SKINS: Record<string, SkinSet> = {
   "damaged": {"f":"skins/JeanneAlter/ja_shadow_damaged.webp","w":222,"h":218,"ms":420,"cx":0.5,"fy":0.954},
   "guard": {"f":"skins/JeanneAlter/ja_shadow_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
   "evade": {"f":"skins/JeanneAlter/ja_shadow_evade.webp","w":222,"h":218,"ms":400,"cx":0.5,"fy":0.954},
-  "k": 1.5,
+  "k": 1.15,
   "skills": {"s1":[{"f":"skins/JeanneAlter/ja_shadow_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s2":[{"f":"skins/JeanneAlter/ja_shadow_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s3":[{"f":"skins/JeanneAlter/ja_shadow_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s4":[{"f":"skins/JeanneAlter/ja_shadow_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}]}
  },
  "ja_violet": {
@@ -1476,7 +1476,7 @@ export const SKINS: Record<string, SkinSet> = {
   "damaged": {"f":"skins/JeanneAlter/ja_violet_damaged.webp","w":222,"h":218,"ms":420,"cx":0.5,"fy":0.954},
   "guard": {"f":"skins/JeanneAlter/ja_violet_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
   "evade": {"f":"skins/JeanneAlter/ja_violet_evade.webp","w":222,"h":218,"ms":400,"cx":0.5,"fy":0.954},
-  "k": 1.5,
+  "k": 1.15,
   "skills": {"s1":[{"f":"skins/JeanneAlter/ja_violet_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s2":[{"f":"skins/JeanneAlter/ja_violet_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s3":[{"f":"skins/JeanneAlter/ja_violet_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s4":[{"f":"skins/JeanneAlter/ja_violet_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}]}
  },
  "ja_crimson": {
@@ -1487,7 +1487,7 @@ export const SKINS: Record<string, SkinSet> = {
   "damaged": {"f":"skins/JeanneAlter/ja_crimson_damaged.webp","w":222,"h":218,"ms":420,"cx":0.5,"fy":0.954},
   "guard": {"f":"skins/JeanneAlter/ja_crimson_idle.webp","w":222,"h":218,"ms":180,"cx":0.5,"fy":0.954},
   "evade": {"f":"skins/JeanneAlter/ja_crimson_evade.webp","w":222,"h":218,"ms":400,"cx":0.5,"fy":0.954},
-  "k": 1.5,
+  "k": 1.15,
   "skills": {"s1":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s2":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s3":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}],"s4":[{"f":"skins/JeanneAlter/ja_crimson_s.webp","w":222,"h":218,"ms":720,"cx":0.5,"fy":0.954}]}
  },
  "jd_halo": {
@@ -1498,7 +1498,7 @@ export const SKINS: Record<string, SkinSet> = {
   "damaged": {"f":"skins/JeanneDarc/jd_halo_damaged.webp","w":299,"h":198,"ms":420,"cx":0.5,"fy":0.97},
   "guard": {"f":"skins/JeanneDarc/jd_halo_idle.webp","w":299,"h":198,"ms":180,"cx":0.5,"fy":0.97},
   "evade": {"f":"skins/JeanneDarc/jd_halo_evade.webp","w":299,"h":198,"ms":400,"cx":0.5,"fy":0.97},
-  "k": 1.5,
+  "k": 1.15,
   "skills": {"s1":[{"f":"skins/JeanneDarc/jd_halo_s.webp","w":299,"h":198,"ms":720,"cx":0.5,"fy":0.97}],"s2":[{"f":"skins/JeanneDarc/jd_halo_s.webp","w":299,"h":198,"ms":720,"cx":0.5,"fy":0.97}],"s3":[{"f":"skins/JeanneDarc/jd_halo_s.webp","w":299,"h":198,"ms":720,"cx":0.5,"fy":0.97}],"s4":[{"f":"skins/JeanneDarc/jd_halo_s.webp","w":299,"h":198,"ms":720,"cx":0.5,"fy":0.97}]}
  },
  "jd_seaside": {
@@ -1509,7 +1509,7 @@ export const SKINS: Record<string, SkinSet> = {
   "damaged": {"f":"skins/JeanneDarc/jd_seaside_damaged.webp","w":259,"h":204,"ms":420,"cx":0.5,"fy":0.971},
   "guard": {"f":"skins/JeanneDarc/jd_seaside_idle.webp","w":259,"h":204,"ms":180,"cx":0.5,"fy":0.971},
   "evade": {"f":"skins/JeanneDarc/jd_seaside_evade.webp","w":259,"h":204,"ms":400,"cx":0.5,"fy":0.971},
-  "k": 1.5,
+  "k": 1.15,
   "skills": {"s1":[{"f":"skins/JeanneDarc/jd_seaside_s.webp","w":259,"h":204,"ms":720,"cx":0.5,"fy":0.971}],"s2":[{"f":"skins/JeanneDarc/jd_seaside_s.webp","w":259,"h":204,"ms":720,"cx":0.5,"fy":0.971}],"s3":[{"f":"skins/JeanneDarc/jd_seaside_s.webp","w":259,"h":204,"ms":720,"cx":0.5,"fy":0.971}],"s4":[{"f":"skins/JeanneDarc/jd_seaside_s.webp","w":259,"h":204,"ms":720,"cx":0.5,"fy":0.971}]}
  },
  "jd_beach": {
@@ -1520,7 +1520,7 @@ export const SKINS: Record<string, SkinSet> = {
   "damaged": {"f":"skins/JeanneDarc/jd_beach_damaged.webp","w":248,"h":202,"ms":420,"cx":0.5,"fy":0.97},
   "guard": {"f":"skins/JeanneDarc/jd_beach_idle.webp","w":248,"h":202,"ms":180,"cx":0.5,"fy":0.97},
   "evade": {"f":"skins/JeanneDarc/jd_beach_evade.webp","w":248,"h":202,"ms":400,"cx":0.5,"fy":0.97},
-  "k": 1.5,
+  "k": 1.15,
   "skills": {"s1":[{"f":"skins/JeanneDarc/jd_beach_s.webp","w":248,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s2":[{"f":"skins/JeanneDarc/jd_beach_s.webp","w":248,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s3":[{"f":"skins/JeanneDarc/jd_beach_s.webp","w":248,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s4":[{"f":"skins/JeanneDarc/jd_beach_s.webp","w":248,"h":202,"ms":720,"cx":0.5,"fy":0.97}]}
  },
  "jd_bridal": {
@@ -1531,7 +1531,7 @@ export const SKINS: Record<string, SkinSet> = {
   "damaged": {"f":"skins/JeanneDarc/jd_bridal_damaged.webp","w":258,"h":202,"ms":420,"cx":0.5,"fy":0.97},
   "guard": {"f":"skins/JeanneDarc/jd_bridal_idle.webp","w":258,"h":202,"ms":180,"cx":0.5,"fy":0.97},
   "evade": {"f":"skins/JeanneDarc/jd_bridal_evade.webp","w":258,"h":202,"ms":400,"cx":0.5,"fy":0.97},
-  "k": 1.5,
+  "k": 1.15,
   "skills": {"s1":[{"f":"skins/JeanneDarc/jd_bridal_s.webp","w":258,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s2":[{"f":"skins/JeanneDarc/jd_bridal_s.webp","w":258,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s3":[{"f":"skins/JeanneDarc/jd_bridal_s.webp","w":258,"h":202,"ms":720,"cx":0.5,"fy":0.97}],"s4":[{"f":"skins/JeanneDarc/jd_bridal_s.webp","w":258,"h":202,"ms":720,"cx":0.5,"fy":0.97}]}
  },
  "jd_banner": {
@@ -1542,7 +1542,7 @@ export const SKINS: Record<string, SkinSet> = {
   "damaged": {"f":"skins/JeanneDarc/jd_banner_damaged.webp","w":394,"h":376,"ms":420,"cx":0.5,"fy":0.984},
   "guard": {"f":"skins/JeanneDarc/jd_banner_idle.webp","w":394,"h":376,"ms":180,"cx":0.5,"fy":0.984},
   "evade": {"f":"skins/JeanneDarc/jd_banner_evade.webp","w":394,"h":376,"ms":400,"cx":0.5,"fy":0.984},
-  "k": 1.5,
+  "k": 1.15,
   "skills": {"s1":[{"f":"skins/JeanneDarc/jd_banner_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s2":[{"f":"skins/JeanneDarc/jd_banner_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s3":[{"f":"skins/JeanneDarc/jd_banner_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s4":[{"f":"skins/JeanneDarc/jd_banner_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}]}
  },
  "jd_violet": {
@@ -1553,7 +1553,7 @@ export const SKINS: Record<string, SkinSet> = {
   "damaged": {"f":"skins/JeanneDarc/jd_violet_damaged.webp","w":394,"h":376,"ms":420,"cx":0.5,"fy":0.984},
   "guard": {"f":"skins/JeanneDarc/jd_violet_idle.webp","w":394,"h":376,"ms":180,"cx":0.5,"fy":0.984},
   "evade": {"f":"skins/JeanneDarc/jd_violet_evade.webp","w":394,"h":376,"ms":400,"cx":0.5,"fy":0.984},
-  "k": 1.5,
+  "k": 1.15,
   "skills": {"s1":[{"f":"skins/JeanneDarc/jd_violet_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s2":[{"f":"skins/JeanneDarc/jd_violet_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s3":[{"f":"skins/JeanneDarc/jd_violet_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}],"s4":[{"f":"skins/JeanneDarc/jd_violet_s.webp","w":394,"h":376,"ms":720,"cx":0.5,"fy":0.984}]}
  },
  "jd_cloak": {
@@ -1564,7 +1564,7 @@ export const SKINS: Record<string, SkinSet> = {
   "damaged": {"f":"skins/JeanneDarc/jd_cloak_damaged.webp","w":364,"h":342,"ms":420,"cx":0.5,"fy":0.982},
   "guard": {"f":"skins/JeanneDarc/jd_cloak_idle.webp","w":364,"h":342,"ms":180,"cx":0.5,"fy":0.982},
   "evade": {"f":"skins/JeanneDarc/jd_cloak_evade.webp","w":364,"h":342,"ms":400,"cx":0.5,"fy":0.982},
-  "k": 1.5,
+  "k": 1.15,
   "skills": {"s1":[{"f":"skins/JeanneDarc/jd_cloak_s.webp","w":364,"h":342,"ms":720,"cx":0.5,"fy":0.982}],"s2":[{"f":"skins/JeanneDarc/jd_cloak_s.webp","w":364,"h":342,"ms":720,"cx":0.5,"fy":0.982}],"s3":[{"f":"skins/JeanneDarc/jd_cloak_s.webp","w":364,"h":342,"ms":720,"cx":0.5,"fy":0.982}],"s4":[{"f":"skins/JeanneDarc/jd_cloak_s.webp","w":364,"h":342,"ms":720,"cx":0.5,"fy":0.982}]}
  },
  "jd_holy": {
@@ -1575,7 +1575,7 @@ export const SKINS: Record<string, SkinSet> = {
   "damaged": {"f":"skins/JeanneDarc/jd_holy_damaged.webp","w":447,"h":213,"ms":420,"cx":0.5,"fy":0.972},
   "guard": {"f":"skins/JeanneDarc/jd_holy_idle.webp","w":447,"h":213,"ms":180,"cx":0.5,"fy":0.972},
   "evade": {"f":"skins/JeanneDarc/jd_holy_evade.webp","w":447,"h":213,"ms":400,"cx":0.5,"fy":0.972},
-  "k": 1.5,
+  "k": 1.15,
   "skills": {"s1":[{"f":"skins/JeanneDarc/jd_holy_s.webp","w":447,"h":213,"ms":720,"cx":0.5,"fy":0.972}],"s2":[{"f":"skins/JeanneDarc/jd_holy_s.webp","w":447,"h":213,"ms":720,"cx":0.5,"fy":0.972}],"s3":[{"f":"skins/JeanneDarc/jd_holy_s.webp","w":447,"h":213,"ms":720,"cx":0.5,"fy":0.972}],"s4":[{"f":"skins/JeanneDarc/jd_holy_s.webp","w":447,"h":213,"ms":720,"cx":0.5,"fy":0.972}]}
  }
 };
