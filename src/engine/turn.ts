@@ -68,7 +68,7 @@ export function drawCard(s: BattleState, u: Unit): void {
     let idx = 0;
     const pickable = (c: string) => !u.hand.includes(c) && usable(c);
     let found = u.deck.findIndex(pickable);
-    if (found < 0 && u.deck.length < 3) { // la pioche est presque vide : la remélanger pour retrouver une carte jouable
+    if (found < 0) { // aucune carte jouable dans la pioche restante : y remélanger un jeu complet pour en retrouver une
       const rest = u.deck.slice(); refill(); u.deck = rest.concat(u.deck); found = u.deck.findIndex(pickable);
     }
     if (found >= 0) idx = found;
