@@ -18,7 +18,7 @@ export const BALANCE: Record<string, { hp: number; dmg: number }> = {
   subaru: { hp: 1.26, dmg: 1.59 },
   goku: { hp: 0.98, dmg: 0.97 },
   surtr: { hp: 1.28, dmg: 1.62 },
-  roland: { hp: 1.13, dmg: 1.26 },
+  roland: { hp: 1.13, dmg: 1.64 },
   ragna: { hp: 1.31, dmg: 1.72 },
   teto: { hp: 2.0, dmg: 3.0 },
   miku: { hp: 2.0, dmg: 4.4 },
@@ -33,7 +33,7 @@ export const BALANCE: Record<string, { hp: number; dmg: number }> = {
   jeannealter: { hp: 0.85, dmg: 0.65 },
   jeannedarc: { hp: 1.3, dmg: 1.9 },
   kiwi: { hp: 1.9, dmg: 2.4 },
-  yuno: { hp: 1.3, dmg: 1.5 },
+  yuno: { hp: 1.3, dmg: 3 },
 };
 
 /** Buff global de PV (×2 pour tous, ×3 pour Yi Sang), appliqué en plus de BALANCE. */

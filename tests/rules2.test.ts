@@ -69,14 +69,14 @@ describe('Surtr', () => {
   });
 });
 
-describe('Outis : Time to Unpack! automatique et aléatoire après Stamp of Vengeance', () => {
+describe('Outis : Time to Unpack! automatique après Stamp of Vengeance', () => {
   it('n’est jamais sélectionnable à la main', () => {
     const s = createBattle([['outis', 'sonic'], ['yisang', 'goku']], 9);
     const u = s.units[0];
     u.res['fever'] = 0; u.flags['stampUsed'] = true;
     expect(getAvailableSkills(s, u).map((k) => k.id)).not.toContain('outis_s3_3');
   });
-  it('se déclenche seul après un Stamp (Fever à 0) avec une chance sur deux, retire un sceau', () => {
+  it('se déclenche toujours après un Stamp (Fever à 0), retire un sceau', () => {
     let fired = 0, total = 0;
     for (let seed = 1; seed <= 60; seed++) {
       const s0 = createBattle([['outis', 'sonic'], ['yisang', 'goku']], seed);
@@ -89,8 +89,7 @@ describe('Outis : Time to Unpack! automatique et aléatoire après Stamp of Veng
       if (seal === 1) fired++;
       else expect(seal).toBe(0);
     }
-    expect(fired).toBeGreaterThan(total * 0.25);
-    expect(fired).toBeLessThan(total * 0.75);
+    expect(fired).toBe(total);
   });
   it('est obligatoire si 2 tours se sont écoulés sans Unpack', () => {
     for (let seed = 1; seed <= 20; seed++) {

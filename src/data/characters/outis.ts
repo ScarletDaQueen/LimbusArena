@@ -17,7 +17,7 @@ export const OUTIS_TUNING = {
   grudgeForStamp: 12,
   fever: { sealed: 1, first: 2, second: 2 },
   /** Chance que Time to Unpack! se déclenche automatiquement après un Stamp of Vengeance (Rising Fever à 0). */
-  unpackChance: 0.5,
+  unpackChance: 1,
   /** Garantie : Time to Unpack est obligatoire si le dernier remonte à 2 tours ou plus (ou si aucun depuis le début). */
   unpackForcedAfter: 2,
   unpackBelowHpPct: 0.8,
@@ -190,7 +190,7 @@ const s32: SkillDef = {
 };
 const s33: SkillDef = {
   id: 'outis_s3_3', name: 'Time to Unpack!', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'blunt', basePower: 4, coinPower: 3, target: 'single',
-  // Rework : jamais sélectionnable. Il se lance tout seul, au hasard (50 %), juste après un Stamp of Vengeance
+  // Rework : jamais sélectionnable. Il se lance tout seul (100 %), juste après un Stamp of Vengeance
   // une fois le Rising Fever à 0 (cf. afterAttack de Stamp of Vengeance).
   available: () => false,
   coins: [
@@ -199,8 +199,8 @@ const s33: SkillDef = {
     { unbreakable: true },
     { unbreakable: true, onHit: (c) => { c.addStatus(tgt(c), 'envy_fragility', 2, 0, { next: true }); } },
   ],
-  description: 'Retire un sceau de l’épée (Lævateinn au 3e : 3 Burn sur tout le monde). Se déclenche automatiquement (50 %) après un Stamp of Vengeance quand le Rising Fever est à 0.',
-  conditionText: 'Automatique : après un Stamp of Vengeance, Rising Fever à 0, 50 % de chance.',
+  description: 'Retire un sceau de l’épée (Lævateinn au 3e : 3 Burn sur tout le monde). Se déclenche automatiquement (100 %) après un Stamp of Vengeance quand le Rising Fever est à 0.',
+  conditionText: 'Automatique : après un Stamp of Vengeance, Rising Fever à 0.',
   onUse(_c, sk) { sk.dmgBonus += tattoo(_c.self) * 0.08; },
   afterAttack(c, sk) {
     if (sk.temp['unsealed']) return;
@@ -256,14 +256,14 @@ export const outis: CharacterDef = {
   ],
   passives: [
     { id: 'smell', icon: 'outis_smell.webp', name: 'Smell of Blood and Fire', description: 'Identité Burn + Bleed. Après le 1er sceau, les compétences à Bleed infligent aussi du Burn.' },
-    { id: 'sealed', icon: 'outis_sealed.webp', name: 'Sealed Sword [Lævateinn]', description: 'Trois sceaux. Rising Fever (1 → +2 → +2). À 0 Fever, chaque Stamp of Vengeance a 50 % de chance de déclencher Time to Unpack! automatiquement. Au 3e sceau : Lævateinn (3 Burn sur tous), compétences exclusives. Haste dès le 1er sceau.' },
+    { id: 'sealed', icon: 'outis_sealed.webp', name: 'Sealed Sword [Lævateinn]', description: 'Trois sceaux. Rising Fever (1 → +2 → +2). À 0 Fever, chaque Stamp of Vengeance déclenche Time to Unpack! automatiquement (100 %). Au 3e sceau : Lævateinn (3 Burn sur tous), compétences exclusives. Haste dès le 1er sceau.' },
     { id: 'grit', icon: 'outis_grit.webp', name: 'Ridiculous Grit / Un-stagger', description: `À ≤ 50 % PV : 3 Ridiculous Grit (-${T.gritReduction * 100} % dégâts, résistances à Normal). Se relève du 1er Stagger et gagne 15 Grudge.` },
     { id: 'book', icon: 'outis_book.webp', name: 'Book of Vengeance', description: '+2 Grudge quand elle est touchée (2×/tour). 5 Grudge = 1 Vengeance Tattoo [Great Sister].' },
     { id: 'thanks', icon: 'outis_thanks.webp', name: 'Thanks… Kiddo.', description: 'Sous Lævateinn, 1×/combat : en fin de tour, si un allié a < 20 % PV, il est sacrifié pour un coup unique dévastateur.' },
   ],
   notes: [
     'Adapté PvP : Grudge gagné en étant touchée (pas de factions Middle/Ishmael dans le roster).',
-    'Stamp of Vengeance remplace le S3 de base avec 1+ Tattoo ou 12+ Grudge. Time to Unpack! se déclenche tout seul, au hasard (50 %), juste après un Stamp of Vengeance quand le Rising Fever est à 0 (chaque Stamp retire 1 Rising Fever). Le contre officiel est ici une garde Shield « Rule Violation ».',
+    'Stamp of Vengeance remplace le S3 de base avec 1+ Tattoo ou 12+ Grudge. Time to Unpack! se déclenche tout seul (100 %), juste après un Stamp of Vengeance quand le Rising Fever est à 0 (chaque Stamp retire 1 Rising Fever). Le contre officiel est ici une garde Shield « Rule Violation ».',
     'Good Girl : déclenché en fin de tour plutôt qu’après un clash perdu de l’allié.',
   ],
   hooks: {
