@@ -61,6 +61,15 @@ describe('Zani (Wuthering Waves)', () => {
     s = act(s, 'zn_s3i');
     expect(s.history.some((e) => e.text.includes('Stagger forcé'))).toBe(true);
   });
+  it('S3 Inferno : les Heavy Slashes partent en attaque libre, seule l\'horloge est clashée', () => {
+    let s = mk(); freeze(s); z(s).flags['inf'] = 1; z(s).res['inferno'] = 30;
+    rod(s).hp = rod(s).maxHp = 99999;
+    const def = z(s) && getAvailableSkills(s, z(s)).find((k) => k.id === 'zn_s3i')!;
+    expect(def.coins.length).toBe(2);
+    const t0 = rod(s).statuses['tremor']?.potency ?? 0;
+    s = act(s, 'zn_s3i');
+    expect(rod(s).statuses['tremor']?.potency ?? 0).toBeGreaterThan(t0 + 12);
+  });
   it('DEF : contre Spectro Frazzle + Tremor', () => {
     let s = mk(); freeze(s);
     const t0 = resolveTurn(s, [{ unit: z(s).uid, skillId: 'zn_def', target: z(s).uid }, { unit: rod(s).uid, skillId: 'rod_s1', target: z(s).uid }]);

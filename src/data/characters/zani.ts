@@ -89,12 +89,6 @@ const s3i: SkillDef = {
   id: 'zn_s3i', name: 'Chronos Descent : Overdrive', slot: 's3', sin: 'pride', kind: 'attack', damageType: 'blunt',
   basePower: 14, coinPower: 10, target: 'single', replaces: 'zn_s3', available: (u) => inferno(u),
   coins: [
-    ...heavy(),
-    { ...reuseTail(), onHit: (c) => {
-      burst(c, T.s2Bursts); frazzle(c, T.s2Frazzle, T.s2FrazzleCount);
-      // Les Heavy Slashes viennent de poser leur Tremor : l'horloge reçoit son bonus (+32) si la cible en a 16+.
-      if (c.sk && tremorOf(c, tgt(c)) >= T.s3TremorAt) { for (const k of c.sk.coins) if (k.index >= 5) k.power += T.s3Bonus; }
-    } },
     clockCoin(),
     {
       unbreakable: true,
@@ -105,8 +99,16 @@ const s3i: SkillDef = {
       headText: `Réutilise la pièce de la S3. Si la cible a ${T.staggerAt}+ Tremor : Stagger obligatoire (1 tour).`,
     },
   ],
+  // Heavy Slashes : Reuse part d'abord en ATTAQUE pure (sans clash), puis seule l'horloge est clashée.
+  onUse(c, sk) {
+    const t = c.target;
+    if (!t) return;
+    c.log('Zani enchaîne ses Heavy Slashes : Reuse avant de sauter.', 'info', { uid: c.self.uid });
+    c.useFree(c.self, 'zn_s2i', t);
+    if (t.alive && tremorOf(c, t) >= T.s3TremorAt) sk.coins.forEach((k) => (k.power += T.s3Bonus));
+  },
   conditionText: 'Inferno : remplace Chronos Descent.',
-  description: `INFERNO. Zani enchaîne d'abord ses Heavy Slashes : Reuse, puis son Chronos Descent (+${T.s3Bonus} Coin Power avec ses 16 Tremor), puis réutilise la pièce de l'horloge. Si la cible a ${T.staggerAt}+ Tremor : elle est mise en Stagger, obligatoirement, pour 1 tour.`,
+  description: `INFERNO. Zani enchaîne d'abord ses Heavy Slashes : Reuse en ATTAQUE (sans clash), puis son Chronos Descent (+${T.s3Bonus} Coin Power si la cible a ${T.s3TremorAt}+ Tremor), puis réutilise la pièce de l'horloge. Si la cible a ${T.staggerAt}+ Tremor : elle est mise en Stagger, obligatoirement, pour 1 tour.`,
 };
 
 // ---------------------------------------------------------------- EX : INFERNO
