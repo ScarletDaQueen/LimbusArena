@@ -300,6 +300,18 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
 
   function attackFlow(A: Unit, rt: SkillRuntime, main: Unit | undefined): void {
     if (!main) return;
+    // « Pris pour cible » : les défenseurs ennemis réagissent AVANT le clash (ex. la Calamité de Wonder of U).
+    if (rt.def.kind === 'attack' && rt.def.target !== 'self') {
+      const hit = [main, ...(rt.hitsAll ? enemiesOf(s, A).filter((e) => e.uid !== main.uid) : [])];
+      for (const t of hit) {
+        const h = defOf(t).hooks?.onTargeted;
+        if (h && t.alive && A.alive && t.team !== A.team) h(makeCtx(s, t, { target: A, attacker: A, sk: rt }), A, rt);
+      }
+      if (!A.alive || rt.cancelled) {
+        if (A.alive) pushEvent(s, 'info', `${defOf(A).name} : l'attaque ${rt.def.name} est ANNULÉE !`, { uid: A.uid, cancelled: true });
+        return;
+      }
+    }
     const full = rt.coins.slice();
     const others = rt.hitsAll ? enemiesOf(s, A).filter((e) => e.uid !== main.uid) : [];
     let attackMain = true;
