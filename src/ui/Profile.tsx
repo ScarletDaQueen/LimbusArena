@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ALL_CHARACTERS } from '../data';
 import { getChar } from '../engine';
 import { BLANK, CUSTOM_AVATARS, MAX_FAVORITES, PHRASES, WORDS } from '../data/profile';
-import { acceptRequest, loadFriends, loadInventory, useCatalog, login, logout, register, removeFriend, saveProfile, sendRequest, useAccount } from '../net/account';
+import { acceptRequest, loadFriends, loadInventory, useCatalog, login, logout, register, removeFriend, saveProfile, sendRequest, useAccount, pfpUrl } from '../net/account';
 import type { Friends, Profile } from '../net/account';
 import { supabaseConfigured } from '../net/supabaseTransport';
 import { Portrait, asset } from './sprites';
@@ -15,10 +15,11 @@ export function Avatar({ id, size = 64 }: { id: string; size?: number }) {
   const cat = useCatalog();
   const custom = id.startsWith('img:') ? CUSTOM_AVATARS.find((a) => a.id === id.slice(4))
     : id.startsWith('item:') ? (() => { const it = cat.find((x) => x.id === id.slice(5)); return it?.file ? { file: it.file } : null; })() : null;
+  const src = custom ? (custom.file.startsWith('u/') ? pfpUrl(custom.file) : asset(`avatars/${custom.file}`)) : '';
   const ch = id.startsWith('char:') ? ALL_CHARACTERS.find((c) => c.id === id.slice(5)) : null;
   return (
     <div className="pf-avatar" style={{ width: size, height: size }}>
-      {custom ? <img src={asset(`avatars/${custom.file}`)} alt="" draggable={false} />
+      {custom ? <img src={src} alt="" draggable={false} loading="lazy" />
         : ch ? <Portrait def={ch} size="sm" bare className="pf-face" /> : <span>?</span>}
     </div>
   );

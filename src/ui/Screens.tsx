@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { STAGES } from '../data/stages';
 import { ALL_CHARACTERS } from '../data';
 import { CATEGORIES, NO_TRACK, RANDOM_TRACK, TRACKS } from '../data/tracks';
-import { buyItem, claimMail, craftModules, equipDeco, equipSkin, loadInventory, loadMails, logout, readMail, saveProfile, syncEnk, useAccount, useCatalog } from '../net/account';
+import { buyItem, claimMail, craftModules, equipDeco, equipSkin, imageToWebp, loadInventory, loadMails, logout, readMail, saveProfile, syncEnk, uploadPfp, useAccount, useCatalog } from '../net/account';
 import type { Mail } from '../net/account';
 import { supabaseConfigured } from '../net/supabaseTransport';
 import { Avatar } from './Profile';
@@ -181,6 +181,43 @@ export function InventoryScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
+// ---------------- Envoi d'une image de profil ----------------
+function PfpUploader({ onDone }: { onDone: () => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [prev, setPrev] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  useEffect(() => () => { if (prev) URL.revokeObjectURL(prev); }, [prev]);
+  const pick = (f: File | null) => {
+    setFile(f); setMsg('');
+    if (!f) { setPrev(null); return; }
+    void imageToWebp(f, 128).then((b) => setPrev(URL.createObjectURL(b))).catch(() => { setPrev(null); setMsg('Image illisible.'); });
+  };
+  const send = async () => {
+    if (!file || !name.trim()) return;
+    setBusy(true);
+    const m = await uploadPfp(file, name.trim());
+    setBusy(false); setMsg(m);
+    if (m.startsWith('Ajoutée')) { setFile(null); setPrev(null); setName(''); onDone(); }
+  };
+  return (
+    <div className="lb-card">
+      <h3>Proposer une image de profil<small>convertie en webp, ajoutée à la Dispense pour tous · 3 par jour</small></h3>
+      <div className="pfp-up">
+        <div className="pf-avatar" style={{ width: 72, height: 72 }}>{prev ? <img src={prev} alt="" /> : <span>?</span>}</div>
+        <div className="pfp-up-form">
+          <input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
+          <input type="text" maxLength={30} placeholder="Nom de l’image" value={name} onChange={(e) => setName(e.target.value)} />
+          <button className="lb-btn small" disabled={busy || !file || !name.trim()} onClick={() => void send()}>{busy ? 'Envoi…' : 'Envoyer'}</button>
+          {msg && <span className="pf-msg">{msg}</span>}
+        </div>
+      </div>
+      <p className="muted small">Image carrée recommandée (recadrée au centre). Pas de contenu choquant ni de droits d’auteur douteux : les images sont visibles par tous les joueurs.</p>
+    </div>
+  );
+}
+
 // ---------------- Dispense (boutique) ----------------
 export function DispenseScreen({ onBack }: { onBack: () => void }) {
   const { profile: p, status } = useAccount();
@@ -196,6 +233,7 @@ export function DispenseScreen({ onBack }: { onBack: () => void }) {
   return (
     <Screen title="Dispense" sub={p ? `${mods} Module${mods > 1 ? 's' : ''}` : undefined} onBack={onBack}>
       {status === 'out' && supabaseConfigured() && <div className="notice">Connecte-toi (Profil) pour acheter.</div>}
+      {p && supabaseConfigured() && <PfpUploader onDone={refresh} />}
       <div className="lb-card">
         <h3>Dispense{msg && <small className="pf-msg">{msg}</small>}</h3>
         {!shop.length && <div className="muted">Rien en vente pour l’instant. Les objets arriveront ici.</div>}

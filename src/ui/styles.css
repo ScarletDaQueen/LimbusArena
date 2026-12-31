@@ -1395,3 +1395,6 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .hud-sprite.portrait[data-char] img.skin-img,.fgt .portrait.sprite[data-char] img.skin-img{scale:1}
 .hud-sprite.portrait[data-char=zani] img,.fgt .portrait.sprite[data-char=zani] img{scale:0.919;transform-origin:50% 100%}
 .hud-sprite.portrait[data-char=zani] img.skin-img,.fgt .portrait.sprite[data-char=zani] img.skin-img{scale:1}
+.pfp-up{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pfp-up-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pfp-up-form input[type=text]{background:#14110e;border:1px solid #3a3226;color:inherit;padding:6px 8px;border-radius:4px;min-width:180px}

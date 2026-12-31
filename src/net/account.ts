@@ -132,6 +132,44 @@ export async function equipSkin(charId: string, itemId: string | null): Promise<
   return data === 'ok' ? null : 'Skin non possédé.';
 }
 
+
+// ---------------- Upload de pfp (tout joueur connecté) ----------------
+const PFP_MSG: Record<string, string> = { ok: 'Ajoutée à la Dispense !', auth: 'Connecte-toi d’abord.', name: 'Nom invalide (1 à 30 caractères).', path: 'Fichier refusé.', missing: 'Envoi incomplet, réessaie.', dup: 'Cette image existe déjà.', limit: 'Limite atteinte : 3 images par jour.' };
+/** Recadre au centre en carré, réduit à 256 px et convertit en webp (navigateur). */
+export async function imageToWebp(file: File, size = 256): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const side = Math.min(bmp.width, bmp.height);
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const g = cv.getContext('2d'); if (!g) throw new Error('canvas');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
+  for (const q of [0.88, 0.75, 0.6, 0.45]) {
+    const blob = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/webp', q));
+    if (blob && blob.type === 'image/webp' && blob.size <= 150 * 1024) return blob;
+  }
+  throw new Error('Image trop lourde même compressée.');
+}
+export const pfpUrl = (file: string): string => `${(import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? ''}/storage/v1/object/public/pfp/${file.replace(/^u\//, '')}`;
+/** Convertit en webp, envoie dans le dossier du joueur puis ajoute l'image à la Dispense. Renvoie le message à afficher. */
+export async function uploadPfp(file: File, name: string): Promise<string> {
+  const uid = state.profile?.id;
+  if (!uid) return PFP_MSG.auth;
+  if (!file.type.startsWith('image/')) return 'Ce fichier n’est pas une image.';
+  if (file.size > 15 * 1024 * 1024) return 'Image trop grande (15 Mo max).';
+  try {
+    const blob = await imageToWebp(file);
+    const rnd = Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 16);
+    const path = `${uid}/${rnd}.webp`;
+    const sb = getSupabase();
+    const up = await sb.storage.from('pfp').upload(path, blob, { contentType: 'image/webp', upsert: false });
+    if (up.error) return up.error.message;
+    const { data, error } = await sb.rpc('submit_pfp', { p_name: name, p_path: path });
+    if (error) return error.message;
+    if (data === 'ok') await loadCatalog();
+    return PFP_MSG[String(data)] ?? String(data);
+  } catch (e) { return e instanceof Error ? e.message : 'Échec de l’envoi.'; }
+}
+
 export interface Mail { id: string; title: string; body: string; enk: number; item_id: string | null; created_at: string; expires_at: string | null; read: boolean; claimed: boolean }
 export async function loadMails(): Promise<Mail[]> {
   if (!state.profile) return [];
