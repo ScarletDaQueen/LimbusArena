@@ -168,7 +168,7 @@ export const zani: CharacterDef = {
     { id: 'quick', icon: 'zani_quick.webp', name: 'Quick Response', description: `Elle commence le combat avec ${T.infernoStart} charges d'Inferno.` },
     { id: 'fear', icon: 'zani_fear.webp', name: 'Fear No Pain', description: `En forme Inferno : dégâts subis −${T.infernoTakenMod * 100} %.` },
   ],
-  notes: ["Sprites à venir. Ses compétences Inferno remplacent S1, S2 et S3 tant que la forme est active."],
+  notes: ["Ses compétences Inferno remplacent S1, S2 et S3 tant que la forme est active."],
   hooks: {
     onBattleStart(c) { c.addRes(c.self, 'inferno', T.infernoStart); },
     onTurnStart(c) {
