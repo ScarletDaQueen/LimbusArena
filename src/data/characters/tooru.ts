@@ -93,7 +93,7 @@ const omen: StatusDef = {
 
 // ---------------------------------------------------------------- COMPÉTENCES
 const s1: SkillDef = {
-  id: 'tr_s1', name: 'Do Do Do, De Da Da Da', slot: 's1', sin: 'gloom', kind: 'attack', damageType: 'pierce',
+  id: 'tr_s1', name: 'Do Do Do, De Da Da Da', slot: 's1', sin: 'sloth', kind: 'attack', damageType: 'pierce',
   basePower: 3, coinPower: 3, target: 'single',
   coins: [
     { onHit: (c) => c.addStatus(tgt(c), 'bleed', T.s1Bleed, T.s1BleedCount), headText: `${T.s1Bleed}/${T.s1BleedCount} Bleed.` },
@@ -110,7 +110,7 @@ const s2: SkillDef = {
   description: `Les insectes de roche forment un rempart qui dévie tout et le recouvre : 2 pièces contondantes. La dernière pièce qui touche donne +${T.s2Flow} Flow. Après l'attaque : ${T.s2Protect} Protection (prochain tour).`,
 };
 const s3: SkillDef = {
-  id: 'tr_s3', name: 'Akefu\'s Touch', slot: 's3', sin: 'envy', kind: 'attack', damageType: 'blunt',
+  id: 'tr_s3', name: 'Akefu\'s Touch', slot: 's3', sin: 'sloth', kind: 'attack', damageType: 'blunt',
   basePower: 4, coinPower: 4, target: 'single',
   coins: [
     {},
@@ -128,7 +128,7 @@ const s3: SkillDef = {
   description: `Sous l'apparence du Dr Satoru Akefu, Wonder of U effleure la cible (ou ce qu'elle porte) : 3 pièces contondantes. La dernière qui touche imprègne la cible de Calamité : +${T.s3Cal} niveaux et un malheur immédiat.`,
 };
 const ex: SkillDef = {
-  id: 'tr_ex', name: 'The Flow of Things Will Always Lead to Calamity', slot: 'ex', sin: 'gloom', kind: 'attack', damageType: 'blunt',
+  id: 'tr_ex', name: 'The Flow of Things Will Always Lead to Calamity', slot: 'ex', sin: 'sloth', kind: 'attack', damageType: 'blunt',
   basePower: 0, coinPower: 0, target: 'self', unclashable: true, coins: [],
   cost: { res: 'flow', amount: T.exCost }, costText: `${T.exCost} Flow`,
   conditionText: `${T.exCost} Flow.`,
