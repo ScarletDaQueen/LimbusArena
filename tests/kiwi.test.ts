@@ -1,6 +1,6 @@
 import '../src/data';
 import { describe, expect, it } from 'vitest';
-import { createBattle, resolveTurn } from '../src/engine';
+import { createBattle, resolveTurn, spellReady } from '../src/engine';
 
 const mk = (seed = 4) => createBattle([['kiwi', 'sonic'], ['rodion', 'goku']], seed);
 const kw = (s: ReturnType<typeof mk>) => s.units.find((u) => u.charId === 'kiwi')!;
@@ -21,7 +21,16 @@ describe('Kiwi Araga', () => {
     expect(kw(s).res['trans']).toBe(1);
     frz(s);
     s = resolveTurn(s, [{ unit: kw(s).uid, skillId: 'kiwi_s2b', target: s.units.find((u) => u.charId === 'rodion')!.uid }]);
+    // La transformation est un choix : jauge pleine, mais elle reste écolière sans le sort.
+    expect(kw(s).flags['uniform']).toBeFalsy();
+    expect(kw(s).res['trans']).toBe(2);
+    expect(spellReady(kw(s), 'transmagia')).toBe(true);
+    frz(s);
+    const rod = s.units.find((u) => u.charId === 'rodion')!.uid;
+    s = resolveTurn(s, [{ unit: kw(s).uid, skillId: 'kiwi_s2b', target: rod, spells: ['transmagia'] }]);
     expect(kw(s).flags['uniform']).toBe(true);
+    expect(kw(s).res['trans']).toBe(0);
+    expect(s.history.some((e) => e.text.includes('devient'))).toBe(true);
   });
   it('Cover Command sur l\'allié : +10 SP et Power Up', () => {
     const s0 = mk(); frz(s0); const ally = s0.units.find((u) => u.charId === 'sonic')!; ally.sp = 0;

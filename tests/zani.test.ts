@@ -1,20 +1,22 @@
 import '../src/data';
 import { describe, expect, it } from 'vitest';
-import { createBattle, resolveTurn, getAvailableSkills } from '../src/engine';
+import { createBattle, resolveTurn, getAvailableSkills, spellReady } from '../src/engine';
 
 const mk = (seed = 3) => createBattle([['zani', 'sonic'], ['rodion', 'goku']], seed);
 type S = ReturnType<typeof mk>;
 const z = (s: S) => s.units.find((u) => u.charId === 'zani')!;
 const rod = (s: S) => s.units.find((u) => u.charId === 'rodion')!;
 const freeze = (s: S) => s.units.filter((u) => u.team === 1).forEach((u) => { u.hp = u.maxHp = 99999; u.staggered = true; u.staggerLeft = 99; });
-const act = (s: S, skillId: string) => resolveTurn(s, [{ unit: z(s).uid, skillId, target: rod(s).uid }]);
+const act = (s: S, skillId: string, spells?: string[]) => resolveTurn(s, [{ unit: z(s).uid, skillId, target: rod(s).uid, ...(spells ? { spells } : {}) }]);
 const ids = (s: S) => getAvailableSkills(s, z(s)).map((k) => k.id);
 
 describe('Zani (Wuthering Waves)', () => {
-  it('forme normale : S1/S2/S3 de base, EX Inferno disponible', () => {
+  it('forme normale : S1/S2/S3 de base, sort Inferno disponible', () => {
     const s = mk();
-    expect(ids(s)).toEqual(expect.arrayContaining(['zn_s1', 'zn_s2', 'zn_s3', 'zn_s3u', 'zn_ex', 'zn_def']));
+    expect(ids(s)).toEqual(expect.arrayContaining(['zn_s1', 'zn_s2', 'zn_s3', 'zn_s3u', 'zn_def']));
     expect(ids(s)).not.toContain('zn_s1i');
+    expect(ids(s)).not.toContain('zn_ex');
+    expect(spellReady(z(s), 'inferno')).toBe(true);
   });
   it('S1 Daybreak : 3 Tremor / 4 Count', () => {
     let s = mk(); freeze(s); s = act(s, 'zn_s1');
@@ -24,7 +26,9 @@ describe('Zani (Wuthering Waves)', () => {
     let s = mk(); freeze(s);
     const start = z(s).res['inferno'];
     expect(start).toBeGreaterThanOrEqual(3);
-    s = act(s, 'zn_ex');
+    s = act(s, 'zn_s1', ['inferno']); // la S1 choisie devient Daybreak : Reuse
+    expect(s.history.some((e) => e.text.includes('devient'))).toBe(true);
+    expect(spellReady(z(s), 'inferno')).toBe(false);
     expect(z(s).flags['inf']).toBeTruthy();
     expect(z(s).res['inferno']).toBe(start + 1 - 3); // nouveau tour : +1 puis 3 de maintien
     s = act(s, 'zn_s1i'); // 2e tour : +1 puis -3 (forme)
@@ -35,7 +39,7 @@ describe('Zani (Wuthering Waves)', () => {
   });
   it('la forme s’arrête quand il n’y a plus assez de charges', () => {
     let s = mk(); freeze(s); z(s).res['inferno'] = 0;
-    s = act(s, 'zn_ex');
+    s = act(s, 'zn_s1', ['inferno']);
     s = act(s, 'zn_s1'); // tour suivant : 0+1 < 3 -> fin de forme
     expect(z(s).flags['inf']).toBeFalsy();
     expect(ids(s)).toContain('zn_s1');

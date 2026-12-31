@@ -1,4 +1,4 @@
-import type { CharacterDef, Ctx, SkillDef, Unit } from '../../engine/types';
+import type { SpellDef, CharacterDef, Ctx, SkillDef, Unit } from '../../engine/types';
 
 // =====================================================================
 //  KIWI ARAGA (« Leopard ») — Gushing over Magical Girls.
@@ -7,7 +7,7 @@ import type { CharacterDef, Ctx, SkillDef, Unit } from '../../engine/types';
 //  - À partir du tour 2 : Trans-Magia, elle enfile l'uniforme militaire (traits de léopard) et ouvre le feu.
 //  - Assist Defense (permanent) : tant que son allié est en vie, les attaques à cible unique visant l'allié sont
 //    redirigées vers Kiwi, qui ne subit que 50 % des dégâts d'origine.
-//  - Jauge jaune Trans-Magia (0-2) : +1 par compétence utilisée en écolière ; pleine, Kiwi se transforme au tour suivant.
+//  - Jauge jaune Trans-Magia (0-2) : +1 par compétence utilisée en écolière ; pleine, le sort Trans-Magia permet de se transformer (au choix).
 //  - Forme 1 (écolière) : clashe moins fort (-2 Coin Power en Clash) mais galvanise ses alliés.
 //  - Forme 2 (Leopard, dès le tour 2) : regagne un peu de SP chaque tour, frappe fort ; Grenade Toss et Rocket Barrage touchent TOUS les ennemis.
 // =====================================================================
@@ -111,6 +111,19 @@ const leap: SkillDef = {
   },
 };
 
+const SPELLS: SpellDef[] = [
+  {
+    id: 'transmagia', name: 'Trans-Magia', cooldown: 0,
+    description: `Gratuit, une fois la jauge Trans-Magia pleine (${T.transMax}). Kiwi enfile son uniforme de Leopard dès ce tour : ta compétence choisie passe en version Leopard. À toi de choisir quand (ou si) elle se transforme.`,
+    available: (u) => !uniform(u) && Number(u.res['trans'] ?? 0) >= T.transMax && Number(u.flags['kt'] ?? 0) >= 1,
+    use(c) {
+      c.setFlag(c.self, 'uniform', true);
+      c.setRes(c.self, 'trans', 0);
+      c.log('Trans-Magia ! Kiwi enfile son uniforme de Leopard !', 'ultimate', { uid: c.self.uid, transform: true });
+    },
+  },
+];
+
 export const kiwi: CharacterDef = {
   id: 'kiwi', name: 'Kiwi Araga', title: 'Leopard of Enormita', franchise: 'Gushing over Magical Girls', color: '#6fae6a',
   source: 'Gushing over Magical Girls (adaptation)', official: false,
@@ -119,8 +132,10 @@ export const kiwi: CharacterDef = {
   res: { slash: 2, pierce: 1, blunt: 0.25 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 1, pride: 0.75, envy: 1 },
   skills: [order, s1, cover, s2, fullLoad, s3, leap, strahl],
+  spells: SPELLS,
+  spellButton: { name: 'Spells', iconId: 'kiwi_spells', description: 'Active Trans-Magia (gratuit, jauge pleine) : Kiwi passe en forme Leopard ce tour, ou reste écolière.' },
   resources: [
-    { key: 'trans', label: 'Trans-Magia', max: T.transMax, initial: 0, color: '#f5d03a', desc: `+1 par compétence utilisée en écolière. Pleine : Kiwi se transforme au début du tour suivant.` },
+    { key: 'trans', label: 'Trans-Magia', max: T.transMax, initial: 0, color: '#f5d03a', desc: `+1 par compétence utilisée en écolière. Pleine : le sort Trans-Magia devient disponible (Kiwi choisit de se transformer ou non).` },
     { key: 'grenade', label: 'Grenade', max: T.grenadeMax, initial: 0, color: '#d9a441', counter: true, bullets: true, desc: `+1 avec Leopard Leap (forme Leopard). ${T.grenadeMax} : Grenade Toss devient Full Load.` },
   ],
   passives: [
@@ -138,10 +153,6 @@ export const kiwi: CharacterDef = {
       c.setFlag(u, 'kt', t);
       if (t === 1) {
         for (const a of allyOf(c)) { c.addStatus(a, 'damage_up', T.rallyDamageUp, 0); c.addStatus(a, 'clash_power_up', T.rallyClash, 0); }
-      } else if (!uniform(u) && c.getRes(u, 'trans') >= T.transMax) {
-        c.setFlag(u, 'uniform', true);
-        c.setRes(u, 'trans', 0);
-        c.log('Trans-Magia ! Kiwi enfile son uniforme de Leopard !', 'ultimate', { uid: u.uid, transform: true });
       }
       if (uniform(u)) { c.addStatus(u, 'haste', T.leopardHaste, 0); c.changeSp(u, T.spRegen, 'Black Leopard'); }
       if (allyOf(c).length && !u.staggered) c.addStatus(u, 'aggro', 1, 0);

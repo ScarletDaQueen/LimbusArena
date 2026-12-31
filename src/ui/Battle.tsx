@@ -915,11 +915,12 @@ export function BattleScreen({ h }: { h: Handle }) {
                 {(md.spells ?? []).map((sp) => {
                   const cd = Number(mu.flags['cd_' + sp.id] ?? 0);
                   const on = chosen.includes(sp.id);
+                  const locked = !!sp.available && !sp.available(mu);
                   return (
-                    <button key={sp.id} className={`pick-card ${on ? 'picked' : ''}`} disabled={cd > 0}
+                    <button key={sp.id} className={`pick-card ${on ? 'picked' : ''}`} disabled={cd > 0 || locked}
                       onClick={() => setSpellPlan((p) => ({ ...p, [mu.uid]: on ? chosen.filter((x) => x !== sp.id) : [...chosen, sp.id] }))}>
                       <b>{sp.name}</b>
-                      <small>{cd > 0 ? `Recharge : ${cd} tour${cd > 1 ? 's' : ''}` : on ? '✔ Activé ce tour' : 'Prêt'}</small>
+                      <small>{cd > 0 ? `Recharge : ${cd} tour${cd > 1 ? 's' : ''}` : locked ? 'Indisponible pour le moment' : on ? '✔ Activé ce tour' : 'Prêt'}</small>
                       <small>{sp.description}</small>
                     </button>
                   );

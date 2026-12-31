@@ -149,7 +149,8 @@ export function validateAction(s: BattleState, player: PlayerId, a: Action): str
 
 /** Le sort existe pour cette unité et son temps de recharge est écoulé. */
 export function spellReady(u: Unit, id: string): boolean {
-  return !!defOf(u).spells?.some((x) => x.id === id) && (Number(u.flags['cd_' + id] ?? 0) <= 0);
+  const sp = defOf(u).spells?.find((x) => x.id === id);
+  return !!sp && (Number(u.flags['cd_' + id] ?? 0) <= 0) && (!sp.available || sp.available(u));
 }
 
 export function validateActions(s: BattleState, player: PlayerId, actions: Action[]): string | null {
@@ -204,6 +205,20 @@ export function resolveTurn(prev: BattleState, actions: Action[]): BattleState {
       u.flags['cd_' + id] = sp.cooldown;
       pushEvent(s, 'info', `${defOf(u).name} active le sort ${sp.name} !`, { uid: u.uid, spell: id });
       sp.use(makeCtx(s, u));
+    }
+    // Un sort peut changer de forme : si la compétence choisie n'est plus disponible, on prend sa version
+    // de la nouvelle forme (même emplacement), avec une cible valide.
+    if (a.spells?.length && u.alive) {
+      const avail = getAvailableSkills(s, u);
+      if (!avail.some((x) => x.id === a.skillId)) {
+        const old = getSkillDef(u, a.skillId);
+        const nw = avail.find((x) => x.replaces === a.skillId) ?? avail.find((x) => x.slot === old.slot) ?? avail[0];
+        if (nw) {
+          const t = nw.target === 'single' && !(a.target && s.units.some((x) => x.uid === a.target && x.alive && x.team !== u.team)) ? enemiesOf(s, u)[0]?.uid ?? null : a.target;
+          plans.set(a.unit, { ...a, skillId: nw.id, target: nw.target === 'self' ? null : t });
+          pushEvent(s, 'info', `${defOf(u).name} : ${old.name} devient ${nw.name}.`, { uid: u.uid });
+        }
+      }
     }
   }
 

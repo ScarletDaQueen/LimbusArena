@@ -1,4 +1,4 @@
-import type { CharacterDef, Ctx, SkillDef, SkillRuntime, StatusDef, Unit } from '../../engine/types';
+import type { CharacterDef, Ctx, SkillDef, SkillRuntime, SpellDef, StatusDef, Unit } from '../../engine/types';
 
 // =====================================================================
 //  ZANI — Wuthering Waves (kit écrit par l'utilisateur, adapté au moteur)
@@ -111,17 +111,18 @@ const s3i: SkillDef = {
   description: `INFERNO. Zani enchaîne d'abord ses Heavy Slashes : Reuse en ATTAQUE (sans clash), puis son Chronos Descent (+${T.s3Bonus} Coin Power si la cible a ${T.s3TremorAt}+ Tremor), puis réutilise la pièce de l'horloge. Si la cible a ${T.staggerAt}+ Tremor : elle est mise en Stagger, obligatoirement, pour 1 tour.`,
 };
 
-// ---------------------------------------------------------------- EX : INFERNO
-const ex: SkillDef = {
-  id: 'zn_ex', name: 'Inferno', slot: 'ex', sin: 'pride', kind: 'attack', damageType: 'blunt',
-  basePower: 0, coinPower: 0, target: 'self', unclashable: true, coins: [], available: (u) => !inferno(u),
-  conditionText: 'Toujours disponible (hors forme Inferno).',
-  description: `Zani passe en forme INFERNO : ses compétences changent. Chaque tour en forme consomme ${T.infernoUpkeep} charges d'Inferno (+${T.infernoPerTurn} charge par tour). Sans assez de charges, la forme s'arrête.`,
-  onUse(c) {
-    c.setFlag(c.self, 'inf', 1);
-    c.log('Zani : « Inferno ! » Sa forme change.', 'transform', { uid: c.self.uid });
+// ---------------------------------------------------------------- SORT : INFERNO
+const SPELLS: SpellDef[] = [
+  {
+    id: 'inferno', name: 'Inferno', cooldown: 0,
+    description: `Gratuit. Zani passe en forme INFERNO dès ce tour : ses compétences changent. Chaque tour en forme consomme ${T.infernoUpkeep} charges d'Inferno (+${T.infernoPerTurn} charge par tour). Sans assez de charges, la forme s'arrête.`,
+    available: (u) => !inferno(u),
+    use(c) {
+      c.setFlag(c.self, 'inf', 1);
+      c.log('Zani : « Inferno ! » Sa forme change.', 'transform', { uid: c.self.uid });
+    },
   },
-};
+];
 
 // ---------------------------------------------------------------- DEF
 const counter = (c: Ctx): void => {
@@ -153,7 +154,9 @@ export const zani: CharacterDef = {
   hp: 240, speed: [3, 6], defense: 56, offense: 60, staggerThresholds: [50],
   res: { slash: 1, pierce: 0.25, blunt: 2 },
   sinRes: { wrath: 1, lust: 1, sloth: 0.75, gluttony: 1, gloom: 1, pride: 0.75, envy: 1 },
-  skills: [s1, s1i, s2, s2i, s3, s3u, s3i, ex, def],
+  skills: [s1, s1i, s2, s2i, s3, s3u, s3i, def],
+  spells: SPELLS,
+  spellButton: { name: 'Spells', iconId: 'zn_spells', description: 'Active Inferno avant ta carte (gratuit) : ta compétence choisie passe en version Inferno.' },
   pickGroups: { clock: { name: 'Chronos Descent', iconId: 'zn_s3', description: "L'horloge de Zani : choisis la version clashable ou la version UNCLASHABLE." } },
   statuses: [frazzleStatus],
   resources: [

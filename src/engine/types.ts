@@ -70,6 +70,8 @@ export interface SpellDef {
   name: string;
   cooldown: number;
   description: string;
+  /** Condition supplémentaire d'utilisation (ex : forme pas encore active). */
+  available?(u: Unit): boolean;
   use(c: Ctx): void;
 }
 
