@@ -30,11 +30,12 @@ export const TOORU_TUNING = {
 };
 const T = TOORU_TUNING;
 const tgt = (c: Ctx): Unit => c.target as Unit;
-const n = (u: Unit, k: string): number => Number(u.flags[k] ?? 0);
-const toorus = (c: Ctx, victim: Unit): Unit | undefined => c.state.units.find((x) => x.charId === 'tooru' && x.alive && x.team !== victim.team);
+export const n = (u: Unit, k: string): number => Number(u.flags[k] ?? 0);
+export const CALAMITY_USERS = ['tooru', 'tooruh', 'wou'];
+const toorus = (c: Ctx, victim: Unit): Unit | undefined => c.state.units.find((x) => CALAMITY_USERS.includes(x.charId) && x.alive && x.team !== victim.team);
 
 /** Monte la Calamité de la victime d'un cran et renvoie son niveau. */
-const raise = (c: Ctx, victim: Unit, by: number): number => {
+export const raise = (c: Ctx, victim: Unit, by: number): number => {
   c.addStatus(victim, 'calamity', by, 0, { capPotency: T.calMax });
   return c.potency(victim, 'calamity');
 };
@@ -72,12 +73,12 @@ export function disaster(c: Ctx, tooru: Unit, victim: Unit, sk: SkillRuntime | n
 }
 
 // ---------------------------------------------------------------- STATUTS
-const calamity: StatusDef = {
+export const calamity: StatusDef = {
   id: 'calamity', name: 'Calamité', kind: 'debuff', usesPotency: true, usesCount: false, maxPotency: T.calMax,
   desc: `Niveau de malheur d'un poursuivant de Tooru. +${T.calPerPursuit} à chaque fois qu'il le prend pour cible ; gravité des malheurs = ce niveau. −${T.calDecay} à la fin de son tour.`,
   onTurnEnd(c, owner) { c.removeStatus(owner, 'calamity', T.calDecay, 0); },
 };
-const omen: StatusDef = {
+export const omen: StatusDef = {
   id: 'omen', name: 'Mauvais présage', kind: 'debuff', usesPotency: false, usesCount: true, maxCount: 9,
   desc: 'A vu le dos de Tooru. À la fin de son tour, s\'il a attaqué (n\'importe qui), un malheur le frappe. −1 Count par tour.',
   onTurnEnd(c, owner) {
@@ -156,12 +157,12 @@ const def: SkillDef = {
 };
 
 export const tooru: CharacterDef = {
-  id: 'tooru', name: 'Tooru', title: 'Wonder of U', franchise: 'JoJo (Part 8)', color: '#c9a24e',
+  id: 'tooru', name: 'Tooru & Wonder of U', title: 'Rock Human + Stand', franchise: 'JoJo (Part 8)', color: '#c9a24e',
   source: "JoJo's Bizarre Adventure : JoJolion (adaptation)", official: false,
   description: "Un Rock Human affable qui vit sous la peau du Dr Akefu. Son Stand ne se bat pas : il laisse la calamité s'abattre sur quiconque le poursuit. Plus on le traque, plus c'est grave.",
   hp: 230, speed: [2, 5], defense: 58, offense: 52, staggerThresholds: [50],
   res: { slash: 0.25, pierce: 2, blunt: 1 },
-  sinRes: { wrath: 1.25, lust: 1, sloth: 0.75, gluttony: 1, gloom: 0.75, pride: 1.25, envy: 1 },
+  sinRes: { wrath: 1.25, lust: 1, sloth: 0.75, gluttony: 1.5, gloom: 0.75, pride: 1.25, envy: 1 },
   skills: [s1, s2, s3, ex, def],
   statuses: [calamity, omen],
   resources: [
@@ -171,12 +172,14 @@ export const tooru: CharacterDef = {
     { id: 'wou', icon: 'tooru_wou.webp', name: 'Wonder of U', description: "Tout ennemi qui l'attaque subit un MALHEUR avant que son coup n'arrive (Calamité +1 à chaque poursuite). Malheurs : chute de débris (35 %), glissade (25 %), dommage collatéral sur son allié (20 %), rebond + Bind (15 %), catastrophe qui annule l'attaque (5 %). Leur gravité dépend du niveau de Calamité." },
     { id: 'karma', icon: 'tooru_karma.webp', name: 'Natural Law of Calamity', description: `La Calamité d'un poursuivant monte à chaque poursuite (max ${T.calMax}) et ne retombe que de ${T.calDecay} par tour : s'acharner coûte de plus en plus cher. Seuls ceux qui le visent sont touchés : esquiver ou attaquer son allié évite tout.` },
     { id: 'rock', icon: 'tooru_rock.webp', name: 'Rock Human', description: `Régénère ${T.regenPct * 100} % de ses PV max à la fin de chaque tour.` },
+    { id: 'mango', icon: 'tooru_mango.webp', name: 'Mango Allergy', description: 'Allergique aux mangues : subit 50 % de dégâts en plus des attaques Gluttony.' },
     { id: 'loca', icon: 'tooru_loca.webp', name: 'Locacaca 6251', description: `Une fois par combat, un coup fatal le laisse à ${T.locacacaHeal * 100} % de ses PV : il a mangé le fruit. Mais l'Échange Équivalent le rattrape ${T.exchangeDelay} tours plus tard : il perd alors ${T.exchangePct * 100} % de ses PV max (peut le tuer).` },
   ],
   notes: [
     "Tooru reste neutre : sans cible, la Calamité n'a rien à frapper. Son kit est un piège plus qu'une attaque.",
     "Faiblesse : l'Échange Équivalent. Après Locacaca, finir le travail avant le sursis est possible.",
-    "Allergique aux mangues. Écoute Elvis (« The Wonder of You ») et Crazy Train.",
+    "Les deux réunis : le Rock Human et son Stand agissent de concert. Voir aussi « Tooru (Rock Human) » et « Wonder of U » pour les jouer séparément.",
+    "Écoute Elvis (« The Wonder of You ») et Crazy Train. Mort à 87 ans au moins, chapitre 108.",
   ],
   hooks: {
     onTurnStart(c) {

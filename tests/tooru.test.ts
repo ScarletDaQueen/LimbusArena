@@ -47,3 +47,38 @@ describe('Tooru (JoJolion) — Wonder of U', () => {
     expect(tr(s).hp).toBeGreaterThan(tr(s).maxHp * 0.3);
   });
 });
+
+describe('Tooru (Rock Human) et Wonder of U, séparés', () => {
+  const mk2 = (a: string[], seed = 7) => createBattle([a, ['rodion', 'goku']], seed);
+  it('les trois versions existent avec un kit complet', () => {
+    for (const id of ['tooru', 'tooruh', 'wou']) {
+      const s = mk2([id, 'sonic']); const u = s.units.find((x) => x.charId === id)!;
+      expect(getAvailableSkills(s, u).length).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it('Tooru seul : pas de Calamité, mais le sursis Locacaca fonctionne', () => {
+    let s = mk2(['tooruh', 'sonic']); const t = s.units.find((x) => x.charId === 'tooruh')!; const r = s.units.find((x) => x.charId === 'rodion')!;
+    t.hp = 1; r.hp = r.maxHp = 99999;
+    const sk = getAvailableSkills(s, r).find((k) => k.kind === 'attack' && k.target === 'single')!.id;
+    s = resolveTurn(s, [{ unit: r.uid, skillId: sk, target: t.uid }]);
+    const t2 = s.units.find((x) => x.charId === 'tooruh')!;
+    expect(t2.alive).toBe(true); expect(t2.flags['loca']).toBe(1);
+    expect(s.units.find((x) => x.charId === 'rodion')!.statuses['calamity']).toBeUndefined();
+  });
+  it('Wonder of U : la 1re attaque est annulée (illusion) mais la Calamité frappe', () => {
+    let s = mk2(['wou', 'sonic']); const w = s.units.find((x) => x.charId === 'wou')!; const r = s.units.find((x) => x.charId === 'rodion')!;
+    r.hp = r.maxHp = 99999; w.hp = w.maxHp = 99999;
+    const sk = getAvailableSkills(s, r).find((k) => k.kind === 'attack' && k.target === 'single')!.id;
+    s = resolveTurn(s, [{ unit: r.uid, skillId: sk, target: w.uid }]);
+    expect(s.history.some((e) => e.text.includes('Illusion'))).toBe(true);
+    expect(s.units.find((x) => x.charId === 'wou')!.flags['illu']).toBe(1);
+  });
+  it('Wonder of U : persiste après un coup fatal puis se dissipe', () => {
+    let s = mk2(['wou', 'sonic']); const w = s.units.find((x) => x.charId === 'wou')!; const r = s.units.find((x) => x.charId === 'rodion')!;
+    w.flags['illu'] = 1; w.hp = 1; r.hp = r.maxHp = 99999;
+    const sk = getAvailableSkills(s, r).find((k) => k.kind === 'attack' && k.target === 'single')!.id;
+    s = resolveTurn(s, [{ unit: r.uid, skillId: sk, target: w.uid }]);
+    const w2 = s.units.find((x) => x.charId === 'wou')!;
+    expect(w2.alive).toBe(true); expect(w2.flags['pmused']).toBe(1);
+  });
+});

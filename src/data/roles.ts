@@ -40,6 +40,8 @@ export const CHAR_ROLES: Record<string, RoleId[]> = {
   erza: ['dps', 'cond', 'tank'],
   zani: ['dps', 'cond'],
   tooru: ['tank', 'cond'],
+  tooruh: ['tank', 'cond'],
+  wou: ['cond', 'support'],
   jeannealter: ['dps', 'cond'],
   jeannedarc: ['tank', 'support'],
 };
