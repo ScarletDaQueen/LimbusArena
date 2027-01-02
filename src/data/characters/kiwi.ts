@@ -97,7 +97,8 @@ const strahl: SkillDef = {
   coins: [{}, {}, {}, { onHead: (c) => c.addStatus(tgt(c), 'rupture', T.strahlRupture, 1), headText: `${T.strahlRupture} Rupture.` }],
   available: (u) => uniform(u) && u.sp >= T.strahlSp,
   conditionText: `Nécessite ${T.strahlSp} SP ou plus ; consomme ${T.strahlSp} SP.`,
-  afterAttack(c) { c.changeSp(c.self, -T.strahlSp, 'Beam Strahl'); },
+  // Payé dès le lancement (avant le clash) : les SP gagnés en clash ne masquent plus la dépense.
+  onUse(c) { c.changeSp(c.self, -T.strahlSp, 'Beam Strahl'); },
   description: `ULTIME : le rayon d'énergie des griffes d'acier change de direction et frappe TOUS les adversaires (4 pièces perforantes, la dernière Head inflige ${T.strahlRupture} Rupture). Nécessite ${T.strahlSp} SP et les consomme.`,
 };
 const leap: SkillDef = {

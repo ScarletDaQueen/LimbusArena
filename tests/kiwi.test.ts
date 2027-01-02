@@ -63,4 +63,10 @@ describe('Kiwi Araga', () => {
     expect(kw(s).hp).toBeLessThan(9999);
     expect(s.units.find((u) => u.uid === ally.uid)!.hp).toBe(9999);
   });
+  it('l\'EX Beam Strahl consomme 15 SP dès le lancement', () => {
+    const s0 = mk(); const k = kw(s0); k.flags['uniform'] = true; k.sp = 30;
+    const rod = s0.units.find((u) => u.charId === 'rodion')!;
+    const s = resolveTurn(s0, [{ unit: k.uid, skillId: 'kiwi_ex', target: rod.uid }]);
+    expect(s.history.some((e) => e.text.includes('-15 SP (Beam Strahl)'))).toBe(true);
+  });
 });
