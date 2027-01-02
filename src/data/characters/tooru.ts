@@ -212,3 +212,5 @@ export const tooru: CharacterDef = {
     },
   },
 };
+
+export const TOORU_SKILLS: SkillDef[] = [s1, s2, s3, ex, def];

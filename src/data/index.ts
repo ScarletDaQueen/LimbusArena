@@ -29,12 +29,13 @@ import { zani } from './characters/zani';
 import { tooru } from './characters/tooru';
 import { tooruh } from './characters/tooruh';
 import { wou } from './characters/wou';
+import { wutooru } from './characters/wutooru';
 import { jeannealter } from './characters/jeannealter';
 import { jeannedarc } from './characters/jeannedarc';
 import { applyBalance } from './balance';
 
 /** Pour ajouter un personnage : créer son fichier dans ./characters puis l'ajouter à cette liste. */
-export const ALL_CHARACTERS: CharacterDef[] = [sonic, rodion, yisang, honglu, outis, ryoshu, megumin, subaru, goku, surtr, roland, ragna, teto, miku, ironmouse, gilgamesh, yuno, kiwi, natsu, uryu, josuke, mahito, simon, erza, jeannealter, jeannedarc, zani, tooru, tooruh, wou];
+export const ALL_CHARACTERS: CharacterDef[] = [sonic, rodion, yisang, honglu, outis, ryoshu, megumin, subaru, goku, surtr, roland, ragna, teto, miku, ironmouse, gilgamesh, yuno, kiwi, natsu, uryu, josuke, mahito, simon, erza, jeannealter, jeannedarc, zani, tooru, tooruh, wou, wutooru];
 /** Personnages codés mais pas encore jouables (en attente de sprites) : enregistrés pour le moteur / les tests, absents du jeu. Pour les activer, les déplacer dans ALL_CHARACTERS. */
 export const WIP_CHARACTERS: CharacterDef[] = [];
 applyBalance(ALL_CHARACTERS);

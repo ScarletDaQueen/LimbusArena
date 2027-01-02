@@ -27,6 +27,7 @@ export const SPRITES: Record<string, string[]> = {
   tooru: ['idle.png'],
   tooruh: ['idle.png'],
   wou: ['idle.png'],
+  wutooru: ['p1.png', 'p2.png', 'p3.png'],
   ryoshu: ['idle.gif'],
   rodion: ['idle.gif'],
   yisang: ['idle.gif', 'sizzling.gif'],
@@ -77,6 +78,11 @@ export function spriteUrl(charId: string, pose: Pose, u?: Unit | null, skillId?:
       else if (pose === 'defense' || slot === 'def' || skillId === 'gil_enkidu') f = pick('def');
       else f = slot === 'ex' ? pick('ex') : slot === 's2' ? pick('s2') : slot === 's3' ? pick('s3') : pick('s1');
       break;
+    case 'wutooru': {
+      const r = u ? u.hp / Math.max(1, u.maxHp) : 1;
+      f = pick(r > 2 / 3 ? 'p1' : r > 1 / 3 ? 'p2' : 'p3');
+      break;
+    }
     case 'kiwi': {
       const uni = !!u?.flags['uniform'];
       if (!uni) f = pose === 'hurt' ? pick('school_hurt') : pose === 'defense' ? pick('school_def') : pose === 'idle' ? pick('school_idle') : pick('school_order');

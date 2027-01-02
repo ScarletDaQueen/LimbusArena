@@ -124,3 +124,5 @@ export const tooruh: CharacterDef = {
     },
   },
 };
+
+export const TOORUH_SKILLS: SkillDef[] = [s1, s2, s3, ex, def];

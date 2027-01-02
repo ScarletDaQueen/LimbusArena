@@ -82,3 +82,25 @@ describe('Tooru (Rock Human) et Wonder of U, séparés', () => {
     expect(w2.alive).toBe(true); expect(w2.flags['pmused']).toBe(1);
   });
 });
+
+describe('Tooru : trois formes en un personnage', () => {
+  const mk3 = () => createBattle([['wutooru', 'sonic'], ['rodion', 'goku']], 9);
+  const me = (s: ReturnType<typeof mk3>) => s.units.find((u) => u.charId === 'wutooru')!;
+  const ids = (s: ReturnType<typeof mk3>) => getAvailableSkills(s, me(s)).map((k) => k.id);
+  it('900 PV, et le kit change à 600 puis 300 PV', () => {
+    const s = mk3(); const u = me(s);
+    expect(u.maxHp).toBe(900);
+    expect(ids(s)).toEqual(expect.arrayContaining(['wt_s1', 'wt_def']));
+    u.hp = 599; expect(ids(s)).toEqual(expect.arrayContaining(['wt2_s1', 'wt2_def']));
+    expect(ids(s)).not.toContain('wt_s1');
+    u.hp = 299; expect(ids(s)).toEqual(expect.arrayContaining(['wt3_s1', 'wt3_def']));
+    expect(ids(s)).not.toContain('wt2_s1');
+  });
+  it('la transformation est annoncée quand un seuil est franchi en combat', () => {
+    let s = mk3(); const u = me(s); const r = s.units.find((x) => x.charId === 'rodion')!;
+    u.flags['illu'] = 1; u.hp = 640; r.hp = r.maxHp = 99999;
+    const sk = getAvailableSkills(s, r).find((k) => k.kind === 'attack' && k.target === 'single')!.id;
+    for (let i = 0; i < 6 && me(s).alive && me(s).hp > 600; i++) s = resolveTurn(s, [{ unit: s.units.find((x) => x.charId === 'rodion')!.uid, skillId: sk, target: me(s).uid }]);
+    expect(me(s).flags['ph']).toBeGreaterThanOrEqual(2);
+  });
+});

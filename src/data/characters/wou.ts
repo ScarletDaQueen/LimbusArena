@@ -116,3 +116,5 @@ export const wou: CharacterDef = {
     },
   },
 };
+
+export const WOU_SKILLS: SkillDef[] = [s1, s2, s3, ex, def];
