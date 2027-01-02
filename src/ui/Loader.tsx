@@ -12,13 +12,16 @@ const CRITICAL = /^(ui|coins|status|avatars|passives|skillfx|skills)\//;
 
 /** Charge en arrière-plan ce qui n'était pas indispensable à l'entrée (peu de connexions, images d'abord, sons à la fin). */
 function warm(list: Item[]): void {
+  // Connexion lente ou économie de données : on ne télécharge rien d'inutile en arrière-plan (tout se charge alors à la demande).
+  const nc = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (nc?.saveData || /(^|-)2g$/.test(nc?.effectiveType ?? '')) return;
   const queue = [...list.filter((f) => f.t === 'img'), ...list.filter((f) => f.t !== 'img')];
   const one = (f: Item) => new Promise<void>((res) => {
     if (f.t === 'img') { const i = new Image(); i.onload = i.onerror = () => res(); i.src = asset(f.u); }
     else fetch(asset(f.u)).then((r) => r.arrayBuffer()).catch(() => undefined).finally(() => res());
   });
   const worker = async () => { for (let f = queue.shift(); f; f = queue.shift()) { await one(f); await new Promise((r) => setTimeout(r, 30)); } };
-  const go = () => { for (let k = 0; k < 3; k++) void worker(); };
+  const go = () => { for (let k = 0; k < 2; k++) void worker(); };
   const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
   if (ric) ric(go); else setTimeout(go, 800);
 }

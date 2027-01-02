@@ -1,3 +1,4 @@
+import { SimonUltimate, SIMON_ULTS } from './SimonUltimate';
 import { CountBadge, MarkedCtx, SkinCtx, Portrait, asset, coinImg, spriteUrl } from './sprites';
 import { SKINS, skinSkillKey } from '../data/skins';
 import type { CharacterDef } from '../engine/types';
@@ -367,12 +368,20 @@ function Arena({ cls, l, r, r2, me, title, note, spark, slash, sin, tv, rate = 1
 const prescriptHit = (a: Unit | undefined, t: Unit | undefined, slot?: string): boolean =>
   !!a && !!t && a.charId === 'yisang' && a.flags['prescriptTarget'] === t.uid && ['s1', 's2', 's3'].includes(slot ?? '');
 
+const DRILL_SKILL = /^sim_(gs1|gs3|gex|ts1|ts3|tex)$/;
+const isDrill = (...ids: unknown[]): boolean => ids.some((x) => typeof x === 'string' && DRILL_SKILL.test(x));
+
 function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState; me: number }) {
   if (!ev) return <div className="stage idle"><span className="muted">Choisis tes compétences</span></div>;
   const d = ev.data ?? {};
   const name = (uid: unknown) => (typeof uid === 'string' ? getChar(battle.units.find((u) => u.uid === uid)?.charId ?? 'sonic').name : '');
   if (ev.kind === 'transform' && d.ssj === true && battle.units.find((u) => u.uid === d.uid)?.charId === 'goku') {
     return <div className="stage banner transform goku-tf" key={`${ev.text}${battle.turn}`}><img className="tf-gif" src={asset('sprites/goku/v4_transform.webp')} alt="Goku se transforme" /></div>;
+  }
+  if (ev.kind === 'ultimate' && typeof d.skill === 'string' && SIMON_ULTS[d.skill]) {
+    const cfg = SIMON_ULTS[d.skill];
+    const sname = getChar('simon').skills.find((k) => k.id === d.skill)?.name ?? ev.text;
+    return <SimonUltimate key={ev.text + battle.turn} kind={cfg.kind} title={sname} quote={cfg.quote} />;
   }
   if (ev.kind === 'ultimate' || ev.kind === 'transform' || ev.kind === 'revive') {
     return <div className={`stage banner ${ev.kind}`} key={ev.text}><div className="big-text">{ev.text}</div></div>;
@@ -404,7 +413,8 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
       const A = mk(ua, { skillId: String(d.aSkill), slot: ska?.slot, tag: ska?.name, pips: ska?.coins.length, count: ska?.coins.length, unb: Array.isArray(d.aU) ? (d.aU as boolean[]) : undefined, power: ska?.basePower, anim: 'ready', color: ska ? SIN_COLOR[ska.sin as keyof typeof SIN_COLOR] : undefined });
       const B = mk(ub, { skillId: String(d.bSkill), slot: skb?.slot, tag: skb?.name, pips: skb?.coins.length, count: skb?.coins.length, unb: Array.isArray(d.bU) ? (d.bU as boolean[]) : undefined, power: skb?.basePower, anim: 'ready', color: skb ? SIN_COLOR[skb.sin as keyof typeof SIN_COLOR] : undefined });
       const { l, r } = place(A, B);
-      return <Arena key={ev.text} cls="clash-intro" l={l} r={r} me={me} title="⚔ CLASH ⚔" />;
+      const dr = isDrill(d.aSkill, d.bSkill);
+      return <Arena key={ev.text} cls={`clash-intro${dr ? ' drill-clash' : ''}`} l={l} r={r} me={me} title={dr ? '⚔ DRILL CLASH ⚔' : '⚔ CLASH ⚔'} />;
     }
     return <div className="stage clash result" key={ev.text}><b>{ev.text}</b></div>;
   }
@@ -416,7 +426,7 @@ function Stage({ ev, battle, me }: { ev: BattleEvent | null; battle: BattleState
     const B = mk(ub, { pose: 'attack', skillId: typeof d.bSkill === 'string' ? d.bSkill : undefined, unb: d.bU as boolean[] | undefined, color: colorOf(ub, d.bSkill), power: d.bPower as number, base: d.bBase as number, steps: d.bSteps as number[], cp: d.bCP as number | undefined, pips: Number(d.bPre ?? d.bCoins), losePips: Number(d.bPre ?? d.bCoins) - Number(d.bCoins), coins: bh.map((h, i) => ({ head: h, unb: (d.bU as boolean[] | undefined)?.[i] })), coinDelay: 430, anim: 'rd-' + res('b'), reveal: true });
     const { l, r } = place(A, B);
     const tv = clashVerdictAt(Math.max(ah.length, bh.length));
-    return <Arena key={ev.text + String(d.aPower) + String(d.bPower)} tv={tv} cls="round" l={l} r={r} me={me} note={d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]} spark />;
+    return <Arena key={ev.text + String(d.aPower) + String(d.bPower)} tv={tv} cls={`round${isDrill(d.aSkill, d.bSkill) ? ' drill-clash' : ''}`} l={l} r={r} me={me} note={d.tie ? 'ÉGALITÉ — aucune pièce perdue' : ev.text.split('—')[1]?.split('. Pièces')[0]} spark />;
   }
   if (ev.kind === 'coin') {
     const group = (d.group as Record<string, unknown>[] | undefined) ?? [d];

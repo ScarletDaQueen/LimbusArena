@@ -1402,3 +1402,48 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .hud-sprite.portrait[data-char=tooruh] img,.fgt .portrait.sprite[data-char=tooruh] img{scale:0.865;transform-origin:50% 100%}
 .hud-sprite.portrait[data-char=wou] img,.fgt .portrait.sprite[data-char=wou] img{scale:0.861;transform-origin:50% 100%}
 .hud-sprite.portrait[data-char=wutooru] img,.fgt .portrait.sprite[data-char=wutooru] img{scale:0.862;transform-origin:50% 100%}
+
+/* ===== Cinématique de l'ultime de Simon ===== */
+.stage.banner.sim-ult{container-type:inline-size;position:relative;display:block;padding:0;height:360px;overflow:hidden;border-color:var(--su-c1);animation:suShake 3s both;--su-c1:#39d98a;--su-c2:#baffd9;--su-bg:#053a2a}
+.stage.banner.sim-ult.su-tex{--su-c1:#ff4fd8;--su-c2:#8ffcff;--su-bg:#2a0a45}
+.stage.banner.sim-ult.su-core{--su-c1:#ffcf40;--su-c2:#fffbe0;--su-bg:#3a2a00}
+.sim-ult .su-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--su-c1) 45%,var(--su-bg)) 0,var(--su-bg) 45%,#02060a 100%);animation:suBg 3s both}
+.sim-ult .su-spiral{position:absolute;left:50%;top:50%;width:560px;height:560px;margin:-280px 0 0 -280px;opacity:0;animation:suSpiralIn 3s both}
+.sim-ult .su-spiral path{fill:none;stroke:var(--su-c1);stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--su-c1))}
+.sim-ult .su-spiral.s2{width:380px;height:380px;margin:-190px 0 0 -190px;transform:scaleX(-1);animation-name:suSpiralIn2}
+.sim-ult .su-spiral.s2 path{stroke:var(--su-c2);stroke-width:2.5}
+.sim-ult .su-lines{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,transparent 0 5deg,color-mix(in srgb,var(--su-c2) 35%,transparent) 5deg 5.6deg);opacity:0;animation:suLines 3s both;mask-image:radial-gradient(circle,transparent 12%,#000 60%)}
+.sim-ult .su-drill{position:absolute;left:0;top:50%;width:560px;margin-top:-130px;filter:drop-shadow(0 0 16px var(--su-c1));transform:translateX(-620px) scale(.5);animation:suDrill 3s linear both}
+.sim-ult .su-grooves{animation:suGrooves .22s linear infinite}
+.sim-ult .su-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:suFlash 3s both}
+.sim-ult .su-ring{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border:4px solid var(--su-c2);border-radius:50%;opacity:0;box-shadow:0 0 24px var(--su-c1),inset 0 0 24px var(--su-c1);animation:suRing 1.5s ease-out both}
+.sim-ult .su-ring.r1{animation-delay:1.3s}.sim-ult .su-ring.r2{animation-delay:1.5s}.sim-ult .su-ring.r3{animation-delay:1.75s}
+.sim-ult .su-sparks{position:absolute;left:50%;top:50%}
+.sim-ult .su-sparks i{position:absolute;width:5px;height:22px;margin:-11px 0 0 -2px;background:linear-gradient(var(--su-c2),transparent);border-radius:3px;opacity:0;transform:rotate(var(--a)) translateY(0);animation:suSpark .8s ease-out both}
+.sim-ult .su-title{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:6px;align-items:center;opacity:0;animation:suTitle 3s both}
+.sim-ult .su-title b{font:900 34px Georgia;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 0 6px var(--su-c1),0 0 26px var(--su-c1),0 0 60px var(--su-c1);-webkit-text-stroke:1px color-mix(in srgb,var(--su-c1) 70%,#000)}
+.sim-ult .su-title small{font:italic 700 15px Georgia;letter-spacing:.06em;color:var(--su-c2);text-shadow:0 1px 6px #000}
+@keyframes suBg{0%{filter:brightness(.4)}40%{filter:brightness(1)}45%{filter:brightness(2.4)}60%,100%{filter:brightness(1.1)}}
+@keyframes suSpiralIn{0%{opacity:0;transform:rotate(0) scale(.2)}15%{opacity:.85}60%{opacity:.85;transform:rotate(200deg) scale(1)}100%{opacity:.35;transform:rotate(380deg) scale(1.25)}}
+@keyframes suSpiralIn2{0%{opacity:0;transform:scaleX(-1) rotate(0) scale(.2)}15%{opacity:.8}60%{opacity:.8;transform:scaleX(-1) rotate(-240deg) scale(1)}100%{opacity:.3;transform:scaleX(-1) rotate(-440deg) scale(1.3)}}
+@keyframes suLines{0%,30%{opacity:0;transform:rotate(0)}45%{opacity:.9}100%{opacity:.25;transform:rotate(25deg)}}
+@keyframes suDrill{0%{transform:translateX(-640px) scale(.6);animation-timing-function:cubic-bezier(.25,.6,.4,1)}40%{transform:translateX(calc(50cqw - 520px)) scale(1)}46%{transform:translateX(calc(50cqw - 400px)) scale(1.35);opacity:1}58%,100%{transform:translateX(calc(50cqw + 200px)) scale(2.6);opacity:0}}
+@keyframes suGrooves{from{transform:translateX(0)}to{transform:translateX(34px)}}
+@keyframes suFlash{0%,42%{opacity:0}45%{opacity:.95}62%,100%{opacity:0}}
+@keyframes suRing{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(11)}}
+@keyframes suSpark{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--l)*-2))}}
+@keyframes suTitle{0%,44%{opacity:0;transform:translateY(-50%) scale(3)}52%{opacity:1;transform:translateY(-50%) scale(.96)}56%,90%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0;transform:translateY(-50%) scale(1.06)}}
+@keyframes suShake{0%,43%{transform:none}45%{transform:translate(-9px,5px)}47%{transform:translate(8px,-6px)}49%{transform:translate(-6px,-4px)}51%{transform:translate(5px,4px)}53%{transform:translate(-3px,2px)}56%,100%{transform:none}}
+@media(max-width:600px){.sim-ult .su-title b{font-size:22px}.sim-ult .su-drill{width:380px}}
+
+/* ===== Clash de Giga Drill : foreuses qui s'entrechoquent au centre ===== */
+.fightx.drill-clash::before{content:'';position:absolute;left:50%;top:56%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;z-index:1;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,#39d98a00 0 14deg,#39d98acc 14deg 20deg,#baffd900 20deg 30deg);mask-image:radial-gradient(circle,transparent 18%,#000 22%,#000 62%,transparent 70%);
+  filter:drop-shadow(0 0 10px #39d98a);opacity:.0;animation:drillSpin 1.1s linear infinite,drillIn .5s ease-out .15s forwards}
+.fightx.drill-clash::after{content:'';position:absolute;left:50%;top:56%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;z-index:1;pointer-events:none;border:3px solid #baffd9;box-shadow:0 0 30px #39d98a,inset 0 0 24px #39d98a;opacity:0;animation:drillBurst .7s ease-out calc(var(--tv,0ms) + 0ms) both}
+.fightx.drill-clash.clash-intro::after{animation-delay:.3s}
+.fightx.drill-clash .spark,.fightx.drill-clash .spark.big{background:#eafff3;box-shadow:0 0 30px 16px #39d98a,0 0 60px 30px #1a8f5a;width:22px;height:22px;margin:-11px 0 0 -11px}
+.fightx.drill-clash .clash-title{color:#baffd9;text-shadow:0 0 14px #39d98a}
+@keyframes drillSpin{to{transform:rotate(360deg)}}
+@keyframes drillIn{to{opacity:.55}}
+@keyframes drillBurst{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(4.2)}}
