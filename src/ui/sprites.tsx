@@ -24,6 +24,9 @@ export const SPRITES: Record<string, string[]> = {
   outis: ['idle.gif', 'seal1.gif', 'seal2.gif', 'laev.gif'],
   honglu: ['idle.gif'],
   zani: ['idle.gif'],
+  tooru: ['idle.png'],
+  tooruh: ['idle.png'],
+  wou: ['idle.png'],
   ryoshu: ['idle.gif'],
   rodion: ['idle.gif'],
   yisang: ['idle.gif', 'sizzling.gif'],
@@ -247,7 +250,7 @@ export function SkillFxView({ id, ms, flip }: { id: string; ms: number; flip?: b
 }
 
 /** Clips dessinés vers la GAUCHE (le reste regarde à droite) : on inverse leur miroir pour qu'ils visent toujours l'adversaire. */
-const FACES_LEFT = ['gilgamesh/s2.webp', 'jeannedarc/'];
+const FACES_LEFT = ['gilgamesh/s2.webp', 'jeannedarc/', 'tooru/', 'wou/'];
 export function Portrait({ def, unit, pose = 'idle', skillId, slot, flip, size = 'md', className = '', bare, fx }: {
   def: CharacterDef; unit?: Unit | null; pose?: Pose; skillId?: string | null; slot?: string; flip?: boolean; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string; bare?: boolean; fx?: { id: string; ms: number } | null;
 }) {

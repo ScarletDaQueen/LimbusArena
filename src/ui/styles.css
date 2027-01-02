@@ -1108,7 +1108,7 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .portrait[data-char=ironmouse] img{image-rendering:pixelated}
 .portrait[data-char=miku] img,.portrait[data-char=goku] img,img.skin-img.px{image-rendering:pixelated}
 .item-skin img.px{image-rendering:pixelated}
-.portrait[data-char=teto] img{image-rendering:pixelated}
+.portrait[data-char=teto] img,.portrait[data-char=tooru] img,.portrait[data-char=tooruh] img,.portrait[data-char=wou] img{image-rendering:pixelated}
 
 /* ---- Modes multijoueurs : draft ---- */
 .draft-main.multi{flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:12px}
@@ -1398,3 +1398,6 @@ div.portrait.has-aura img.aura.aura.a-prescript{height:38%;bottom:auto;top:-8%}
 .pfp-up{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .pfp-up-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pfp-up-form input[type=text]{background:#14110e;border:1px solid #3a3226;color:inherit;padding:6px 8px;border-radius:4px;min-width:180px}
+.hud-sprite.portrait[data-char=tooru] img,.fgt .portrait.sprite[data-char=tooru] img{scale:0.861;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=tooruh] img,.fgt .portrait.sprite[data-char=tooruh] img{scale:0.865;transform-origin:50% 100%}
+.hud-sprite.portrait[data-char=wou] img,.fgt .portrait.sprite[data-char=wou] img{scale:0.861;transform-origin:50% 100%}
