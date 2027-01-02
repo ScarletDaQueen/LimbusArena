@@ -251,7 +251,7 @@ export const mahito: CharacterDef = {
   source: 'Jujutsu Kaisen (adaptation)', official: false,
   description: "Fléau spécial né de la haine des hommes pour les hommes. Il remodèle les âmes d'un simple toucher, se régénère, se déforme à volonté, et atteint son apogée avec l'Instant Spirit Body et son Domaine.",
   hp: 230, speed: [3, 6], defense: 55, offense: 58, staggerThresholds: [50],
-  res: { slash: 0.25, pierce: 1, blunt: 2 },
+  res: { slash: 0.25, pierce: 0.25, blunt: 0.25 },
   sinRes: { wrath: 1, lust: 1, sloth: 1, gluttony: 1, gloom: 0.85, pride: 1, envy: 1.25 },
   skills,
   resources: [
