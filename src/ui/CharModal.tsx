@@ -89,7 +89,7 @@ export function CharModal({ def, unit, onClose }: { def: CharacterDef; unit?: Un
         </div>
         <h3 className="im-h">Résistances</h3>
         <div className="im-res">
-          {DAMAGE_TYPES.map((t) => { const r = resLabel(def.res[t]); return <div key={t} className={`im-r ${r.cls}`}><span>{DMG_FR[t]}</span><b>{r.label}</b></div>; })}
+          {DAMAGE_TYPES.map((t) => { const r = resLabel((unit && def.resFor ? def.resFor(unit) : def.res)[t]); return <div key={t} className={`im-r ${r.cls}`}><span>{DMG_FR[t]}</span><b>{r.label}</b></div>; })}
         </div>
         <div className="res-row">
           {SINS.map((s) => { const r = resLabel(def.sinRes[s]); return <span key={s} className={`res ${r.cls}`} style={{ borderColor: SIN_COLOR[s] }}>{SIN_FR[s]} : {r.label}</span>; })}

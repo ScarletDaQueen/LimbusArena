@@ -1,5 +1,6 @@
 import '../src/data';
 import { describe, expect, it } from 'vitest';
+import { defOf } from '../src/engine/combat';
 import { createBattle, resolveTurn, getAvailableSkills } from '../src/engine';
 
 const mk = (seed = 5) => createBattle([['tooru', 'sonic'], ['rodion', 'goku']], seed);
@@ -95,6 +96,12 @@ describe('Tooru : trois formes en un personnage', () => {
     expect(ids(s)).not.toContain('wt_s1');
     u.hp = 299; expect(ids(s)).toEqual(expect.arrayContaining(['wt3_s1', 'wt3_def']));
     expect(ids(s)).not.toContain('wt2_s1');
+  });
+  it('les résistances changent avec la forme', () => {
+    const s = mk3(); const u = me(s); const rs = () => defOf(u).resFor!(u);
+    u.hp = 800; expect(rs().blunt).toBe(0.25); expect(rs().slash).toBe(1);
+    u.hp = 500; expect(rs().slash).toBe(0.25); expect(rs().blunt).toBe(1);
+    u.hp = 200; expect(rs().slash).toBe(2); expect(rs().pierce).toBe(1);
   });
   it('la transformation est annoncée quand un seuil est franchi en combat', () => {
     let s = mk3(); const u = me(s); const r = s.units.find((x) => x.charId === 'rodion')!;

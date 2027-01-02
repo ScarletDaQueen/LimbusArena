@@ -49,7 +49,9 @@ export const wutooru: CharacterDef = {
   source: "JoJo's Bizarre Adventure : JoJolion (adaptation)", official: false,
   description: "Tout le parcours de Tooru en un seul personnage. Il commence comme Wonder of U, calamité automatique et insaisissable. À 600 PV, le Rock Human se révèle derrière son Stand. À 300 PV, le Stand est brisé et il ne reste que Tooru, ses insectes et son sursis de Locacaca.",
   hp: 450, speed: [2, 5], defense: 55, offense: 52, staggerThresholds: [50],
-  res: { slash: 1, pierce: 2, blunt: 0.25 },
+  res: wou.res,
+  // Résistances propres à chaque forme : Stand (illusion, rien de contondant ne l'atteint), duo (peau de roche, pas de tranchant), Tooru seul (chair fragile au tranchant, corps de roche contre le contondant).
+  resFor: (u) => { const p = phaseOf(u); return p === 1 ? wou.res : p === 2 ? tooru.res : tooruh.res; },
   sinRes: { wrath: 1.25, lust: 1, sloth: 0.75, gluttony: 1.5, gloom: 0.9, pride: 1.25, envy: 1 },
   skills,
   statuses: [calamity, omen],
@@ -65,6 +67,7 @@ export const wutooru: CharacterDef = {
     { id: 'mango', icon: 'tooru_mango.webp', name: 'Mango Allergy', description: 'Allergique aux mangues : subit 50 % de dégâts en plus des attaques Gluttony.' },
   ],
   notes: [
+    'Résistances par forme : Wonder of U = Slash Normal / Pierce Fatal / Blunt Ineffective. Tooru & WoU = Slash Ineffective / Pierce Fatal / Blunt Normal. Tooru seul = Slash Fatal / Pierce Normal / Blunt Ineffective.',
     'Les seuils se calculent sur les PV max : 2/3 et 1/3 (600 et 300 pour 900 PV).',
     'Les kits de chaque forme sont les mêmes que « Wonder of U », « Tooru & Wonder of U » et « Tooru (Rock Human) ».',
   ],

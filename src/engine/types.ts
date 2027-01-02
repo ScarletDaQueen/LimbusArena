@@ -250,6 +250,8 @@ export interface CharacterDef {
   /** Seuils de Stagger en % des HP max (ex: [50]). */
   staggerThresholds: number[];
   res: Record<DamageType, number>;
+  /** Résistances dynamiques (ex. selon la forme) : prioritaires sur `res` quand elles existent. */
+  resFor?(u: Unit): Record<DamageType, number>;
   sinRes: Record<Sin, number>;
   skills: SkillDef[];
   passives: PassiveDef[];

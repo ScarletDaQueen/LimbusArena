@@ -440,7 +440,7 @@ export function computeDamage(
   let v = power * levelMult(attacker, rt, target);
   v *= Math.max(0.1, 1 + dealt);
   v *= Math.max(0.1, 1 + taken);
-  v *= td.res[dt] * td.sinRes[sin];
+  v *= (td.resFor ? td.resFor(target) : td.res)[dt] * td.sinRes[sin];
   v *= ad.dmgMult ?? 1;
   if (target.staggered) v *= CONFIG.STAGGER_DMG_MULT;
   if (crit) v *= CONFIG.CRIT_MULT + CONFIG.CRIT_DAMAGE_UP_PER_POTENCY * p(attacker, 'crit_damage_up');
