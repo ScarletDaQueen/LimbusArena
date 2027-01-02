@@ -35,11 +35,15 @@ import { jeannedarc } from './characters/jeannedarc';
 import { applyBalance } from './balance';
 
 /** Pour ajouter un personnage : créer son fichier dans ./characters puis l'ajouter à cette liste. */
-export const ALL_CHARACTERS: CharacterDef[] = [sonic, rodion, yisang, honglu, outis, ryoshu, megumin, subaru, goku, surtr, roland, ragna, teto, miku, ironmouse, gilgamesh, yuno, kiwi, natsu, uryu, josuke, mahito, simon, erza, jeannealter, jeannedarc, zani, tooru, tooruh, wou, wutooru];
+export const ALL_CHARACTERS: CharacterDef[] = [sonic, rodion, yisang, honglu, outis, ryoshu, megumin, subaru, goku, surtr, roland, ragna, teto, miku, ironmouse, gilgamesh, yuno, kiwi, natsu, uryu, josuke, mahito, simon, erza, jeannealter, jeannedarc, zani, wutooru];
 /** Personnages codés mais pas encore jouables (en attente de sprites) : enregistrés pour le moteur / les tests, absents du jeu. Pour les activer, les déplacer dans ALL_CHARACTERS. */
 export const WIP_CHARACTERS: CharacterDef[] = [];
 applyBalance(ALL_CHARACTERS);
 applyBalance(WIP_CHARACTERS);
+/** Versions séparées de Tooru : enregistrées (le moteur et les tests les utilisent) mais non jouables, Tooru se joue en une seule fiche à trois formes. */
+export const HIDDEN_CHARACTERS: CharacterDef[] = [tooru, tooruh, wou];
+applyBalance(HIDDEN_CHARACTERS);
+HIDDEN_CHARACTERS.forEach(registerCharacter);
 ALL_CHARACTERS.forEach(registerCharacter);
 WIP_CHARACTERS.forEach(registerCharacter);
 export { BALANCE, applyBalance } from './balance';

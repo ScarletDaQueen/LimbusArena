@@ -45,7 +45,7 @@ function sync(c: Ctx): void {
 }
 
 export const wutooru: CharacterDef = {
-  id: 'wutooru', name: 'Tooru : trois formes', title: 'Wonder of U → Tooru', franchise: 'JoJo (Part 8)', color: '#b8964e',
+  id: 'wutooru', name: 'Tooru', title: 'Wonder of U → Tooru', franchise: 'JoJo (Part 8)', color: '#b8964e',
   source: "JoJo's Bizarre Adventure : JoJolion (adaptation)", official: false,
   description: "Tout le parcours de Tooru en un seul personnage. Il commence comme Wonder of U, calamité automatique et insaisissable. À 600 PV, le Rock Human se révèle derrière son Stand. À 300 PV, le Stand est brisé et il ne reste que Tooru, ses insectes et son sursis de Locacaca.",
   hp: 450, speed: [2, 5], defense: 55, offense: 52, staggerThresholds: [50],
