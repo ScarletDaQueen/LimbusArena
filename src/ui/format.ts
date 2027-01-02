@@ -10,6 +10,7 @@ export const SIN_FR: Record<Sin, string> = {
 export const DMG_FR = { slash: 'Slash', pierce: 'Pierce', blunt: 'Blunt' } as const;
 
 export function resLabel(m: number): { label: string; cls: string } {
+  if (m >= 3) return { label: `OverKill ×${m}`, cls: 'res-fatal' };
   if (m >= 2) return { label: 'Fatal ×2', cls: 'res-fatal' };
   if (m >= 1.5) return { label: 'Weak ×1.5', cls: 'res-weak' };
   if (m >= 1) return { label: 'Normal ×1', cls: 'res-normal' };
